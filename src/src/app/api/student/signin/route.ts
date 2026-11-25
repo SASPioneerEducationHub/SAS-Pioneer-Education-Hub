@@ -1,0 +1,88 @@
+import { NextRequest, NextResponse } from "next/server";
+import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+
+
+function getDb() {
+  if (!getApps().length) {
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+
+    if (projectId && clientEmail && privateKey) {
+      initializeApp({
+        credential: cert({ projectId, clientEmail, privateKey }),
+      });
+    } else {
+      initializeApp();
+    }
+  }
+  return getFirestore();
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const name = String(body?.name ?? "").trim();
+    const roll = String(body?.roll ?? "").trim();
+    const studentClass = String(body?.studentClass ?? "Class 5").trim();
+
+    if (!name || !roll) {
+      return NextResponse.json(
+        { error: "শিক্ষার্থীর নাম এবং রোল নম্বর আবশ্যক।" },
+        { status: 400 }
+      );
+    }
+
+    const db = getDb();
+    const docId = `${studentClass.toLowerCase().replace(/\s+/g, "_")}_${roll}`;
+    const studentRef = db.collection("students").doc(docId);
+    const snap = await studentRef.get();
+
+    let points = 0;
+    let studentName = name;
+
+    if (snap.exists) {
+      const existing = snap.data() || {};
+      points = typeof existing.points === "number" ? existing.points : 0;
+      studentName =
+        typeof existing.name === "string" && existing.name.trim()
+          ? existing.name
+          : name;
+      await studentRef.set(
+        {
+          name: studentName,
+          roll,
+          studentClass,
+          lastLoginAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+    } else {
+      await studentRef.set({
+        name: studentName,
+        roll,
+        studentClass,
+        points: 0,
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
+      });
+    }
+
+    return NextResponse.json({
+      student: {
+        id: docId,
+        name: studentName,
+        roll,
+        studentClass,
+        points,
+      },
+    });
+  } catch (err) {
+    console.error("Student sign-in error:", err);
+    return NextResponse.json(
+      { error: "সার্ভারে শিক্ষার্থী তথ্য যাচাই করতে সমস্যা হয়েছে।" },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,189 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+
+export interface StudentSession {
+	id: string;
+	name: string;
+	roll: string;
+	studentClass: string;
+	points: number;
+}
+
+const SESSION_KEY = "sas_pioneer_active_student";
+
+export default function StudentGate({ children }: { children: React.ReactNode }) {
+	const [student, setStudent] = useState<StudentSession | null>(null);
+	const [checkingSession, setCheckingSession] = useState(true);
+
+	const [name, setName] = useState("");
+	const [roll, setRoll] = useState("");
+	const [studentClass, setStudentClass] = useState("Class 5");
+	const [submitting, setSubmitting] = useState(false);
+	const [errorMsg, setErrorMsg] = useState("");
+
+	useEffect(() => {
+		try {
+			const raw = localStorage.getItem(SESSION_KEY);
+			if (raw) {
+				setStudent(JSON.parse(raw));
+			}
+		} catch {
+			localStorage.removeItem(SESSION_KEY);
+		} finally {
+			setCheckingSession(false);
+		}
+	}, []);
+
+	const handleSignIn = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setErrorMsg("");
+
+		if (!name.trim() || !roll.trim()) {
+			setErrorMsg("অনুগ্রহ করে শিক্ষার্থীর নাম এবং রোল নম্বর দিন।");
+			return;
+		}
+
+		setSubmitting(true);
+		try {
+			const res = await fetch("/api/student/signin", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					name: name.trim(),
+					roll: roll.trim(),
+					studentClass,
+				}),
+			});
+
+			const data = await res.json();
+			if (!res.ok) {
+				setErrorMsg(data.error || "সাইন ইন ব্যর্থ হয়েছে।");
+				return;
+			}
+
+			localStorage.setItem(SESSION_KEY, JSON.stringify(data.student));
+			setStudent(data.student);
+		} catch {
+			setErrorMsg("নেটওয়ার্ক বা সার্ভার সংযোগে সমস্যা হয়েছে।");
+		} finally {
+			setSubmitting(false);
+		}
+	};
+
+	const handleSignOut = () => {
+		localStorage.removeItem(SESSION_KEY);
+		setStudent(null);
+		setName("");
+		setRoll("");
+	};
+
+	if (checkingSession) {
+		return (
+			<div className="min-h-screen flex items-center justify-center p-6">
+				<p className="text-sm text-gray-600">প্রোফাইল যাচাই করা হচ্ছে...</p>
+			</div>
+		);
+	}
+
+	if (!student) {
+		return (
+			<div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+				<div className="w-full max-w-md rounded-2xl border bg-white p-6 shadow-sm space-y-4">
+					<div>
+						<p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+							SAS Pioneer Education Hub
+						</p>
+						<h1 className="text-xl font-bold text-slate-900 mt-1">
+							শিক্ষার্থী সাইন ইন
+						</h1>
+						<p className="text-sm text-slate-600 mt-1">
+							কোর্স, স্টাডি মডিউল ও অগ্রগতি দেখতে নিজের তথ্য দিয়ে প্রবেশ করুন।
+						</p>
+					</div>
+
+					<form onSubmit={handleSignIn} className="space-y-3">
+						<div>
+							<label className="block text-xs font-medium text-slate-700 mb-1">
+								শিক্ষার্থীর নাম
+							</label>
+							<input
+								type="text"
+								value={name}
+								onChange={(e) => setName(e.target.value)}
+								placeholder="যেমন: তানভীর আহমেদ"
+								className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+								required
+							/>
+						</div>
+
+						<div className="grid grid-cols-2 gap-3">
+							<div>
+								<label className="block text-xs font-medium text-slate-700 mb-1">
+									রোল নম্বর
+								</label>
+								<input
+									type="text"
+									value={roll}
+									onChange={(e) => setRoll(e.target.value)}
+									placeholder="যেমন: 01"
+									className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+									required
+								/>
+							</div>
+
+							<div>
+								<label className="block text-xs font-medium text-slate-700 mb-1">
+									শ্রেণি
+								</label>
+								<select
+									value={studentClass}
+									onChange={(e) => setStudentClass(e.target.value)}
+									className="w-full rounded-lg border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+								>
+									<option value="Class 3">Class 3</option>
+									<option value="Class 4">Class 4</option>
+									<option value="Class 5">Class 5</option>
+								</select>
+							</div>
+						</div>
+
+						{errorMsg && (
+							<p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2">
+								{errorMsg}
+							</p>
+						)}
+
+						<button
+							type="submit"
+							disabled={submitting}
+							className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+						>
+							{submitting ? "প্রবেশ করা হচ্ছে..." : "সাইন ইন করে এগিয়ে যান"}
+						</button>
+					</form>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<div className="min-h-screen">
+			<div className="border-b bg-white/90 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-3">
+				<div className="text-sm">
+					<span className="font-semibold text-slate-900">{student.name}</span>{" "}
+					<span className="text-slate-500">
+						({student.studentClass} • রোল: {student.roll} • পয়েন্ট: {student.points})
+					</span>
+				</div>
+				<button
+					onClick={handleSignOut}
+					className="rounded-lg border px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+				>
+					লগ আউট
+				</button>
+			</div>
+			{children}
+		</div>
+	);
+}
