@@ -32,6 +32,26 @@ npm.cmd run build
 - `src/app/layout.tsx` — shared HTML layout and page metadata
 - `src/app/globals.css` — global styles and Tailwind CSS
 
+## Firebase Admin setup
+
+1. Open Firebase Console > Project settings > Service accounts.
+2. Select **Generate new private key** and download the JSON file.
+3. Copy `.env.example` to `.env.local`.
+4. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
+   `FIREBASE_PRIVATE_KEY` from the downloaded JSON.
+5. Keep the private key and `.env.local` out of Git and browser code.
+
+Server-only Firebase helpers are available in `src/lib/firebase-admin.ts`.
+For example:
+
+```ts
+import { getFirebaseAdminAuth } from "@/lib/firebase-admin";
+
+export async function verifyUserIdToken(idToken: string) {
+  return getFirebaseAdminAuth().verifyIdToken(idToken);
+}
+```
+
 ## Next milestones
 
 1. Confirm the intended learner age groups and course subjects.
