@@ -11,6 +11,8 @@ type Student = {
   approved: boolean;
 };
 
+type AdminTab = "approve" | "lesson";
+
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -19,6 +21,15 @@ export default function AdminPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [updatingId, setUpdatingId] = useState("");
+  const [activeTab, setActiveTab] = useState<AdminTab>("approve");
+  const [lessonClass, setLessonClass] = useState("Class 5");
+  const [lessonSubject, setLessonSubject] = useState("Mathematics");
+  const [lessonTitle, setLessonTitle] = useState("");
+  const [lessonContent, setLessonContent] = useState("");
+  const [lessonIsFree, setLessonIsFree] = useState(true);
+  const [savingLesson, setSavingLesson] = useState(false);
+  const [lessonMessage, setLessonMessage] = useState("");
+  const [lessonError, setLessonError] = useState("");
 
   const loadStudents = async () => {
     setLoadingStudents(true);
@@ -129,6 +140,42 @@ export default function AdminPage() {
     }
   };
 
+  const handleAddLesson = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSavingLesson(true);
+    setLessonMessage("");
+    setLessonError("");
+
+    try {
+      const response = await fetch("/api/admin/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentClass: lessonClass,
+          subject: lessonSubject,
+          title: lessonTitle,
+          content: lessonContent,
+          isFree: lessonIsFree,
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) setAuthenticated(false);
+        setLessonError(data.error || "Lesson সেভ করা যায়নি।");
+        return;
+      }
+
+      setLessonTitle("");
+      setLessonContent("");
+      setLessonMessage("Lesson সফলভাবে Firestore-এ সেভ হয়েছে।");
+    } catch {
+      setLessonError("সার্ভারের সংযোগে সমস্যা হয়েছে। Lesson সেভ করা যায়নি।");
+    } finally {
+      setSavingLesson(false);
+    }
+  };
+
   if (checkingAuth) {
     return (
       <main className="min-h-screen flex items-center justify-center">
@@ -200,13 +247,42 @@ export default function AdminPage() {
           </button>
         </header>
 
-        {authError && (
+        <div className="mt-6 flex gap-2 border-b border-slate-200">
+          <button
+            type="button"
+            onClick={() => setActiveTab("approve")}
+            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+              activeTab === "approve"
+                ? "border-[#163d35] text-[#163d35]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            Approve Students
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("lesson");
+              setLessonMessage("");
+              setLessonError("");
+            }}
+            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+              activeTab === "lesson"
+                ? "border-[#163d35] text-[#163d35]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            Add Lesson
+          </button>
+        </div>
+
+        {activeTab === "approve" && authError && (
           <p className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {authError}
           </p>
         )}
 
-        <div className="mt-6 overflow-hidden rounded-2xl border bg-white">
+        {activeTab === "approve" && <div className="mt-6 overflow-hidden rounded-2xl border bg-white">
           {loadingStudents ? (
             <p className="p-6 text-sm text-slate-600">তালিকা লোড হচ্ছে...</p>
           ) : students.length === 0 ? (
@@ -266,7 +342,127 @@ export default function AdminPage() {
               </table>
             </div>
           )}
-        </div>
+        </div>}
+
+        {activeTab === "lesson" && (
+          <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-7">
+            <h2 className="text-lg font-bold text-slate-900">নতুন Lesson যোগ করুন</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Lesson-এর তথ্য Firestore-এর <code>lessons</code> collection-এ সেভ হবে।
+            </p>
+
+            <form onSubmit={handleAddLesson} className="mt-6 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    শ্রেণি
+                  </label>
+                  <select
+                    value={lessonClass}
+                    onChange={(event) => setLessonClass(event.target.value)}
+                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 5">Class 5</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    বিষয়
+                  </label>
+                  <select
+                    value={lessonSubject}
+                    onChange={(event) => setLessonSubject(event.target.value)}
+                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    <option>Mathematics</option>
+                    <option>English</option>
+                    <option>Science</option>
+                    <option>Bangla</option>
+                    <option>BGS</option>
+                    <option>Islam</option>
+                    <option>ICT</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  শিরোনাম
+                </label>
+                <input
+                  type="text"
+                  value={lessonTitle}
+                  onChange={(event) => setLessonTitle(event.target.value)}
+                  maxLength={160}
+                  className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  সারসংক্ষেপ / কন্টেন্ট
+                </label>
+                <textarea
+                  value={lessonContent}
+                  onChange={(event) => setLessonContent(event.target.value)}
+                  rows={6}
+                  maxLength={10000}
+                  className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
+                  required
+                />
+              </div>
+
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium text-slate-700">
+                  অ্যাক্সেস স্ট্যাটাস
+                </legend>
+                <div className="flex flex-wrap gap-3">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm">
+                    <input
+                      type="radio"
+                      name="lesson-access"
+                      checked={lessonIsFree}
+                      onChange={() => setLessonIsFree(true)}
+                    />
+                    Free
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm">
+                    <input
+                      type="radio"
+                      name="lesson-access"
+                      checked={!lessonIsFree}
+                      onChange={() => setLessonIsFree(false)}
+                    />
+                    Locked / Premium
+                  </label>
+                </div>
+              </fieldset>
+
+              {lessonError && (
+                <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {lessonError}
+                </p>
+              )}
+              {lessonMessage && (
+                <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                  {lessonMessage}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={savingLesson}
+                className="rounded-lg bg-[#163d35] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#24584b] disabled:opacity-50"
+              >
+                {savingLesson ? "সেভ হচ্ছে..." : "Lesson সেভ করুন"}
+              </button>
+            </form>
+          </section>
+        )}
       </div>
     </main>
   );

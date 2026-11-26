@@ -59,6 +59,8 @@ export async function verifyUserIdToken(idToken: string) {
 3. `/admin` পেজ খুলে সেট করা password দিয়ে login করুন।
 4. Student row-এর **Approve** বা **Revoke** বাটনে ক্লিক করলে
    Firestore-এর `approved` field সাথে সাথে পরিবর্তন হবে।
+5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, শিরোনাম, কন্টেন্ট ও Free/Locked
+   access status দিয়ে lesson যোগ করা যাবে। Lesson `lessons` collection-এ সেভ হয়।
 
 Student records সাইন ইন করলে `students/{class_roll}` ডকুমেন্টে
 `approved: false` যোগ হবে। Admin panel থেকে toggle করলে সংশ্লিষ্ট
