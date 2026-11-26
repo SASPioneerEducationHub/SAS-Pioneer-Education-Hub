@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useStudent } from "./components/StudentGate";
 
 const courses = [
@@ -351,75 +352,77 @@ export default function Home() {
           {courses.map((course) => {
             const isFree = course.subject === "BGS" || course.subject === "Science";
             const isLocked = !isFree && student?.approved !== true;
+            const courseHref = `/lessons/${encodeURIComponent(course.subject)}`;
+            const cardContent = (
+              <>
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`rounded-full px-3 py-1.5 text-[10px] font-bold tracking-[0.13em] ${course.color}`}
+                  >
+                    {course.subject}
+                  </span>
+                  {isFree ? (
+                    <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">
+                      FREE
+                    </span>
+                  ) : (
+                    <span className="text-sm font-medium text-[#a1aaa3]">
+                      {course.mark}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-7 text-[10px] font-bold tracking-[0.16em] text-[#87948b]">
+                  {course.level}
+                </p>
+                <h3 className="mt-2 text-xl font-semibold text-[#21443a]">
+                  {course.title}
+                </h3>
+                <p className="mt-3 min-h-12 text-sm leading-6 text-[#718078]">
+                  {course.description}
+                </p>
+                <div className="mt-6 flex items-center justify-between border-t border-[#edf0eb] pt-4">
+                  <span className="text-xs font-medium text-[#718078]">
+                    {course.lessons}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-9 items-center justify-center rounded-full ${
+                      isLocked
+                        ? "bg-slate-200 text-slate-500"
+                        : "bg-[#f1f5f0] text-[#285043] group-hover:bg-[#163d35] group-hover:text-white"
+                    }`}
+                  >
+                    {isLocked ? "🔒" : "↗"}
+                  </span>
+                </div>
+              </>
+            );
 
             return (
-            <article
-              className="group rounded-3xl border border-[#e4e9e1] bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
-              key={course.title}
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className={`rounded-full px-3 py-1.5 text-[10px] font-bold tracking-[0.13em] ${course.color}`}
+              isLocked ? (
+                <button
+                  type="button"
+                  key={course.title}
+                  onClick={() =>
+                    setLockMessage(
+                      "এই ফিচারটি ব্যবহার করতে অ্যাডমিনের অনুমতি প্রয়োজন।",
+                    )
+                  }
+                  aria-label={`লক করা বিষয়: ${course.title}`}
+                  className="group w-full cursor-pointer rounded-3xl border border-[#e4e9e1] bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
                 >
-                  {course.subject}
-                </span>
-                {isFree ? (
-                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">
-                    FREE
-                  </span>
-                ) : (
-                  <span className="text-sm font-medium text-[#a1aaa3]">
-                    {course.mark}
-                  </span>
-                )}
-              </div>
-              <p className="mt-7 text-[10px] font-bold tracking-[0.16em] text-[#87948b]">
-                {course.level}
-              </p>
-              <h3 className="mt-2 text-xl font-semibold text-[#21443a]">
-                {course.title}
-              </h3>
-              <p className="mt-3 min-h-12 text-sm leading-6 text-[#718078]">
-                {course.description}
-              </p>
-              <div className="mt-6 flex items-center justify-between border-t border-[#edf0eb] pt-4">
-                <span className="text-xs font-medium text-[#718078]">
-                  {course.lessons}
-                </span>
-                {isFree ? (
-                  <a
-                    aria-label={`শুরু করুন: ${course.title}`}
-                    className="flex size-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition group-hover:bg-[#163d35] group-hover:text-white"
-                    href="#contact"
-                  >
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                ) : (
-                  isLocked ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLockMessage(
-                          "এই ফিচারটি ব্যবহার করতে অ্যাডমিনের অনুমতি প্রয়োজন।",
-                        )
-                      }
-                      aria-label={`অ্যাক্সেস লক: ${course.title}`}
-                      className="flex size-9 items-center justify-center rounded-full bg-slate-200 text-slate-500 transition"
-                    >
-                      <span aria-hidden="true">🔒</span>
-                    </button>
-                  ) : (
-                    <a
-                      aria-label={`শুরু করুন: ${course.title}`}
-                      className="flex size-9 items-center justify-center rounded-full bg-[#f1f5f0] text-[#285043] transition group-hover:bg-[#163d35] group-hover:text-white"
-                      href="#contact"
-                    >
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  )
-                )}
-              </div>
-            </article>
+                  {cardContent}
+                </button>
+              ) : (
+                <Link
+                  href={courseHref}
+                  key={course.title}
+                  aria-label={`পাঠ খুলুন: ${course.title}`}
+                  className="group block rounded-3xl border border-[#e4e9e1] bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
+                >
+                  {cardContent}
+                </Link>
+              )
             );
           })}
         </div>

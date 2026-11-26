@@ -61,6 +61,9 @@ export async function verifyUserIdToken(idToken: string) {
    Firestore-এর `approved` field সাথে সাথে পরিবর্তন হবে।
 5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, শিরোনাম, কন্টেন্ট ও Free/Locked
    access status দিয়ে lesson যোগ করা যাবে। Lesson `lessons` collection-এ সেভ হয়।
+6. Home page-এর subject card-এ ক্লিক করলে ঐ subject ও শিক্ষার্থীর শ্রেণির
+   Firestore lessons খুলবে; অনুমোদনহীন শিক্ষার্থীদের কাছে locked lesson content
+   API থেকে পাঠানো হয় না।
 
 Student records সাইন ইন করলে `students/{class_roll}` ডকুমেন্টে
 `approved: false` যোগ হবে। Admin panel থেকে toggle করলে সংশ্লিষ্ট
