@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
 
     let points = 0;
     let studentName = name;
+    let approved = false;
 
     if (snap.exists) {
       const existing = snap.data() || {};
@@ -49,11 +50,16 @@ export async function POST(req: NextRequest) {
         typeof existing.name === "string" && existing.name.trim()
           ? existing.name
           : name;
+      // Preserve an explicit true approval, but default a missing or invalid
+      // approved field to false.
+      approved =
+        typeof existing.approved === "boolean" ? existing.approved : false;
       await studentRef.set(
         {
           name: studentName,
           roll,
           studentClass,
+          approved,
           lastLoginAt: new Date().toISOString(),
         },
         { merge: true }
@@ -64,6 +70,7 @@ export async function POST(req: NextRequest) {
         roll,
         studentClass,
         points: 0,
+        approved: false,
         createdAt: new Date().toISOString(),
         lastLoginAt: new Date().toISOString(),
       });
@@ -76,6 +83,7 @@ export async function POST(req: NextRequest) {
         roll,
         studentClass,
         points,
+        approved,
       },
     });
   } catch (err) {

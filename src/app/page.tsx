@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import { useStudent } from "./components/StudentGate";
+
 const courses = [
   {
     subject: "Mathematics",
@@ -93,6 +98,9 @@ const steps = [
 ];
 
 export default function Home() {
+  const student = useStudent();
+  const [lockMessage, setLockMessage] = useState("");
+
   return (
     <main>
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
@@ -340,7 +348,11 @@ export default function Home() {
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {courses.map((course) => (
+          {courses.map((course) => {
+            const isFree = course.subject === "BGS" || course.subject === "Science";
+            const isLocked = !isFree && student?.approved !== true;
+
+            return (
             <article
               className="group rounded-3xl border border-[#e4e9e1] bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
               key={course.title}
@@ -351,9 +363,15 @@ export default function Home() {
                 >
                   {course.subject}
                 </span>
-                <span className="text-sm font-medium text-[#a1aaa3]">
-                  {course.mark}
-                </span>
+                {isFree ? (
+                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">
+                    FREE
+                  </span>
+                ) : (
+                  <span className="text-sm font-medium text-[#a1aaa3]">
+                    {course.mark}
+                  </span>
+                )}
               </div>
               <p className="mt-7 text-[10px] font-bold tracking-[0.16em] text-[#87948b]">
                 {course.level}
@@ -368,17 +386,70 @@ export default function Home() {
                 <span className="text-xs font-medium text-[#718078]">
                   {course.lessons}
                 </span>
-                <a
-                  aria-label={`Learn more about ${course.title}`}
-                  className="flex size-9 items-center justify-center rounded-full bg-[#f1f5f0] text-[#285043] transition group-hover:bg-[#163d35] group-hover:text-white"
-                  href="#contact"
-                >
-                  <span aria-hidden="true">↗</span>
-                </a>
+                {isFree ? (
+                  <a
+                    aria-label={`শুরু করুন: ${course.title}`}
+                    className="flex size-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition group-hover:bg-[#163d35] group-hover:text-white"
+                    href="#contact"
+                  >
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  isLocked ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLockMessage(
+                          "এই ফিচারটি ব্যবহার করতে অ্যাডমিনের অনুমতি প্রয়োজন।",
+                        )
+                      }
+                      aria-label={`অ্যাক্সেস লক: ${course.title}`}
+                      className="flex size-9 items-center justify-center rounded-full bg-slate-200 text-slate-500 transition"
+                    >
+                      <span aria-hidden="true">🔒</span>
+                    </button>
+                  ) : (
+                    <a
+                      aria-label={`শুরু করুন: ${course.title}`}
+                      className="flex size-9 items-center justify-center rounded-full bg-[#f1f5f0] text-[#285043] transition group-hover:bg-[#163d35] group-hover:text-white"
+                      href="#contact"
+                    >
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )
+                )}
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
+        {lockMessage && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
+            onClick={() => setLockMessage("")}
+          >
+            <div
+              className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-amber-100 text-xl">
+                🔒
+              </div>
+              <p className="mt-4 text-sm font-semibold leading-6 text-slate-800">
+                {lockMessage}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLockMessage("")}
+                className="mt-5 rounded-lg bg-[#163d35] px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                বুঝেছি
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section

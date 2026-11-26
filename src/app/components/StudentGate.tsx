@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export interface StudentSession {
 	id: string;
@@ -8,9 +9,15 @@ export interface StudentSession {
 	roll: string;
 	studentClass: string;
 	points: number;
+	approved: boolean;
 }
 
 const SESSION_KEY = "sas_pioneer_active_student";
+const StudentContext = createContext<StudentSession | null>(null);
+
+export function useStudent() {
+	return useContext(StudentContext);
+}
 
 export default function StudentGate({ children }: { children: React.ReactNode }) {
 	const [student, setStudent] = useState<StudentSession | null>(null);
@@ -21,18 +28,42 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 	const [studentClass, setStudentClass] = useState("Class 5");
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
+	const pathname = usePathname();
 
 	useEffect(() => {
-		try {
-			const raw = localStorage.getItem(SESSION_KEY);
-			if (raw) {
-				setStudent(JSON.parse(raw));
+		const timer = window.setTimeout(async () => {
+			try {
+				const raw = localStorage.getItem(SESSION_KEY);
+				if (raw) {
+					const savedStudent = JSON.parse(raw) as StudentSession;
+					setStudent(savedStudent);
+
+					// Refresh approval from Firestore so an admin approval toggle
+					// takes effect without clearing the browser session.
+					const res = await fetch("/api/student/signin", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							name: savedStudent.name,
+							roll: savedStudent.roll,
+							studentClass: savedStudent.studentClass,
+						}),
+					});
+
+					if (res.ok) {
+						const data = await res.json();
+						localStorage.setItem(SESSION_KEY, JSON.stringify(data.student));
+						setStudent(data.student);
+					}
+				}
+			} catch {
+				localStorage.removeItem(SESSION_KEY);
+			} finally {
+				setCheckingSession(false);
 			}
-		} catch {
-			localStorage.removeItem(SESSION_KEY);
-		} finally {
-			setCheckingSession(false);
-		}
+		}, 0);
+
+		return () => window.clearTimeout(timer);
 	}, []);
 
 	const handleSignIn = async (e: React.FormEvent) => {
@@ -84,6 +115,10 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 				<p className="text-sm text-gray-600">প্রোফাইল যাচাই করা হচ্ছে...</p>
 			</div>
 		);
+	}
+
+	if (pathname.startsWith("/admin")) {
+		return <>{children}</>;
 	}
 
 	if (!student) {
@@ -168,7 +203,8 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 	}
 
 	return (
-		<div className="min-h-screen">
+		<StudentContext.Provider value={student}>
+			<div className="min-h-screen">
 			<div className="border-b bg-white/90 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-3">
 				<div className="text-sm">
 					<span className="font-semibold text-slate-900">{student.name}</span>{" "}
@@ -184,6 +220,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 				</button>
 			</div>
 			{children}
-		</div>
+			</div>
+		</StudentContext.Provider>
 	);
 }
