@@ -13,6 +13,23 @@ type Lesson = {
   locked: boolean;
 };
 
+function isLesson(value: unknown): value is Lesson {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "title" in value &&
+    typeof value.title === "string" &&
+    "content" in value &&
+    (typeof value.content === "string" || value.content === null) &&
+    "isFree" in value &&
+    typeof value.isFree === "boolean" &&
+    "locked" in value &&
+    typeof value.locked === "boolean"
+  );
+}
+
 type LessonResult = {
   key: string;
   loading: boolean;
@@ -48,11 +65,36 @@ export default function SubjectLessonsPage() {
       signal: controller.signal,
     })
       .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "পাঠগুলো লোড করা যায়নি।");
+        const text = await response.text();
+        if (!text.trim()) {
+          throw new Error("পাঠগুলো লোড করা যায়নি। সার্ভার থেকে খালি response এসেছে।");
         }
-        return data as { lessons: Lesson[] };
+
+        let data: unknown;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error("পাঠগুলো লোড করা যায়নি। সার্ভারের response সঠিক নয়।");
+        }
+
+        const payload =
+          typeof data === "object" && data !== null
+            ? (data as { error?: unknown; lessons?: unknown })
+            : {};
+        if (!response.ok) {
+          throw new Error(
+            typeof payload.error === "string"
+              ? payload.error
+              : "পাঠগুলো লোড করা যায়নি।",
+          );
+        }
+        if (
+          !Array.isArray(payload.lessons) ||
+          !payload.lessons.every(isLesson)
+        ) {
+          throw new Error("পাঠগুলো লোড করা যায়নি। সার্ভারের response সঠিক নয়।");
+        }
+        return { lessons: payload.lessons };
       })
       .then((data) => {
         setResult({

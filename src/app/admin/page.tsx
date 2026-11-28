@@ -11,6 +11,28 @@ type Student = {
   approved: boolean;
 };
 
+type ManagedLesson = {
+  id: string;
+  subject: string;
+  title: string;
+  isFree: boolean;
+};
+
+function isManagedLesson(value: unknown): value is ManagedLesson {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "subject" in value &&
+    typeof value.subject === "string" &&
+    "title" in value &&
+    typeof value.title === "string" &&
+    "isFree" in value &&
+    typeof value.isFree === "boolean"
+  );
+}
+
 type AdminTab = "approve" | "lesson";
 
 export default function AdminPage() {
@@ -30,6 +52,12 @@ export default function AdminPage() {
   const [savingLesson, setSavingLesson] = useState(false);
   const [lessonMessage, setLessonMessage] = useState("");
   const [lessonError, setLessonError] = useState("");
+  const [managedLessons, setManagedLessons] = useState<ManagedLesson[]>([]);
+  const [loadingLessons, setLoadingLessons] = useState(false);
+  const [updatingLessonId, setUpdatingLessonId] = useState("");
+  const [lessonListError, setLessonListError] = useState("");
+  const [lessonListMessage, setLessonListMessage] = useState("");
+  const [lessonListVersion, setLessonListVersion] = useState(0);
 
   const loadStudents = async () => {
     setLoadingStudents(true);
@@ -78,6 +106,70 @@ export default function AdminPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!authenticated || activeTab !== "lesson") return;
+
+    let active = true;
+    const loadLessons = async () => {
+      setLoadingLessons(true);
+      setLessonListError("");
+      setLessonListMessage("");
+      try {
+        const params = new URLSearchParams({ studentClass: lessonClass });
+        const response = await fetch(`/api/admin/lessons?${params}`, {
+          cache: "no-store",
+        });
+        const text = await response.text();
+        if (!text.trim()) {
+          throw new Error("সার্ভার থেকে পাঠের কোনো তথ্য পাওয়া যায়নি।");
+        }
+
+        let data: unknown;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error("সার্ভার থেকে সঠিক পাঠের তথ্য পাওয়া যায়নি।");
+        }
+
+        const payload =
+          typeof data === "object" && data !== null
+            ? (data as { error?: unknown; lessons?: unknown })
+            : {};
+
+        if (!response.ok) {
+          throw new Error(
+            typeof payload.error === "string"
+              ? payload.error
+              : "Lesson তালিকা লোড করা যায়নি।",
+          );
+        }
+        if (
+          !Array.isArray(payload.lessons) ||
+          !payload.lessons.every(isManagedLesson)
+        ) {
+          throw new Error("সার্ভার থেকে সঠিক পাঠের তথ্য পাওয়া যায়নি।");
+        }
+
+        if (active) setManagedLessons(payload.lessons);
+      } catch (error) {
+        if (!active) return;
+        setManagedLessons([]);
+        setLessonListError(
+          error instanceof Error
+            ? error.message
+            : "Lesson তালিকা লোড করা যায়নি।",
+        );
+      } finally {
+        if (active) setLoadingLessons(false);
+      }
+    };
+
+    void loadLessons();
+    return () => {
+      active = false;
+    };
+  }, [activeTab, authenticated, lessonClass, lessonListVersion]);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -155,7 +247,7 @@ export default function AdminPage() {
           subject: lessonSubject,
           title: lessonTitle,
           content: lessonContent,
-          isFree: lessonIsFree,
+          isFree: lessonSubject.toLowerCase() !== "english" && lessonIsFree,
         }),
       });
       const data = await response.json();
@@ -169,10 +261,44 @@ export default function AdminPage() {
       setLessonTitle("");
       setLessonContent("");
       setLessonMessage("Lesson সফলভাবে Firestore-এ সেভ হয়েছে।");
+      setLessonListVersion((version) => version + 1);
     } catch {
       setLessonError("সার্ভারের সংযোগে সমস্যা হয়েছে। Lesson সেভ করা যায়নি।");
     } finally {
       setSavingLesson(false);
+    }
+  };
+
+  const updateLessonAccess = async (lesson: ManagedLesson) => {
+    const isFree = !lesson.isFree;
+    setUpdatingLessonId(lesson.id);
+    setLessonListError("");
+    setLessonListMessage("");
+
+    try {
+      const response = await fetch("/api/admin/lessons", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lesson.id, isFree }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) setAuthenticated(false);
+        setLessonListError(data.error || "Lesson access status পরিবর্তন করা যায়নি।");
+        return;
+      }
+
+      setManagedLessons((current) =>
+        current.map((item) =>
+          item.id === lesson.id ? { ...item, isFree: data.isFree === true } : item,
+        ),
+      );
+      setLessonListMessage("Lesson access status পরিবর্তন হয়েছে।");
+    } catch {
+      setLessonListError("সার্ভারের সংযোগে সমস্যা হয়েছে। Status পরিবর্তন করা যায়নি।");
+    } finally {
+      setUpdatingLessonId("");
     }
   };
 
@@ -374,7 +500,13 @@ export default function AdminPage() {
                   </label>
                   <select
                     value={lessonSubject}
-                    onChange={(event) => setLessonSubject(event.target.value)}
+                    onChange={(event) => {
+                      const subject = event.target.value;
+                      setLessonSubject(subject);
+                      if (subject.toLowerCase() === "english") {
+                        setLessonIsFree(false);
+                      }
+                    }}
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
                     <option>Mathematics</option>
@@ -426,6 +558,7 @@ export default function AdminPage() {
                       type="radio"
                       name="lesson-access"
                       checked={lessonIsFree}
+                      disabled={lessonSubject.toLowerCase() === "english"}
                       onChange={() => setLessonIsFree(true)}
                     />
                     Free
@@ -461,6 +594,87 @@ export default function AdminPage() {
                 {savingLesson ? "সেভ হচ্ছে..." : "Lesson সেভ করুন"}
               </button>
             </form>
+
+            <section className="mt-10 border-t pt-6">
+              <h3 className="text-base font-bold text-slate-900">
+                বিদ্যমান Lesson-এর access status
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                নির্বাচিত শ্রেণির পাঠগুলো Free বা Locked / Premium করুন।
+                English সবসময় Locked / Premium থাকবে।
+              </p>
+
+              {lessonListError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                >
+                  {lessonListError}
+                </p>
+              )}
+              {lessonListMessage && (
+                <p className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                  {lessonListMessage}
+                </p>
+              )}
+
+              {loadingLessons ? (
+                <p className="mt-4 text-sm text-slate-600">
+                  Lesson তালিকা লোড হচ্ছে...
+                </p>
+              ) : managedLessons.length === 0 ? (
+                <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+                  এই শ্রেণিতে কোনো Lesson পাওয়া যায়নি।
+                </p>
+              ) : (
+                <ul className="mt-4 divide-y rounded-lg border">
+                  {managedLessons.map((lesson) => {
+                    const isEnglish =
+                      lesson.subject.toLowerCase() === "english";
+                    return (
+                      <li
+                        key={lesson.id}
+                        className="flex flex-wrap items-center justify-between gap-3 p-4"
+                      >
+                        <div>
+                          <p className="font-medium text-slate-900">
+                            {lesson.title}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {lesson.subject}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                              lesson.isFree
+                                ? "bg-green-100 text-green-700"
+                                : "bg-amber-100 text-amber-800"
+                            }`}
+                          >
+                            {lesson.isFree ? "FREE" : "LOCKED / PREMIUM"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateLessonAccess(lesson)}
+                            disabled={isEnglish || updatingLessonId === lesson.id}
+                            className="rounded-lg border px-3 py-2 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {updatingLessonId === lesson.id
+                              ? "হচ্ছে..."
+                              : isEnglish
+                                ? "Always locked"
+                                : lesson.isFree
+                                  ? "Lock"
+                                  : "Make Free"}
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
           </section>
         )}
       </div>

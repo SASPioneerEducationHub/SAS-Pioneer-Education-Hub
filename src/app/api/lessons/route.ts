@@ -36,7 +36,8 @@ export async function GET(req: Request) {
       .filter((doc) => doc.data().studentClass === studentClass)
       .map((doc) => {
         const data = doc.data();
-        const isFree = data.isFree === true;
+        const isFree =
+          subject.toLowerCase() !== "english" && data.isFree === true;
         const locked = !isFree && !isApproved;
 
         return {
@@ -54,6 +55,10 @@ export async function GET(req: Request) {
         };
       })
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    if (lessons.length === 0) {
+      return NextResponse.json({ lessons: [] });
+    }
 
     return NextResponse.json({ lessons });
   } catch (error) {
