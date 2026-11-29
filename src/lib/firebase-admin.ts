@@ -1,7 +1,6 @@
 import "server-only";
 
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 function getRequiredEnv(name: string): string {
@@ -35,10 +34,6 @@ export function getFirebaseAdminApp(): App {
       privateKey,
     }),
   });
-}
-
-export function getFirebaseAdminAuth(): Auth {
-  return getAuth(getFirebaseAdminApp());
 }
 
 export function getFirebaseAdminFirestore(): Firestore {

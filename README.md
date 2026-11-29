@@ -45,10 +45,10 @@ Server-only Firebase helpers are available in `src/lib/firebase-admin.ts`.
 For example:
 
 ```ts
-import { getFirebaseAdminAuth } from "@/lib/firebase-admin";
+import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 
-export async function verifyUserIdToken(idToken: string) {
-  return getFirebaseAdminAuth().verifyIdToken(idToken);
+export async function listLessons() {
+  return getFirebaseAdminFirestore().collection("lessons").get();
 }
 ```
 
