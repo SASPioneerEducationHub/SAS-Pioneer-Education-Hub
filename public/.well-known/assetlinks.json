@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.sas_pioneer_education_hub.twa",
+        "sha256_cert_fingerprints": ["89:F9:2D:5B:63:A8:A7:D0:E1:1A:8B:FB:B3:A7:25:02:F6:0D:02:07:3D:28:8A:16:2A:EF:25:80:63:36:FE:E4"]
+      }
+    }]
