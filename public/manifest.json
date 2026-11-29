@@ -1,0 +1,23 @@
+{
+  "name": "SAS Pioneer Education Hub",
+  "short_name": "SAS Pioneer Education Hub",
+  "description": "A learning hub for SAS Pioneer students.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09264A",
+  "theme_color": "#09264A",
+  "icons": [
+    {
+      "src": "/icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

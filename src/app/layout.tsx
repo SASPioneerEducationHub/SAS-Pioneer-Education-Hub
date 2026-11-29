@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "SAS Pioneer Education Hub | Grow curious. Go further.",
   description:
     "Discover clear, encouraging learning paths that help you build skills and move forward with confidence.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
