@@ -7,8 +7,12 @@ import { useStudent } from "@/app/components/StudentGate";
 
 type Lesson = {
   id: string;
+  module: string;
   title: string;
   content: string | null;
+  contentBn: string | null;
+  contentEn: string | null;
+  questionBank: string | null;
   isFree: boolean;
   locked: boolean;
 };
@@ -19,10 +23,19 @@ function isLesson(value: unknown): value is Lesson {
     value !== null &&
     "id" in value &&
     typeof value.id === "string" &&
+    "module" in value &&
+    typeof value.module === "string" &&
     "title" in value &&
     typeof value.title === "string" &&
     "content" in value &&
     (typeof value.content === "string" || value.content === null) &&
+    "contentBn" in value &&
+    (typeof value.contentBn === "string" || value.contentBn === null) &&
+    "contentEn" in value &&
+    (typeof value.contentEn === "string" || value.contentEn === null) &&
+    "questionBank" in value &&
+    (typeof value.questionBank === "string" ||
+      value.questionBank === null) &&
     "isFree" in value &&
     typeof value.isFree === "boolean" &&
     "locked" in value &&
@@ -164,9 +177,14 @@ export default function SubjectLessonsPage() {
                 className="rounded-2xl border border-[#e4e9e1] bg-white p-5 sm:p-7"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-xl font-semibold text-[#21443a]">
-                    {lesson.title}
-                  </h2>
+                  <div>
+                    <p className="text-xs font-semibold text-[#b66b3c]">
+                      {lesson.module}
+                    </p>
+                    <h2 className="mt-1 text-xl font-semibold text-[#21443a]">
+                      {lesson.title}
+                    </h2>
+                  </div>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
                       lesson.isFree
@@ -183,9 +201,43 @@ export default function SubjectLessonsPage() {
                     🔒 এই পাঠটি খুলতে অ্যাডমিনের অনুমতি প্রয়োজন।
                   </p>
                 ) : (
-                  <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                    {lesson.content}
-                  </p>
+                  <div className="mt-4 space-y-5">
+                    {lesson.contentBn && (
+                      <section>
+                        <h3 className="mb-1 text-sm font-semibold text-slate-800">
+                          বাংলা
+                        </h3>
+                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                          {lesson.contentBn}
+                        </p>
+                      </section>
+                    )}
+                    {lesson.contentEn && (
+                      <section>
+                        <h3 className="mb-1 text-sm font-semibold text-slate-800">
+                          English
+                        </h3>
+                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                          {lesson.contentEn}
+                        </p>
+                      </section>
+                    )}
+                    {lesson.content && (
+                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                        {lesson.content}
+                      </p>
+                    )}
+                    {lesson.questionBank && (
+                      <section className="rounded-xl bg-slate-50 p-4">
+                        <h3 className="mb-2 text-sm font-semibold text-slate-800">
+                          প্রশ্নব্যাংক
+                        </h3>
+                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                          {lesson.questionBank}
+                        </p>
+                      </section>
+                    )}
+                  </div>
                 )}
               </article>
             ))}

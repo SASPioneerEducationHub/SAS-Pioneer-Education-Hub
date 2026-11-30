@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+} from "react";
 
 type Student = {
   id: string;
@@ -14,6 +21,7 @@ type Student = {
 type ManagedLesson = {
   id: string;
   subject: string;
+  module: string;
   title: string;
   isFree: boolean;
 };
@@ -26,6 +34,8 @@ function isManagedLesson(value: unknown): value is ManagedLesson {
     typeof value.id === "string" &&
     "subject" in value &&
     typeof value.subject === "string" &&
+    "module" in value &&
+    typeof value.module === "string" &&
     "title" in value &&
     typeof value.title === "string" &&
     "isFree" in value &&
@@ -46,8 +56,11 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("approve");
   const [lessonClass, setLessonClass] = useState("Class 5");
   const [lessonSubject, setLessonSubject] = useState("Mathematics");
+  const [lessonModule, setLessonModule] = useState("");
   const [lessonTitle, setLessonTitle] = useState("");
-  const [lessonContent, setLessonContent] = useState("");
+  const [lessonContentBn, setLessonContentBn] = useState("");
+  const [lessonContentEn, setLessonContentEn] = useState("");
+  const [lessonQuestionBank, setLessonQuestionBank] = useState("");
   const [lessonIsFree, setLessonIsFree] = useState(true);
   const [savingLesson, setSavingLesson] = useState(false);
   const [lessonMessage, setLessonMessage] = useState("");
@@ -58,6 +71,38 @@ export default function AdminPage() {
   const [lessonListError, setLessonListError] = useState("");
   const [lessonListMessage, setLessonListMessage] = useState("");
   const [lessonListVersion, setLessonListVersion] = useState(0);
+
+  const handleTextUpload = async (
+    event: ChangeEvent<HTMLInputElement>,
+    setText: Dispatch<SetStateAction<string>>,
+    label: string,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (file.size > 100_000) {
+      setLessonError("প্রতিটি লেখা ফাইল ১০০ KB-এর মধ্যে হতে হবে।");
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      if (!text.trim()) {
+        setLessonError("নির্বাচিত ফাইলে কোনো লেখা পাওয়া যায়নি।");
+        return;
+      }
+
+      setText(text);
+      setLessonError("");
+      setLessonMessage(
+        `${label} ফাইলের লেখা যোগ হয়েছে। সংরক্ষণ করতে Lesson সেভ করুন।`,
+      );
+    } catch (error) {
+      console.error(`Failed to read ${label} upload:`, error);
+      setLessonError(`${label} ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।`);
+    }
+  };
 
   const loadStudents = async () => {
     setLoadingStudents(true);
@@ -245,8 +290,11 @@ export default function AdminPage() {
         body: JSON.stringify({
           studentClass: lessonClass,
           subject: lessonSubject,
+          module: lessonModule,
           title: lessonTitle,
-          content: lessonContent,
+          contentBn: lessonContentBn,
+          contentEn: lessonContentEn,
+          questionBank: lessonQuestionBank,
           isFree: lessonSubject.toLowerCase() !== "english" && lessonIsFree,
         }),
       });
@@ -258,8 +306,11 @@ export default function AdminPage() {
         return;
       }
 
+      setLessonModule("");
       setLessonTitle("");
-      setLessonContent("");
+      setLessonContentBn("");
+      setLessonContentEn("");
+      setLessonQuestionBank("");
       setLessonMessage("Lesson সফলভাবে Firestore-এ সেভ হয়েছে।");
       setLessonListVersion((version) => version + 1);
     } catch {
@@ -516,13 +567,29 @@ export default function AdminPage() {
                     <option>BGS</option>
                     <option>Islam</option>
                     <option>ICT</option>
+                    <option>সিলেবাস ও বিবিধ</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  শিরোনাম
+                  মডিউল / অধ্যায়
+                </label>
+                <input
+                  type="text"
+                  value={lessonModule}
+                  onChange={(event) => setLessonModule(event.target.value)}
+                  maxLength={160}
+                  placeholder="যেমন: মডিউল ১ — সংখ্যা"
+                  className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  পাঠ / মডিউলের শিরোনাম
                 </label>
                 <input
                   type="text"
@@ -534,19 +601,46 @@ export default function AdminPage() {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  সারসংক্ষেপ / কন্টেন্ট
-                </label>
-                <textarea
-                  value={lessonContent}
-                  onChange={(event) => setLessonContent(event.target.value)}
-                  rows={6}
-                  maxLength={10000}
-                  className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
-                  required
-                />
-              </div>
+              {[
+                {
+                  label: "বাংলা লেখা",
+                  value: lessonContentBn,
+                  setValue: setLessonContentBn,
+                },
+                {
+                  label: "English text",
+                  value: lessonContentEn,
+                  setValue: setLessonContentEn,
+                },
+                {
+                  label: "এই মডিউলের প্রশ্নব্যাংক",
+                  value: lessonQuestionBank,
+                  setValue: setLessonQuestionBank,
+                },
+              ].map(({ label, value, setValue }) => (
+                <div key={label}>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    {label}
+                  </label>
+                  <textarea
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                    rows={6}
+                    maxLength={100000}
+                    className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
+                    placeholder={`${label} এখানে লিখুন অথবা .txt/.md ফাইল আপলোড করুন`}
+                  />
+                  <input
+                    type="file"
+                    accept=".txt,.md,text/plain,text/markdown"
+                    aria-label={`${label} ফাইল আপলোড`}
+                    onChange={(event) =>
+                      void handleTextUpload(event, setValue, label)
+                    }
+                    className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:bg-slate-50 file:px-3 file:py-2"
+                  />
+                </div>
+              ))}
 
               <fieldset>
                 <legend className="mb-2 text-sm font-medium text-slate-700">
@@ -641,7 +735,7 @@ export default function AdminPage() {
                             {lesson.title}
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
-                            {lesson.subject}
+                            {lesson.subject} · {lesson.module}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">

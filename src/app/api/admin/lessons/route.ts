@@ -34,6 +34,8 @@ export async function GET(req: Request) {
         return {
           id: doc.id,
           subject,
+          module:
+            typeof data.module === "string" ? data.module : "অন্যান্য",
           title: typeof data.title === "string" ? data.title : "Untitled lesson",
           isFree: subject.toLowerCase() !== "english" && data.isFree === true,
           createdAt:
@@ -66,14 +68,40 @@ export async function POST(req: Request) {
       typeof body?.studentClass === "string" ? body.studentClass.trim() : "";
     const subject =
       typeof body?.subject === "string" ? body.subject.trim() : "";
+    const moduleName =
+      typeof body?.module === "string" ? body.module.trim() : "";
     const title = typeof body?.title === "string" ? body.title.trim() : "";
-    const content =
-      typeof body?.content === "string" ? body.content.trim() : "";
+    const contentBn =
+      typeof body?.contentBn === "string" ? body.contentBn.trim() : "";
+    const contentEn =
+      typeof body?.contentEn === "string" ? body.contentEn.trim() : "";
+    const questionBank =
+      typeof body?.questionBank === "string"
+        ? body.questionBank.trim()
+        : "";
     const isFree = body?.isFree;
 
-    if (!studentClass || !subject || !title || !content) {
+    if (!studentClass || !subject || !moduleName || !title) {
       return NextResponse.json(
-        { error: "শ্রেণি, বিষয়, শিরোনাম ও সারসংক্ষেপ/কন্টেন্ট পূরণ করুন।" },
+        { error: "শ্রেণি, বিষয়, মডিউল ও শিরোনাম পূরণ করুন।" },
+        { status: 400 },
+      );
+    }
+
+    if (!contentBn && !contentEn && !questionBank) {
+      return NextResponse.json(
+        { error: "বাংলা/ইংরেজি লেখা অথবা প্রশ্নব্যাংক যোগ করুন।" },
+        { status: 400 },
+      );
+    }
+
+    if (
+      [contentBn, contentEn, questionBank].some(
+        (value) => value.length > 100_000,
+      )
+    ) {
+      return NextResponse.json(
+        { error: "প্রতিটি লেখা বা প্রশ্নব্যাংক ১০০,০০০ অক্ষরের মধ্যে হতে হবে।" },
         { status: 400 },
       );
     }
@@ -89,8 +117,11 @@ export async function POST(req: Request) {
     const lesson = {
       studentClass,
       subject,
+      module: moduleName,
       title,
-      content,
+      contentBn,
+      contentEn,
+      questionBank,
       isFree: subject.toLowerCase() !== "english" && isFree,
       createdAt: now,
       updatedAt: now,

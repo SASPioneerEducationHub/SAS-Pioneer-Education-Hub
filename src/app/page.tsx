@@ -75,6 +75,16 @@ const courses = [
     color: "bg-[#e1eef2] text-[#3e6878]",
     mark: "07",
   },
+  {
+    subject: "সিলেবাস ও বিবিধ",
+    level: "SYLLABUS & RESOURCES",
+    title: "সিলেবাস ও বিবিধ",
+    description:
+      "সিলেবাস, অতিরিক্ত নোট, প্রয়োজনীয় তথ্য ও অন্যান্য শিক্ষাসামগ্রী।",
+    lessons: "সিলেবাস, নোট ও অন্যান্য",
+    color: "bg-[#f0e9fb] text-[#71519b]",
+    mark: "08",
+  },
 ];
 
 const steps = [

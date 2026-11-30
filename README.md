@@ -59,11 +59,13 @@ export async function listLessons() {
 3. `/admin` পেজ খুলে সেট করা password দিয়ে login করুন।
 4. Student row-এর **Approve** বা **Revoke** বাটনে ক্লিক করলে
    Firestore-এর `approved` field সাথে সাথে পরিবর্তন হবে।
-5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, শিরোনাম, কন্টেন্ট ও Free/Locked
-   access status দিয়ে lesson যোগ করা যাবে। Lesson `lessons` collection-এ সেভ হয়।
+5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, মডিউল ও শিরোনাম দিয়ে lesson যোগ করুন।
+   বাংলা লেখা, English text এবং মডিউলের প্রশ্নব্যাংক সরাসরি লিখুন অথবা `.txt`/
+   `.md` ফাইল আপলোড করুন; প্রতিটি লেখা ১০০ KB-এর মধ্যে হতে হবে। Free/Locked
+   access status-সহ সব তথ্য Firestore-এর `lessons` collection-এ সেভ হবে।
 6. Home page-এর subject card-এ ক্লিক করলে ঐ subject ও শিক্ষার্থীর শ্রেণির
-   Firestore lessons খুলবে; অনুমোদনহীন শিক্ষার্থীদের কাছে locked lesson content
-   API থেকে পাঠানো হয় না।
+   Firestore lessons ও প্রশ্নব্যাংক দেখা যাবে; অনুমোদনহীন শিক্ষার্থীদের কাছে
+   locked lesson content ও প্রশ্নব্যাংক API থেকে পাঠানো হয় না।
 
 Student records সাইন ইন করলে `students/{class_roll}` ডকুমেন্টে
 `approved: false` যোগ হবে। Admin panel থেকে toggle করলে সংশ্লিষ্ট

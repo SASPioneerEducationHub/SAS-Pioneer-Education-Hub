@@ -42,12 +42,30 @@ export async function GET(req: Request) {
 
         return {
           id: doc.id,
+          module:
+            typeof data.module === "string" ? data.module : "অন্যান্য",
           title: typeof data.title === "string" ? data.title : "Untitled lesson",
-          content: locked
+          contentBn: locked
             ? null
-            : typeof data.content === "string"
-              ? data.content
-              : "",
+            : typeof data.contentBn === "string"
+              ? data.contentBn
+              : null,
+          contentEn: locked
+            ? null
+            : typeof data.contentEn === "string"
+              ? data.contentEn
+              : null,
+          questionBank: locked
+            ? null
+            : typeof data.questionBank === "string"
+              ? data.questionBank
+              : null,
+          content:
+            locked || data.contentBn || data.contentEn
+              ? null
+              : typeof data.content === "string"
+                ? data.content
+                : null,
           isFree,
           locked,
           createdAt:
