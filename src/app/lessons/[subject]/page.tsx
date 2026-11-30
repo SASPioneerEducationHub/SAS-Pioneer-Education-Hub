@@ -5,10 +5,17 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStudent } from "@/app/components/StudentGate";
+import {
+  getStudySubsection,
+  getStudySubsections,
+  type StudySubsectionDefinition,
+} from "@/lib/study-subsections";
 
 type Lesson = {
   id: string;
   section: "study-note" | "question-bank";
+  studyCategory: string | null;
+  studyContent: Record<string, string> | null;
   module: string;
   title: string;
   content: string | null;
@@ -29,6 +36,16 @@ function isLesson(value: unknown): value is Lesson {
     "section" in value &&
     (value.section === "study-note" ||
       value.section === "question-bank") &&
+    "studyCategory" in value &&
+    (typeof value.studyCategory === "string" || value.studyCategory === null) &&
+    "studyContent" in value &&
+    (value.studyContent === null ||
+      (typeof value.studyContent === "object" &&
+        value.studyContent !== null &&
+        !Array.isArray(value.studyContent) &&
+        Object.values(value.studyContent).every(
+          (entry) => typeof entry === "string",
+        ))) &&
     "module" in value &&
     typeof value.module === "string" &&
     "title" in value &&
@@ -73,6 +90,10 @@ export default function SubjectLessonsPage() {
   });
   const [activeSection, setActiveSection] =
     useState<Lesson["section"]>("study-note");
+  const [studyTab, setStudyTab] = useState({
+    subject,
+    subsection: getStudySubsections(subject)[0]?.id || "mcq",
+  });
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(
     null,
   );
@@ -148,9 +169,26 @@ export default function SubjectLessonsPage() {
   }, [requestKey, studentClass, studentId, subject]);
 
   const loading = result.key !== requestKey || result.loading;
-  const visibleLessons = result.lessons.filter(
-    (lesson) => lesson.section === activeSection,
-  );
+  const activeStudySubsection =
+    studyTab.subject === subject
+      ? studyTab.subsection
+      : getStudySubsections(subject)[0]?.id || "mcq";
+  const studySubsections: StudySubsectionDefinition[] = [
+    ...getStudySubsections(subject),
+    ...(result.lessons.some(
+      (lesson) =>
+        lesson.section === "study-note" && lesson.studyCategory === "legacy",
+    )
+      ? [{ id: "legacy", label: "পুরোনো নোট", fields: [] }]
+      : []),
+  ];
+  const visibleLessons = result.lessons.filter((lesson) => {
+    if (lesson.section !== activeSection) return false;
+    return (
+      activeSection === "question-bank" ||
+      lesson.studyCategory === activeStudySubsection
+    );
+  });
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-10">
@@ -228,9 +266,49 @@ export default function SubjectLessonsPage() {
               ))}
             </div>
 
+            {activeSection === "study-note" && (
+              <div
+                role="tablist"
+                aria-label="স্টাডি নোটের সাব-সেকশন"
+                className="mt-4 flex gap-2 overflow-x-auto pb-2"
+              >
+                {studySubsections.map((subsection) => (
+                  <button
+                    key={subsection.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeStudySubsection === subsection.id}
+                    onClick={() =>
+                      setStudyTab({ subject, subsection: subsection.id })
+                    }
+                    className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                      activeStudySubsection === subsection.id
+                        ? "border-[#163d35] bg-[#163d35] text-white"
+                        : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
+                    }`}
+                  >
+                    {subsection.label}
+                    <span className="ml-2 text-xs opacity-75">
+                      (
+                      {
+                        result.lessons.filter(
+                          (lesson) =>
+                            lesson.section === "study-note" &&
+                            lesson.studyCategory === subsection.id,
+                        ).length
+                      }
+                      )
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {visibleLessons.length === 0 ? (
               <p className="mt-4 rounded-2xl border bg-white p-6 text-sm text-slate-600">
-                এই সেকশনে এখনো কোনো কনটেন্ট যোগ করা হয়নি।
+                {activeSection === "study-note"
+                  ? "এই সাব-সেকশনে এখনো কোনো কনটেন্ট যোগ করা হয়নি।"
+                  : "প্রশ্ন ব্যাংকে এখনো কোনো কনটেন্ট যোগ করা হয়নি।"}
               </p>
             ) : (
               <div role="tabpanel" className="mt-4 space-y-4">
@@ -287,6 +365,30 @@ export default function SubjectLessonsPage() {
                             </p>
                           </section>
                         )}
+                        {lesson.studyContent &&
+                          Object.entries(lesson.studyContent)
+                            .filter(([, value]) => value.trim())
+                            .map(([key, value]) => {
+                              const label =
+                                getStudySubsection(
+                                  subject,
+                                  lesson.studyCategory || "",
+                                )?.fields.find((field) => field.key === key)
+                                  ?.label || key;
+                              return (
+                                <section
+                                  key={`${lesson.id}-${key}`}
+                                  className="mb-5 last:mb-0"
+                                >
+                                  <h3 className="mb-1 text-sm font-semibold text-slate-800">
+                                    {label}
+                                  </h3>
+                                  <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                                    {value}
+                                  </p>
+                                </section>
+                              );
+                            })}
                         {lesson.content && (
                           <p className="mb-5 whitespace-pre-wrap text-sm leading-7 text-slate-700">
                             {lesson.content}

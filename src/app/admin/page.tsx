@@ -9,6 +9,7 @@ import {
   type SetStateAction,
 } from "react";
 import {
+  LESSON_FIRESTORE_CONTENT_MAX_BYTES,
   LESSON_IMAGE_MAX_BYTES,
   LESSON_IMAGE_MAX_COUNT,
   LESSON_IMAGES_MAX_TOTAL_BYTES,
@@ -17,6 +18,11 @@ import {
   LESSON_TEXT_MAX_BYTES,
   type LessonSection,
 } from "@/lib/lesson-content";
+import {
+  getStudySubsections,
+  isStudySubsection,
+  type StudyFieldDefinition,
+} from "@/lib/study-subsections";
 
 type NoteImage = {
   name: string;
@@ -99,8 +105,18 @@ type ManagedLesson = {
   subject: string;
   module: string;
   section: LessonSection;
+  canEditStudy: boolean;
+  studyCategory: string;
   title: string;
   isFree: boolean;
+};
+
+type EditableStudyLesson = ManagedLesson & {
+  studentClass: string;
+  studyContent: Record<string, string>;
+  contentBn: string;
+  contentEn: string;
+  imageUrls: string[];
 };
 
 function isManagedLesson(value: unknown): value is ManagedLesson {
@@ -115,10 +131,37 @@ function isManagedLesson(value: unknown): value is ManagedLesson {
     typeof value.module === "string" &&
     "section" in value &&
     (value.section === "study-note" || value.section === "question-bank") &&
+    "canEditStudy" in value &&
+    typeof value.canEditStudy === "boolean" &&
+    "studyCategory" in value &&
+    typeof value.studyCategory === "string" &&
     "title" in value &&
     typeof value.title === "string" &&
     "isFree" in value &&
     typeof value.isFree === "boolean"
+  );
+}
+
+function isEditableStudyLesson(value: unknown): value is EditableStudyLesson {
+  return (
+    isManagedLesson(value) &&
+    value.section === "study-note" &&
+    "studentClass" in value &&
+    typeof value.studentClass === "string" &&
+    "studyContent" in value &&
+    typeof value.studyContent === "object" &&
+    value.studyContent !== null &&
+    !Array.isArray(value.studyContent) &&
+    Object.values(value.studyContent).every(
+      (fieldValue) => typeof fieldValue === "string",
+    ) &&
+    "contentBn" in value &&
+    typeof value.contentBn === "string" &&
+    "contentEn" in value &&
+    typeof value.contentEn === "string" &&
+    "imageUrls" in value &&
+    Array.isArray(value.imageUrls) &&
+    value.imageUrls.every((url) => typeof url === "string")
   );
 }
 
@@ -137,6 +180,12 @@ export default function AdminPage() {
   const [lessonSubject, setLessonSubject] = useState("Mathematics");
   const [lessonSection, setLessonSection] =
     useState<LessonSection>("study-note");
+  const [lessonSubsection, setLessonSubsection] = useState(
+    getStudySubsections("Mathematics")[0].id,
+  );
+  const [lessonStudyContent, setLessonStudyContent] = useState<
+    Record<string, string>
+  >({});
   const [lessonModule, setLessonModule] = useState("");
   const [lessonTitle, setLessonTitle] = useState("");
   const [lessonContentBn, setLessonContentBn] = useState("");
@@ -149,12 +198,33 @@ export default function AdminPage() {
   const [savingLesson, setSavingLesson] = useState(false);
   const [lessonMessage, setLessonMessage] = useState("");
   const [lessonError, setLessonError] = useState("");
+  const [editingLessonId, setEditingLessonId] = useState("");
   const [managedLessons, setManagedLessons] = useState<ManagedLesson[]>([]);
   const [loadingLessons, setLoadingLessons] = useState(false);
   const [updatingLessonId, setUpdatingLessonId] = useState("");
   const [lessonListError, setLessonListError] = useState("");
   const [lessonListMessage, setLessonListMessage] = useState("");
   const [lessonListVersion, setLessonListVersion] = useState(0);
+
+  const studySubsections = getStudySubsections(lessonSubject);
+  const selectedStudySubsection =
+    studySubsections.find((item) => item.id === lessonSubsection) ??
+    studySubsections[0];
+
+  const clearStudyEditor = () => {
+    setEditingLessonId("");
+    setLessonStudyContent({});
+    setLessonModule("");
+    setLessonTitle("");
+    setLessonContentBn("");
+    setLessonContentEn("");
+    setLessonQuestionBank("");
+    setLessonNoteImages([]);
+    setLessonImageUrls("");
+    setLessonIsFree(true);
+    setLessonError("");
+    setLessonMessage("");
+  };
 
   const handleTextUpload = async (
     event: ChangeEvent<HTMLInputElement>,
@@ -238,7 +308,7 @@ export default function AdminPage() {
         LESSON_IMAGES_MAX_TOTAL_BYTES
       ) {
         throw new Error(
-          "কমপ্রেস করা ছবির মোট আকার ২৫৬ KB ছাড়িয়েছে। কম ছবি ব্যবহার করুন।",
+          "কমপ্রেস করা ছবির মোট আকার ৭০০ KB ছাড়িয়েছে। কম ছবি ব্যবহার করুন।",
         );
       }
 
@@ -428,13 +498,31 @@ export default function AdminPage() {
     }
   };
 
-  const handleAddLesson = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSaveLesson = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSavingLesson(true);
     setLessonMessage("");
     setLessonError("");
 
     try {
+      if (lessonSection === "study-note") {
+        const encoder = new TextEncoder();
+        const textBytes =
+          encoder.encode(lessonContentBn).length +
+          encoder.encode(lessonContentEn).length +
+          encoder.encode(JSON.stringify(lessonStudyContent)).length;
+        const imageBytes = lessonNoteImages.reduce(
+          (total, image) => total + image.byteLength,
+          0,
+        );
+        if (textBytes + imageBytes > LESSON_FIRESTORE_CONTENT_MAX_BYTES) {
+          setLessonError(
+            "ছবি সর্বোচ্চ ৭০০ KB এবং লেখা-ছবির মোট কনটেন্ট ৭৮০ KB-এর মধ্যে রাখুন।",
+          );
+          return;
+        }
+      }
+
       const formData = new FormData();
       formData.set("studentClass", lessonClass);
       formData.set("subject", lessonSubject);
@@ -446,6 +534,8 @@ export default function AdminPage() {
         String(lessonSubject.toLowerCase() !== "english" && lessonIsFree),
       );
       if (lessonSection === "study-note") {
+        formData.set("studyCategory", lessonSubsection);
+        formData.set("studyContent", JSON.stringify(lessonStudyContent));
         formData.set("contentBn", lessonContentBn);
         formData.set("contentEn", lessonContentEn);
         formData.set("imageUrls", lessonImageUrls);
@@ -456,9 +546,10 @@ export default function AdminPage() {
       } else {
         formData.set("questionBank", lessonQuestionBank);
       }
+      if (editingLessonId) formData.set("id", editingLessonId);
 
       const response = await fetch("/api/admin/lessons", {
-        method: "POST",
+        method: editingLessonId ? "PUT" : "POST",
         body: formData,
       });
       const data = await response.json();
@@ -471,17 +562,122 @@ export default function AdminPage() {
 
       setLessonModule("");
       setLessonTitle("");
+      setLessonStudyContent({});
       setLessonContentBn("");
       setLessonContentEn("");
       setLessonQuestionBank("");
       setLessonNoteImages([]);
       setLessonImageUrls("");
-      setLessonMessage("কনটেন্ট ও ছবি Firestore-এ সেভ হয়েছে।");
+      setEditingLessonId("");
+      setLessonMessage(
+        editingLessonId
+          ? "Study সাব-সেকশনের কনটেন্ট আপডেট হয়েছে।"
+          : "কনটেন্ট ও ছবি Firestore-এ সেভ হয়েছে।",
+      );
       setLessonListVersion((version) => version + 1);
     } catch {
       setLessonError("সার্ভারের সংযোগে সমস্যা হয়েছে। Lesson সেভ করা যায়নি।");
     } finally {
       setSavingLesson(false);
+    }
+  };
+
+  const handleEditStudyLesson = async (lessonId: string) => {
+    setLessonError("");
+    setLessonMessage("");
+    try {
+      const params = new URLSearchParams({ id: lessonId });
+      const response = await fetch(`/api/admin/lessons?${params}`, {
+        cache: "no-store",
+      });
+      const payload: unknown = await response.json();
+      if (
+        typeof payload !== "object" ||
+        payload === null ||
+        !("lesson" in payload)
+      ) {
+        throw new Error("সম্পাদনার জন্য কনটেন্ট লোড করা যায়নি।");
+      }
+      const lesson = payload.lesson;
+      if (!response.ok || !isEditableStudyLesson(lesson)) {
+        throw new Error(
+          "Study কনটেন্টের তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।",
+        );
+      }
+
+      setEditingLessonId(lesson.id);
+      setLessonClass(lesson.studentClass);
+      setLessonSubject(lesson.subject);
+      setLessonSection("study-note");
+      setLessonSubsection(
+        isStudySubsection(lesson.subject, lesson.studyCategory)
+          ? lesson.studyCategory
+          : getStudySubsections(lesson.subject)[0].id,
+      );
+      setLessonModule(lesson.module);
+      setLessonTitle(lesson.title);
+      setLessonStudyContent(lesson.studyContent);
+      setLessonContentBn(lesson.contentBn);
+      setLessonContentEn(lesson.contentEn);
+      const dataUrls = lesson.imageUrls.filter((url) =>
+        url.startsWith("data:image/"),
+      );
+      setLessonNoteImages(
+        dataUrls.map((dataUrl, index) => {
+          const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+          const padding = base64.endsWith("==")
+            ? 2
+            : base64.endsWith("=")
+              ? 1
+              : 0;
+          const byteLength = Math.floor((base64.length * 3) / 4) - padding;
+          return {
+            name: `সংরক্ষিত ছবি ${index + 1}`,
+            dataUrl,
+            byteLength,
+            sourceBytes: byteLength,
+          };
+        }),
+      );
+      setLessonImageUrls(
+        lesson.imageUrls.filter((url) => !url.startsWith("data:image/")).join("\n"),
+      );
+      setLessonIsFree(lesson.isFree);
+      setLessonMessage("Study কনটেন্ট সম্পাদনার জন্য লোড হয়েছে।");
+      setActiveTab("lesson");
+    } catch (error) {
+      setLessonError(
+        error instanceof Error
+          ? error.message
+          : "Study কনটেন্ট লোড করা যায়নি।",
+      );
+    }
+  };
+
+  const handleDeleteStudyLesson = async (lessonId: string) => {
+    if (!window.confirm("এই Study কনটেন্টটি মুছে ফেলতে চান?")) return;
+    setUpdatingLessonId(lessonId);
+    setLessonListError("");
+    setLessonListMessage("");
+    try {
+      const response = await fetch("/api/admin/lessons", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lessonId }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) setAuthenticated(false);
+        setLessonListError(data.error || "Study কনটেন্ট মুছে ফেলা যায়নি।");
+        return;
+      }
+      setLessonListMessage("Study কনটেন্ট মুছে ফেলা হয়েছে।");
+      setLessonListVersion((version) => version + 1);
+      if (editingLessonId === lessonId) clearStudyEditor();
+    } catch {
+      setLessonListError("সার্ভারের সংযোগে সমস্যা হয়েছে। কনটেন্ট মুছতে পারেনি।");
+    } finally {
+      setUpdatingLessonId("");
     }
   };
 
@@ -517,6 +713,20 @@ export default function AdminPage() {
       setUpdatingLessonId("");
     }
   };
+
+  const visibleManagedLessons = managedLessons.filter((lesson) => {
+    if (
+      lesson.subject !== lessonSubject ||
+      lesson.section !== lessonSection
+    ) {
+      return false;
+    }
+    return (
+      lessonSection === "question-bank" ||
+      lesson.studyCategory === lessonSubsection ||
+      lesson.studyCategory === "legacy"
+    );
+  });
 
   if (checkingAuth) {
     return (
@@ -688,13 +898,17 @@ export default function AdminPage() {
 
         {activeTab === "lesson" && (
           <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-7">
-            <h2 className="text-lg font-bold text-slate-900">নতুন Lesson যোগ করুন</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              {editingLessonId
+                ? "Study সাব-সেকশন সম্পাদনা"
+                : "নতুন Lesson যোগ করুন"}
+            </h2>
             <p className="mt-1 text-sm text-slate-600">
               লেখা ও সীমিত আকারের কমপ্রেস করা ছবি Firestore-এ সেভ হবে; Firebase
               Storage bucket প্রয়োজন নেই।
             </p>
 
-            <form onSubmit={handleAddLesson} className="mt-6 space-y-4">
+            <form onSubmit={handleSaveLesson} className="mt-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
@@ -720,6 +934,8 @@ export default function AdminPage() {
                     onChange={(event) => {
                       const subject = event.target.value;
                       setLessonSubject(subject);
+                      setLessonSubsection(getStudySubsections(subject)[0].id);
+                      clearStudyEditor();
                       if (subject.toLowerCase() === "english") {
                         setLessonIsFree(false);
                       }
@@ -750,6 +966,7 @@ export default function AdminPage() {
                       section === "study-note" ||
                       section === "question-bank"
                     ) {
+                      if (section !== lessonSection) clearStudyEditor();
                       setLessonSection(section);
                     }
                   }}
@@ -759,6 +976,28 @@ export default function AdminPage() {
                   <option value="question-bank">প্রশ্ন ব্যাংক (Question Bank)</option>
                 </select>
               </div>
+
+              {lessonSection === "study-note" && (
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    Study সাব-সেকশন
+                  </label>
+                  <select
+                    value={lessonSubsection}
+                    onChange={(event) => {
+                      setLessonSubsection(event.target.value);
+                      setLessonStudyContent({});
+                    }}
+                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    {studySubsections.map((subsection) => (
+                      <option key={subsection.id} value={subsection.id}>
+                        {subsection.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
@@ -791,6 +1030,68 @@ export default function AdminPage() {
 
               {lessonSection === "study-note" ? (
                 <>
+                  {selectedStudySubsection?.fields.map(
+                    (field: StudyFieldDefinition) => (
+                      <div key={field.key}>
+                        <label className="mb-1 block text-sm font-medium text-slate-700">
+                          {field.label}
+                        </label>
+                        {field.type === "select" ? (
+                          <select
+                            value={lessonStudyContent[field.key] || ""}
+                            onChange={(event) =>
+                              setLessonStudyContent((current) => ({
+                                ...current,
+                                [field.key]: event.target.value,
+                              }))
+                            }
+                            className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                          >
+                            <option value="">নির্বাচন করুন</option>
+                            {field.options?.map((option) => (
+                              <option key={option} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                          </select>
+                        ) : field.type === "text" ? (
+                          <input
+                            type="text"
+                            value={lessonStudyContent[field.key] || ""}
+                            onChange={(event) =>
+                              setLessonStudyContent((current) => ({
+                                ...current,
+                                [field.key]: event.target.value,
+                              }))
+                            }
+                            maxLength={LESSON_TEXT_MAX_BYTES}
+                            placeholder={field.placeholder}
+                            className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                          />
+                        ) : (
+                          <textarea
+                            value={lessonStudyContent[field.key] || ""}
+                            onChange={(event) =>
+                              setLessonStudyContent((current) => ({
+                                ...current,
+                                [field.key]: event.target.value,
+                              }))
+                            }
+                            rows={field.key === "answer" ? 5 : 3}
+                            maxLength={LESSON_TEXT_MAX_BYTES}
+                            placeholder={field.placeholder}
+                            className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
+                          />
+                        )}
+                      </div>
+                    ),
+                  )}
+                  {lessonSubsection === "matching" && (
+                    <p className="text-xs text-slate-500">
+                      অন্তত একটি বাম-ডান জোড়া পূরণ করুন; প্রতিটি জোড়ার দুই পাশই
+                      দিতে হবে।
+                    </p>
+                  )}
                   {[
                     {
                       label: "বাংলা স্টাডি নোট",
@@ -832,7 +1133,8 @@ export default function AdminPage() {
                       নোটের ছবি (JPG / PNG / WEBP)
                     </label>
                     <p className="mb-2 text-xs text-slate-500">
-                      স্টাডি নোটের লেখা ও কমপ্রেস করা ছবির সম্মিলিত সীমা ৭০০ KB।
+                      ছবির সম্মিলিত সীমা ৭০০ KB; লেখা ও ছবির মোট কনটেন্ট ৭৮০ KB
+                      এবং পুরো Firestore document সর্বোচ্চ ৮০০ KB।
                     </p>
                     <input
                       type="file"
@@ -846,7 +1148,7 @@ export default function AdminPage() {
                     />
                     <p className="mt-1 text-xs text-slate-500">
                       সর্বোচ্চ ১০টি ছবি (মূল ছবি প্রতিটি ৮ MB), কমপ্রেসের পর
-                      প্রতিটি ১২৮ KB ও মোট ২৫৬ KB-এর মধ্যে। Firebase Storage
+                      প্রতিটি ১২৮ KB ও মোট ৭০০ KB-এর মধ্যে। Firebase Storage
                       ছাড়াই Firestore-এ সেভ হবে।
                     </p>
                     {compressingImages && (
@@ -977,17 +1279,33 @@ export default function AdminPage() {
                   ? "ছবি কমপ্রেস হচ্ছে..."
                   : savingLesson
                     ? "সেভ হচ্ছে..."
-                    : "Lesson সেভ করুন"}
+                    : editingLessonId
+                      ? "Study কনটেন্ট আপডেট করুন"
+                      : "Lesson সেভ করুন"}
               </button>
+              {editingLessonId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearStudyEditor();
+                    setLessonModule("");
+                    setLessonTitle("");
+                  }}
+                  className="ml-2 rounded-lg border px-5 py-2.5 text-sm font-semibold text-slate-700"
+                >
+                  সম্পাদনা বাতিল
+                </button>
+              )}
             </form>
 
             <section className="mt-10 border-t pt-6">
               <h3 className="text-base font-bold text-slate-900">
-                বিদ্যমান Lesson-এর access status
+                নির্বাচিত বিষয় ও সাব-সেকশনের কনটেন্ট
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                নির্বাচিত শ্রেণির পাঠগুলো Free বা Locked / Premium করুন।
-                English সবসময় Locked / Premium থাকবে।
+                এখানে নির্বাচিত শ্রেণি, বিষয় ও Study সাব-সেকশনের কনটেন্ট
+                সম্পাদনা বা মুছতে পারবেন। Free/Locked access এখান থেকে নিয়ন্ত্রণ
+                করা যাবে; English সবসময় Locked / Premium থাকবে।
               </p>
 
               {lessonListError && (
@@ -1008,15 +1326,22 @@ export default function AdminPage() {
                 <p className="mt-4 text-sm text-slate-600">
                   Lesson তালিকা লোড হচ্ছে...
                 </p>
-              ) : managedLessons.length === 0 ? (
+              ) : visibleManagedLessons.length === 0 ? (
                 <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
-                  এই শ্রেণিতে কোনো Lesson পাওয়া যায়নি।
+                  নির্বাচিত Study সাব-সেকশনে কোনো Lesson পাওয়া যায়নি।
                 </p>
               ) : (
                 <ul className="mt-4 divide-y rounded-lg border">
-                  {managedLessons.map((lesson) => {
+                  {visibleManagedLessons.map((lesson) => {
                     const isEnglish =
                       lesson.subject.toLowerCase() === "english";
+                    const categoryLabel =
+                      lesson.studyCategory === "legacy"
+                        ? "পুরোনো নোট"
+                        : getStudySubsections(lesson.subject).find(
+                            (subsection) =>
+                              subsection.id === lesson.studyCategory,
+                          )?.label;
                     return (
                       <li
                         key={lesson.id}
@@ -1029,11 +1354,36 @@ export default function AdminPage() {
                           <p className="mt-1 text-xs text-slate-500">
                             {lesson.subject} · {lesson.module} ·{" "}
                             {lesson.section === "study-note"
-                              ? "স্টাডি নোট"
+                              ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"}`
                               : "প্রশ্ন ব্যাংক"}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">
+                          {lesson.section === "study-note" &&
+                            lesson.canEditStudy && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleEditStudyLesson(lesson.id)
+                                }
+                                disabled={updatingLessonId === lesson.id}
+                                className="rounded-lg border px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                              >
+                                সম্পাদনা
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleDeleteStudyLesson(lesson.id)
+                                }
+                                disabled={updatingLessonId === lesson.id}
+                                className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"
+                              >
+                                মুছুন
+                              </button>
+                            </>
+                          )}
                           <span
                             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                               lesson.isFree

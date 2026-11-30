@@ -62,13 +62,14 @@ export async function listLessons() {
    Firestore-এর `approved` field সাথে সাথে পরিবর্তন হবে।
 5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, মডিউল ও শিরোনাম দিয়ে lesson যোগ করুন।
    সেকশন হিসেবে **স্টাডি নোট** অথবা **প্রশ্ন ব্যাংক** বেছে নিন। স্টাডি নোটে
-   বাংলা/English লেখা, একাধিক JPG/PNG/WEBP ছবি বা HTTPS image URL যোগ করা যায়;
-   প্রশ্ন ব্যাংকে শুধু প্রশ্নের লেখা যোগ হয়। `.txt`/`.md` ফাইল সর্বোচ্চ ৫১২ KB,
-   এবং Firestore-এ লেখা ও inline ছবির সম্মিলিত সীমা ৭০০ KB। আপলোড করা ছবি
-   browser-এ কমপ্রেস হয়ে প্রতিটি সর্বোচ্চ ১২৮ KB ও সম্মিলিত সর্বোচ্চ ২৫৬ KB
-   হিসেবে Firestore-এ সেভ হয়; পুরো lesson document-এর জন্য ৯০০ KB safety limit
-   আছে। সর্বোচ্চ ১০টি ছবি/URL যোগ করা যাবে; Firebase Storage বা Blaze billing
-   লাগবে না।
+   বিষয়ভিত্তিক সাব-সেকশন এবং প্রতিটির জন্য উপযোগী structured fields রয়েছে;
+   পুরোনো বাংলা/English নোট, HTTPS image URL ও কমপ্রেস করা ছবিও রাখা যাবে।
+   Admin থেকে Study কনটেন্ট যোগ, সম্পাদনা ও মুছে ফেলা যায়; প্রশ্ন ব্যাংকের
+   form/কনটেন্ট আলাদা ও অপরিবর্তিত। `.txt`/`.md` ফাইল সর্বোচ্চ ৫১২ KB।
+   ছবি browser-এ কমপ্রেস হয়ে প্রতিটি সর্বোচ্চ ১২৮ KB এবং সম্মিলিত সর্বোচ্চ
+   ৭০০ KB raw bytes হিসেবে Firestore-এ সেভ হয়; লেখা ও ছবির সম্মিলিত content
+   budget ৭৮০ KB এবং পুরো document safety limit ৮০০ KB। সর্বোচ্চ ১০টি ছবি/URL যোগ
+   করা যাবে; Firebase Storage বা Blaze billing লাগবে না।
 6. Home page-এর subject card-এ ক্লিক করে **স্টাডি নোট** ও **প্রশ্ন ব্যাংক**
    ট্যাবের মধ্যে বদলান। অনুমোদনহীন শিক্ষার্থীদের কাছে locked content বা ছবির
    URL পাঠানো হয় না; English সবসময় Locked / Premium থাকে।

@@ -1,5 +1,17 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { storedNoteImagesToDataUrls } from "@/lib/lesson-images";
+
+function getStringRecord(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -54,15 +66,21 @@ export async function GET(req: Request) {
         }
         const legacyContent =
           typeof data.content === "string" ? data.content : "";
-        const noteImageUrls = Array.isArray(data.imageUrls)
-          ? data.imageUrls.filter(
-              (url: unknown): url is string => typeof url === "string",
-            )
-          : [];
+        const noteImageUrls = [
+          ...(Array.isArray(data.imageUrls)
+            ? data.imageUrls.filter(
+                (url: unknown): url is string => typeof url === "string",
+              )
+            : []),
+          ...storedNoteImagesToDataUrls(data.noteImages),
+        ];
         const section =
           data.section === "study-note" || data.section === "question-bank"
             ? data.section
             : null;
+        const studyCategory =
+          typeof data.studyCategory === "string" ? data.studyCategory : "legacy";
+        const studyContent = getStringRecord(data.studyContent);
         const title =
           typeof data.title === "string" ? data.title : "Untitled lesson";
         const moduleName =
@@ -74,6 +92,10 @@ export async function GET(req: Request) {
             {
               id: doc.id,
               section,
+              studyCategory:
+                section === "study-note" ? studyCategory : null,
+              studyContent:
+                !locked && section === "study-note" ? studyContent : null,
               module: moduleName,
               title,
               contentBn:
@@ -97,11 +119,14 @@ export async function GET(req: Request) {
 
         const legacyNotesExist =
           Boolean(contentBn || contentEn || legacyContent) ||
-          noteImageUrls.length > 0;
+          noteImageUrls.length > 0 ||
+          (Array.isArray(data.noteImages) && data.noteImages.length > 0);
         const legacyQuestionsExist = Boolean(questionBank.trim());
         const legacySections: {
           id: string;
           section: "study-note" | "question-bank";
+          studyCategory: string | null;
+          studyContent: Record<string, string> | null;
           module: string;
           title: string;
           contentBn: string | null;
@@ -121,6 +146,8 @@ export async function GET(req: Request) {
                 ? `${doc.id}:study-note`
                 : doc.id,
             section: "study-note",
+            studyCategory,
+            studyContent: locked ? null : studyContent,
             module: moduleName,
             title,
             contentBn: locked ? null : contentBn,
@@ -141,6 +168,8 @@ export async function GET(req: Request) {
                 ? `${doc.id}:question-bank`
                 : doc.id,
             section: "question-bank",
+            studyCategory: null,
+            studyContent: null,
             module: moduleName,
             title,
             contentBn: null,

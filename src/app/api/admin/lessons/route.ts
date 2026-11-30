@@ -2,21 +2,21 @@ import { NextResponse } from "next/server";
 import { hasValidAdminSession } from "@/lib/admin-auth";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
+  parseInlineImageDataUrls,
+  storedNoteImagesToDataUrls,
+} from "@/lib/lesson-images";
+import {
   LESSON_FIRESTORE_CONTENT_MAX_BYTES,
   LESSON_FIRESTORE_DOCUMENT_MAX_BYTES,
-  LESSON_IMAGE_MAX_BYTES,
   LESSON_IMAGE_MAX_COUNT,
-  LESSON_IMAGES_MAX_TOTAL_BYTES,
   LESSON_REQUEST_MAX_BYTES,
   LESSON_TEXT_MAX_BYTES,
   type LessonSection,
 } from "@/lib/lesson-content";
-
-const imageTypes = {
-  "image/jpeg": [0xff, 0xd8, 0xff],
-  "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
-  "image/webp": [0x52, 0x49, 0x46, 0x46],
-} as const;
+import {
+  getStudySubsection,
+  isStudySubsection,
+} from "@/lib/study-subsections";
 
 function isLessonSection(value: string): value is LessonSection {
   return value === "study-note" || value === "question-bank";
@@ -55,68 +55,86 @@ function parseImageUrls(value: unknown): string[] | null {
   return urls;
 }
 
-type ParsedInlineImages = {
-  dataUrls: string[];
-  encodedBytes: number;
-};
+function parseStudyContent(
+  value: unknown,
+  subject: string,
+  categoryId: string,
+): Record<string, string> | null {
+  const subsection = getStudySubsection(subject, categoryId);
+  if (!subsection) return null;
 
-function parseInlineImageDataUrls(value: unknown): ParsedInlineImages | null {
-  let dataUrls: unknown = value;
-  if (typeof value === "string") {
+  let content = value;
+  if (content === null || content === undefined || content === "") return {};
+  if (typeof content === "string") {
     try {
-      dataUrls = JSON.parse(value);
+      content = JSON.parse(content);
     } catch {
       return null;
     }
   }
-
-  if (dataUrls === null || dataUrls === undefined) {
-    dataUrls = [];
-  }
-  if (!Array.isArray(dataUrls) || !dataUrls.every((url) => typeof url === "string")) {
+  if (
+    typeof content !== "object" ||
+    content === null ||
+    Array.isArray(content)
+  ) {
     return null;
   }
 
-  let imageBytes = 0;
-  let encodedBytes = 0;
-  for (const dataUrl of dataUrls) {
-    if (Buffer.byteLength(dataUrl, "utf8") > LESSON_IMAGE_MAX_BYTES * 2) {
-      return null;
-    }
-    const match =
-      /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
-        dataUrl,
-      );
-    if (!match) return null;
-
-    const mimeType = `image/${match[1]}` as keyof typeof imageTypes;
-    const bytes = Buffer.from(match[2], "base64");
-    if (
-      bytes.length === 0 ||
-      bytes.length > LESSON_IMAGE_MAX_BYTES ||
-      bytes.toString("base64") !== match[2] ||
-      !imageTypes[mimeType].every((byte, index) => bytes[index] === byte)
-    ) {
-      return null;
-    }
-    if (
-      mimeType === "image/webp" &&
-      (bytes.length < 12 ||
-        bytes.toString("ascii", 8, 12) !== "WEBP" ||
-        bytes.readUInt32LE(4) + 8 > bytes.length)
-    ) {
-      return null;
-    }
-
-    imageBytes += bytes.length;
-    encodedBytes += Buffer.byteLength(dataUrl, "utf8");
-    if (imageBytes > LESSON_IMAGES_MAX_TOTAL_BYTES) return null;
+  const contentRecord = content as Record<string, unknown>;
+  const allowedFields = new Set(subsection.fields.map((field) => field.key));
+  if (Object.keys(contentRecord).some((key) => !allowedFields.has(key))) {
+    return null;
   }
 
-  return {
-    dataUrls,
-    encodedBytes,
-  };
+  const parsedContent: Record<string, string> = {};
+  let hasContent = false;
+  for (const field of subsection.fields) {
+    const fieldValue = contentRecord[field.key];
+    if (fieldValue === undefined) {
+      parsedContent[field.key] = "";
+      continue;
+    }
+    if (
+      typeof fieldValue !== "string" ||
+      Buffer.byteLength(fieldValue, "utf8") > LESSON_TEXT_MAX_BYTES
+    ) {
+      return null;
+    }
+    if (field.type === "select" && !field.options?.includes(fieldValue)) {
+      return null;
+    }
+    parsedContent[field.key] = fieldValue.trim();
+    hasContent ||= Boolean(fieldValue.trim());
+  }
+  if (!hasContent) return {};
+
+  if (categoryId === "matching") {
+    let pairs = 0;
+    for (let index = 1; index <= 4; index += 1) {
+      const left = parsedContent[`left${index}`];
+      const right = parsedContent[`right${index}`];
+      if (Boolean(left) !== Boolean(right)) return null;
+      if (left && right) pairs += 1;
+    }
+    return pairs > 0 ? parsedContent : null;
+  }
+
+  return subsection.fields.every((field) =>
+    parsedContent[field.key]?.trim(),
+  )
+    ? parsedContent
+    : null;
+}
+
+function getStringRecord(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
 }
 
 export async function GET(req: Request) {
@@ -127,8 +145,82 @@ export async function GET(req: Request) {
     );
   }
 
-  const studentClass =
-    new URL(req.url).searchParams.get("studentClass")?.trim() || "";
+  const searchParams = new URL(req.url).searchParams;
+  const id = searchParams.get("id")?.trim() || "";
+  if (id) {
+    try {
+      const snapshot = await getFirebaseAdminFirestore()
+        .collection("lessons")
+        .doc(id)
+        .get();
+      if (!snapshot.exists) {
+        return NextResponse.json(
+          { error: "Lesson পাওয়া যায়নি।" },
+          { status: 404 },
+        );
+      }
+
+      const data = snapshot.data() || {};
+      if (
+        data.section === "question-bank" ||
+        (typeof data.questionBank === "string" &&
+          data.questionBank.trim())
+      ) {
+        return NextResponse.json(
+          { error: "প্রশ্ন ব্যাংক সম্পাদনার জন্য উপলভ্য নয়।" },
+          { status: 400 },
+        );
+      }
+      const subject = typeof data.subject === "string" ? data.subject : "";
+      const categoryId =
+        typeof data.studyCategory === "string" &&
+        isStudySubsection(subject, data.studyCategory)
+          ? data.studyCategory
+          : "legacy";
+      const legacyImageUrls = Array.isArray(data.imageUrls)
+        ? data.imageUrls.filter(
+            (url: unknown): url is string => typeof url === "string",
+          )
+        : [];
+      const noteImageUrls = [
+        ...legacyImageUrls,
+        ...storedNoteImagesToDataUrls(data.noteImages),
+      ];
+
+      return NextResponse.json({
+        lesson: {
+          id: snapshot.id,
+          studentClass:
+            typeof data.studentClass === "string" ? data.studentClass : "",
+          subject,
+          module:
+            typeof data.module === "string" ? data.module : "অন্যান্য",
+          section: "study-note",
+          canEditStudy: true,
+          studyCategory: categoryId,
+          studyContent: getStringRecord(data.studyContent),
+          title: typeof data.title === "string" ? data.title : "",
+          contentBn:
+            typeof data.contentBn === "string"
+              ? data.contentBn
+              : typeof data.content === "string"
+                ? data.content
+                : "",
+          contentEn: typeof data.contentEn === "string" ? data.contentEn : "",
+          imageUrls: noteImageUrls,
+          isFree: data.isFree === true,
+        },
+      });
+    } catch (error) {
+      console.error("Failed to load lesson for editing:", error);
+      return NextResponse.json(
+        { error: "Lesson সম্পাদনার জন্য লোড করা যায়নি।" },
+        { status: 500 },
+      );
+    }
+  }
+
+  const studentClass = searchParams.get("studentClass")?.trim() || "";
 
   if (!studentClass) {
     return NextResponse.json(
@@ -170,6 +262,13 @@ export async function GET(req: Request) {
               : hasQuestionBank && !hasStudyNote
                 ? "question-bank"
                 : "study-note",
+          canEditStudy:
+            data.section !== "question-bank" && !hasQuestionBank,
+          studyCategory:
+            typeof data.studyCategory === "string" &&
+            isStudySubsection(subject, data.studyCategory)
+              ? data.studyCategory
+              : "legacy",
           title: typeof data.title === "string" ? data.title : "Untitled lesson",
           isFree: subject.toLowerCase() !== "english" && data.isFree === true,
           createdAt:
@@ -188,7 +287,7 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+async function saveLesson(req: Request, isUpdate: boolean) {
   if (!hasValidAdminSession(req)) {
     return NextResponse.json(
       { error: "Admin authorization required." },
@@ -207,18 +306,18 @@ export async function POST(req: Request) {
 
     let studentClass = "";
     let subject = "";
+    let lessonId = "";
     let moduleName = "";
     let title = "";
     let sectionValue = "";
+    let studyCategory = "";
+    let studyContentValue: unknown = {};
     let contentBn = "";
     let contentEn = "";
     let questionBank = "";
     let isFreeValue = "";
     let imageUrls: string[] | null = [];
-    let inlineImages: ParsedInlineImages | null = {
-      dataUrls: [],
-      encodedBytes: 0,
-    };
+    let inlineImages = parseInlineImageDataUrls([]);
 
     if (req.headers.get("content-type")?.includes("multipart/form-data")) {
       const form = await req.formData();
@@ -229,9 +328,12 @@ export async function POST(req: Request) {
 
       studentClass = readText("studentClass");
       subject = readText("subject");
+      lessonId = readText("id");
       moduleName = readText("module");
       title = readText("title");
       sectionValue = readText("section");
+      studyCategory = readText("studyCategory");
+      studyContentValue = form.get("studyContent");
       contentBn = readText("contentBn");
       contentEn = readText("contentEn");
       questionBank = readText("questionBank");
@@ -249,11 +351,17 @@ export async function POST(req: Request) {
       studentClass =
         typeof body?.studentClass === "string" ? body.studentClass.trim() : "";
       subject = typeof body?.subject === "string" ? body.subject.trim() : "";
+      lessonId = typeof body?.id === "string" ? body.id.trim() : "";
       moduleName =
         typeof body?.module === "string" ? body.module.trim() : "";
       title = typeof body?.title === "string" ? body.title.trim() : "";
       sectionValue =
         typeof body?.section === "string" ? body.section.trim() : "";
+      studyCategory =
+        typeof body?.studyCategory === "string"
+          ? body.studyCategory.trim()
+          : "";
+      studyContentValue = body?.studyContent;
       contentBn =
         typeof body?.contentBn === "string" ? body.contentBn.trim() : "";
       contentEn =
@@ -284,15 +392,40 @@ export async function POST(req: Request) {
 
     const section: LessonSection = sectionValue;
     const isStudyNote = section === "study-note";
+    if (isStudyNote && !isStudySubsection(subject, studyCategory)) {
+      return NextResponse.json(
+        { error: "বিষয় অনুযায়ী সঠিক স্টাডি সাব-সেকশন নির্বাচন করুন।" },
+        { status: 400 },
+      );
+    }
     if (!imageUrls || !inlineImages) {
       return NextResponse.json(
         { error: "ছবির URL বা কমপ্রেস করা ছবির তথ্য সঠিক নয়।" },
         { status: 400 },
       );
     }
+    const parsedStudyContent = isStudyNote
+      ? parseStudyContent(studyContentValue, subject, studyCategory)
+      : {};
+    if (!parsedStudyContent) {
+      return NextResponse.json(
+        { error: "সাব-সেকশন অনুযায়ী সব প্রয়োজনীয় তথ্য পূরণ করুন।" },
+        { status: 400 },
+      );
+    }
+    const studyContentBytes = isStudyNote
+      ? Buffer.byteLength(JSON.stringify(parsedStudyContent), "utf8")
+      : 0;
+    const hasStructuredContent = Object.values(parsedStudyContent).some(
+      (value) => value.trim(),
+    );
     const validContent =
       isStudyNote
-        ? contentBn || contentEn || imageUrls.length || inlineImages.dataUrls.length
+        ? contentBn ||
+          contentEn ||
+          imageUrls.length ||
+          inlineImages.images.length ||
+          hasStructuredContent
         : questionBank;
     if (!validContent) {
       return NextResponse.json(
@@ -321,11 +454,11 @@ export async function POST(req: Request) {
       );
     }
     if (
-      totalTextBytes + inlineImages.encodedBytes >
+      totalTextBytes + studyContentBytes + inlineImages.totalBytes >
       LESSON_FIRESTORE_CONTENT_MAX_BYTES
     ) {
       return NextResponse.json(
-        { error: "লেখা ও কমপ্রেস করা ছবির মোট আকার ৭০০ KB-এর মধ্যে রাখুন।" },
+        { error: "ছবি সর্বোচ্চ ৭০০ KB এবং লেখা-ছবির মোট কনটেন্ট ৭৮০ KB-এর মধ্যে রাখুন।" },
         { status: 400 },
       );
     }
@@ -339,14 +472,14 @@ export async function POST(req: Request) {
 
     if (
       !isStudyNote &&
-      (imageUrls.length > 0 || inlineImages.dataUrls.length > 0)
+      (imageUrls.length > 0 || inlineImages.images.length > 0)
     ) {
       return NextResponse.json(
         { error: "ছবি শুধু স্টাডি নোটে যোগ করা যাবে।" },
         { status: 400 },
       );
     }
-    if (imageUrls.length + inlineImages.dataUrls.length > LESSON_IMAGE_MAX_COUNT) {
+    if (imageUrls.length + inlineImages.images.length > LESSON_IMAGE_MAX_COUNT) {
       return NextResponse.json(
         { error: "সর্বোচ্চ ১০টি নোটের ছবি যোগ করা যাবে।" },
         { status: 400 },
@@ -363,33 +496,151 @@ export async function POST(req: Request) {
       contentBn: isStudyNote ? contentBn : "",
       contentEn: isStudyNote ? contentEn : "",
       questionBank: isStudyNote ? "" : questionBank,
-      imageUrls: isStudyNote
-        ? [...imageUrls, ...inlineImages.dataUrls]
-        : [],
+      imageUrls: isStudyNote ? imageUrls : [],
       isFree:
         subject.toLowerCase() !== "english" && isFreeValue === "true",
       createdAt: now,
       updatedAt: now,
+      ...(isStudyNote
+        ? {
+            studyCategory,
+            studyContent: parsedStudyContent,
+            noteImages: inlineImages.images,
+            content: "",
+          }
+        : {}),
     };
+    const imageMetadata = inlineImages.images.map(({ mimeType }) => ({
+      mimeType,
+      bytes: "",
+    }));
     if (
-      Buffer.byteLength(JSON.stringify(lesson), "utf8") >
+      Buffer.byteLength(
+        JSON.stringify({
+          ...lesson,
+          ...(isStudyNote ? { noteImages: imageMetadata } : {}),
+        }),
+        "utf8",
+      ) +
+        inlineImages.totalBytes +
+        2048 >
       LESSON_FIRESTORE_DOCUMENT_MAX_BYTES
     ) {
       return NextResponse.json(
-        { error: "Firestore document ৯০০ KB-এর মধ্যে রাখতে লেখা/ছবির আকার কমান।" },
+        { error: "Firestore document ৮০০ KB-এর মধ্যে রাখতে লেখা/ছবির আকার কমান।" },
         { status: 413 },
       );
     }
 
-    const doc = await getFirebaseAdminFirestore()
-      .collection("lessons")
-      .add(lesson);
+    const lessons = getFirebaseAdminFirestore().collection("lessons");
+    let id: string;
+    if (isUpdate) {
+      if (!lessonId) {
+        return NextResponse.json(
+          { error: "সম্পাদনার জন্য Lesson ID প্রয়োজন।" },
+          { status: 400 },
+        );
+      }
 
-    return NextResponse.json({ id: doc.id, ...lesson }, { status: 201 });
+      const lessonRef = lessons.doc(lessonId);
+      const existing = await lessonRef.get();
+      if (!existing.exists) {
+        return NextResponse.json(
+          { error: "Lesson পাওয়া যায়নি।" },
+          { status: 404 },
+        );
+      }
+      const existingData = existing.data() || {};
+      if (
+        existingData.section === "question-bank" ||
+        (typeof existingData.questionBank === "string" &&
+          existingData.questionBank.trim())
+      ) {
+        return NextResponse.json(
+          { error: "প্রশ্ন ব্যাংক সম্পাদনার জন্য উপলভ্য নয়।" },
+          { status: 400 },
+        );
+      }
+
+      await lessonRef.update({
+        ...lesson,
+        createdAt:
+          typeof existingData.createdAt === "string"
+            ? existingData.createdAt
+            : now,
+      });
+      id = lessonId;
+    } else {
+      const doc = await lessons.add(lesson);
+      id = doc.id;
+    }
+
+    return NextResponse.json(
+      { id, section, studyCategory: isStudyNote ? studyCategory : undefined },
+      { status: isUpdate ? 200 : 201 },
+    );
   } catch (error) {
     console.error("Failed to create lesson:", error);
     return NextResponse.json(
       { error: "কনটেন্ট Firestore-এ সেভ করা যায়নি। Firebase configuration যাচাই করুন।" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  return saveLesson(req, false);
+}
+
+export async function PUT(req: Request) {
+  return saveLesson(req, true);
+}
+
+export async function DELETE(req: Request) {
+  if (!hasValidAdminSession(req)) {
+    return NextResponse.json(
+      { error: "Admin authorization required." },
+      { status: 401 },
+    );
+  }
+
+  try {
+    const body = await req.json();
+    const id = typeof body?.id === "string" ? body.id.trim() : "";
+    if (!id) {
+      return NextResponse.json(
+        { error: "Lesson ID প্রয়োজন।" },
+        { status: 400 },
+      );
+    }
+
+    const lessonRef = getFirebaseAdminFirestore().collection("lessons").doc(id);
+    const snapshot = await lessonRef.get();
+    if (!snapshot.exists) {
+      return NextResponse.json(
+        { error: "Lesson পাওয়া যায়নি।" },
+        { status: 404 },
+      );
+    }
+
+    const data = snapshot.data() || {};
+    if (
+      data.section === "question-bank" ||
+      (typeof data.questionBank === "string" &&
+        data.questionBank.trim())
+    ) {
+      return NextResponse.json(
+        { error: "প্রশ্ন ব্যাংকের কনটেন্ট এই অপারেশনে পরিবর্তন করা যাবে না।" },
+        { status: 400 },
+      );
+    }
+
+    await lessonRef.delete();
+    return NextResponse.json({ id, deleted: true });
+  } catch (error) {
+    console.error("Failed to delete study lesson:", error);
+    return NextResponse.json(
+      { error: "স্টাডি কনটেন্ট মুছে ফেলা যায়নি।" },
       { status: 500 },
     );
   }

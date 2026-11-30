@@ -1,0 +1,274 @@
+export type StudyFieldDefinition = {
+  key: string;
+  label: string;
+  placeholder?: string;
+  type?: "text" | "textarea" | "select";
+  options?: string[];
+};
+
+export type StudySubsectionDefinition = {
+  id: string;
+  label: string;
+  fields: StudyFieldDefinition[];
+};
+
+const field = (
+  key: string,
+  label: string,
+  placeholder?: string,
+  type: StudyFieldDefinition["type"] = "textarea",
+  options?: string[],
+): StudyFieldDefinition => ({ key, label, placeholder, type, options });
+
+const mcqFields = [
+  field("question", "প্রশ্ন", "প্রশ্ন লিখুন"),
+  field("optionA", "অপশন A", "অপশন A লিখুন", "text"),
+  field("optionB", "অপশন B", "অপশন B লিখুন", "text"),
+  field("optionC", "অপশন C", "অপশন C লিখুন", "text"),
+  field("optionD", "অপশন D", "অপশন D লিখুন", "text"),
+  field("answer", "সঠিক উত্তর", "সঠিক অপশন নির্বাচন করুন", "select", [
+    "A",
+    "B",
+    "C",
+    "D",
+  ]),
+];
+
+const generalSubsections: StudySubsectionDefinition[] = [
+  { id: "mcq", label: "MCQ", fields: mcqFields },
+  {
+    id: "fill-blanks",
+    label: "শূন্যস্থান",
+    fields: [
+      field("question", "বাক্য / শূন্যস্থান", "শূন্যস্থানসহ বাক্য লিখুন"),
+      field("answer", "উত্তর", "সঠিক উত্তর লিখুন"),
+    ],
+  },
+  {
+    id: "true-false",
+    label: "সত্য/মিথ্যা",
+    fields: [
+      field("statement", "বিবৃতি", "বিবৃতিটি লিখুন"),
+      field("answer", "উত্তর", "উত্তর নির্বাচন করুন", "select", [
+        "সত্য",
+        "মিথ্যা",
+      ]),
+    ],
+  },
+  {
+    id: "matching",
+    label: "মিলকরণ",
+    fields: [
+      field("left1", "বাম পাশ ১", "প্রথম বাম পাশের বিষয়", "text"),
+      field("right1", "ডান পাশ ১", "প্রথম ডান পাশের মিল", "text"),
+      field("left2", "বাম পাশ ২", "দ্বিতীয় বাম পাশের বিষয়", "text"),
+      field("right2", "ডান পাশ ২", "দ্বিতীয় ডান পাশের মিল", "text"),
+      field("left3", "বাম পাশ ৩", "তৃতীয় বাম পাশের বিষয়", "text"),
+      field("right3", "ডান পাশ ৩", "তৃতীয় ডান পাশের মিল", "text"),
+      field("left4", "বাম পাশ ৪", "চতুর্থ বাম পাশের বিষয়", "text"),
+      field("right4", "ডান পাশ ৪", "চতুর্থ ডান পাশের মিল", "text"),
+    ],
+  },
+  {
+    id: "short-questions",
+    label: "ছোট প্রশ্ন",
+    fields: [
+      field("question", "প্রশ্ন", "ছোট প্রশ্ন লিখুন"),
+      field("answer", "উত্তর", "উত্তর লিখুন"),
+    ],
+  },
+  {
+    id: "long-questions",
+    label: "বড় প্রশ্ন",
+    fields: [
+      field("question", "প্রশ্ন", "বড় প্রশ্ন লিখুন"),
+      field("answer", "উত্তর", "বিস্তারিত উত্তর লিখুন"),
+    ],
+  },
+];
+
+const banglaSubsections: StudySubsectionDefinition[] = [
+  {
+    id: "word-meaning",
+    label: "শব্দার্থ",
+    fields: [
+      field("word", "শব্দ", "শব্দ লিখুন", "text"),
+      field("meaning", "অর্থ", "শব্দের অর্থ লিখুন"),
+    ],
+  },
+  {
+    id: "sentence-making",
+    label: "বাক্যরচনা",
+    fields: [
+      field("word", "শব্দ / বিষয়", "যে শব্দ বা বিষয় দিয়ে বাক্য লিখবেন", "text"),
+      field("sentence", "বাক্য", "বাক্য লিখুন"),
+    ],
+  },
+  generalSubsections[0],
+  generalSubsections[1],
+  {
+    id: "antonyms",
+    label: "বিপরীত শব্দ",
+    fields: [
+      field("word", "শব্দ", "শব্দ লিখুন", "text"),
+      field("answer", "বিপরীত শব্দ", "বিপরীত শব্দ লিখুন", "text"),
+    ],
+  },
+  {
+    id: "synonyms",
+    label: "সমার্থক শব্দ",
+    fields: [
+      field("word", "শব্দ", "শব্দ লিখুন", "text"),
+      field("answer", "সমার্থক শব্দ", "সমার্থক শব্দ লিখুন", "text"),
+    ],
+  },
+  {
+    id: "one-word",
+    label: "এক কথায় প্রকাশ",
+    fields: [
+      field("description", "বাক্য / বর্ণনা", "বাক্য বা বর্ণনা লিখুন"),
+      field("answer", "এক কথায় প্রকাশ", "উত্তর লিখুন", "text"),
+    ],
+  },
+  {
+    id: "punctuation",
+    label: "বিরাম চিহ্ন",
+    fields: [
+      field("text", "বিরাম চিহ্ন ছাড়া লেখা", "লেখাটি লিখুন"),
+      field("correctedText", "সঠিক বিরাম চিহ্নসহ লেখা", "সংশোধিত লেখা লিখুন"),
+    ],
+  },
+  {
+    id: "letter-application",
+    label: "পত্র/দরখাস্ত",
+    fields: [
+      field("recipient", "প্রাপক / বিষয়", "প্রাপক বা বিষয় লিখুন", "text"),
+      field("body", "পত্র / দরখাস্ত", "সম্পূর্ণ পত্র বা দরখাস্ত লিখুন"),
+    ],
+  },
+  generalSubsections[2],
+  generalSubsections[4],
+  generalSubsections[5],
+];
+
+const englishSubsections: StudySubsectionDefinition[] = [
+  {
+    id: "seen-passage",
+    label: "Seen Passage",
+    fields: [
+      field("passage", "Passage", "Seen passage লিখুন"),
+      field("questions", "Questions", "প্রশ্নগুলো লিখুন"),
+      field("answers", "Answers", "উত্তরগুলো লিখুন"),
+    ],
+  },
+  {
+    id: "unseen-passage",
+    label: "Unseen Passage",
+    fields: [
+      field("passage", "Passage", "Unseen passage লিখুন"),
+      field("questions", "Questions", "প্রশ্নগুলো লিখুন"),
+      field("answers", "Answers", "উত্তরগুলো লিখুন"),
+    ],
+  },
+  {
+    id: "rearrange",
+    label: "Rearrange",
+    fields: [
+      field("items", "বাক্যের অংশ", "প্রতিটি অংশ আলাদা লাইনে লিখুন"),
+      field("answer", "সঠিক ক্রম", "সঠিক বাক্য লিখুন"),
+    ],
+  },
+  {
+    id: "article",
+    label: "Article",
+    fields: [
+      field("question", "বাক্য / প্রশ্ন", "Article-সহ বাক্য বা প্রশ্ন লিখুন"),
+      field("answer", "উত্তর", "সঠিক উত্তর লিখুন"),
+    ],
+  },
+  {
+    id: "right-form-verbs",
+    label: "Right Form of Verbs",
+    fields: [
+      field("sentence", "বাক্য", "শূন্যস্থানসহ বাক্য লিখুন"),
+      field("answer", "সঠিক verb", "সঠিক verb লিখুন", "text"),
+    ],
+  },
+  {
+    id: "wh-question",
+    label: "WH-question",
+    fields: [
+      field("answerSentence", "উত্তরবোধক বাক্য", "উত্তরবোধক বাক্য লিখুন"),
+      field("question", "WH-question", "WH-question লিখুন"),
+    ],
+  },
+  {
+    id: "tense",
+    label: "Tense",
+    fields: [
+      field("sentence", "বাক্য", "বাক্য লিখুন"),
+      field("tense", "Tense", "যে tense-এ রূপান্তর করতে হবে", "text"),
+      field("answer", "উত্তর", "সঠিক বাক্য লিখুন"),
+    ],
+  },
+  {
+    id: "parts-of-speech",
+    label: "Parts of Speech",
+    fields: [
+      field("sentence", "বাক্য", "বাক্য লিখুন"),
+      field("word", "চিহ্নিত শব্দ", "শব্দটি লিখুন", "text"),
+      field("answer", "Part of Speech", "উত্তর লিখুন", "text"),
+    ],
+  },
+  {
+    id: "letter",
+    label: "Letter",
+    fields: [
+      field("recipient", "Recipient / Topic", "প্রাপক বা বিষয় লিখুন", "text"),
+      field("body", "Letter", "সম্পূর্ণ letter লিখুন"),
+    ],
+  },
+  {
+    id: "email-composition",
+    label: "Email and Composition",
+    fields: [
+      field("topic", "Topic", "বিষয় লিখুন", "text"),
+      field("content", "Email / Composition", "সম্পূর্ণ লেখা লিখুন"),
+    ],
+  },
+];
+
+function normalizedSubject(subject: string): string {
+  return subject.trim().toLowerCase();
+}
+
+export function getStudySubsections(
+  subject: string,
+): StudySubsectionDefinition[] {
+  const normalized = normalizedSubject(subject);
+  if (normalized === "bangla" || normalized === "বাংলা") {
+    return banglaSubsections;
+  }
+  if (normalized === "english" || normalized === "ইংরেজি") {
+    return englishSubsections;
+  }
+  return generalSubsections;
+}
+
+export function isStudySubsection(
+  subject: string,
+  subsectionId: string,
+): boolean {
+  return getStudySubsections(subject).some(
+    (subsection) => subsection.id === subsectionId,
+  );
+}
+
+export function getStudySubsection(
+  subject: string,
+  subsectionId: string,
+): StudySubsectionDefinition | undefined {
+  return getStudySubsections(subject).find(
+    (subsection) => subsection.id === subsectionId,
+  );
+}
