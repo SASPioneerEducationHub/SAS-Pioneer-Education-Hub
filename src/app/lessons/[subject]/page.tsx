@@ -219,12 +219,9 @@ export default function SubjectLessonsPage() {
           lesson.studyChapter === selectedStudyChapter))
     );
   });
-  const visibleLessons =
-    activeSection === "question-bank"
-      ? lessonsInCurrentSection
-      : lessonsInCurrentSection.filter((lesson) =>
-          activeAccessSpace === "free" ? lesson.isFree : !lesson.isFree,
-        );
+  const visibleLessons = lessonsInCurrentSection.filter((lesson) =>
+    activeAccessSpace === "free" ? lesson.isFree : !lesson.isFree,
+  );
   const freeLessonCount = lessonsInCurrentSection.filter(
     (lesson) => lesson.isFree,
   ).length;
@@ -384,46 +381,44 @@ export default function SubjectLessonsPage() {
               </div>
             )}
 
-            {activeSection === "study-note" && (
-              <div
-                role="tablist"
-                aria-label="Free ও Locked / Premium কনটেন্ট"
-                className="mt-5 grid grid-cols-2 gap-3"
-              >
-                {(
-                  [
-                    {
-                      space: "free",
-                      label: "Free",
-                      count: freeLessonCount,
-                    },
-                    {
-                      space: "premium",
-                      label: "Locked / Premium",
-                      count: premiumLessonCount,
-                    },
-                  ] as const
-                ).map((space) => (
-                  <button
-                    key={space.space}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeAccessSpace === space.space}
-                    onClick={() => setActiveAccessSpace(space.space)}
-                    className={`rounded-xl border p-3 text-sm font-semibold transition ${
-                      activeAccessSpace === space.space
-                        ? "border-[#163d35] bg-[#163d35] text-white"
-                        : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
-                    }`}
-                  >
-                    {space.label}
-                    <span className="ml-2 text-xs opacity-75">
-                      ({space.count})
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div
+              role="tablist"
+              aria-label="Free ও Locked / Premium কনটেন্ট"
+              className="mt-5 grid grid-cols-2 gap-3"
+            >
+              {(
+                [
+                  {
+                    space: "free",
+                    label: "Free",
+                    count: freeLessonCount,
+                  },
+                  {
+                    space: "premium",
+                    label: "Locked / Premium",
+                    count: premiumLessonCount,
+                  },
+                ] as const
+              ).map((space) => (
+                <button
+                  key={space.space}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeAccessSpace === space.space}
+                  onClick={() => setActiveAccessSpace(space.space)}
+                  className={`rounded-xl border p-3 text-sm font-semibold transition ${
+                    activeAccessSpace === space.space
+                      ? "border-[#163d35] bg-[#163d35] text-white"
+                      : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
+                  }`}
+                >
+                  {space.label}
+                  <span className="ml-2 text-xs opacity-75">
+                    ({space.count})
+                  </span>
+                </button>
+              ))}
+            </div>
 
             {visibleLessons.length === 0 ? (
               <p className="mt-4 rounded-2xl border bg-white p-6 text-sm text-slate-600">
