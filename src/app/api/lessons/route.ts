@@ -1,24 +1,5 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getFirebaseAdminStorageBucket } from "@/lib/firebase-storage";
-
-async function readLessonText(
-  data: FirebaseFirestore.DocumentData,
-  field: "contentBn" | "contentEn" | "questionBank",
-  bucket: ReturnType<typeof getFirebaseAdminStorageBucket> | null,
-): Promise<string> {
-  const inlineText = data[field];
-  if (typeof inlineText === "string" && inlineText) return inlineText;
-
-  const storagePath = data[`${field}StoragePath`];
-  if (typeof storagePath !== "string" || !storagePath) return "";
-  if (!bucket) {
-    throw new Error("Firebase Storage bucket is unavailable for lesson text.");
-  }
-
-  const [buffer] = await bucket.file(storagePath).download();
-  return buffer.toString("utf8");
-}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -54,27 +35,6 @@ export async function GET(req: Request) {
     const lessonDocs = snapshot.docs.filter(
       (doc) => doc.data().studentClass === studentClass,
     );
-    const needsStorage = lessonDocs.some((doc) => {
-      const data = doc.data();
-      const isFree =
-        subject.toLowerCase() !== "english" && data.isFree === true;
-      const accessible = isFree || isApproved;
-      const fields =
-        data.section === "study-note"
-          ? ["contentBn", "contentEn"]
-          : data.section === "question-bank"
-            ? ["questionBank"]
-            : ["contentBn", "contentEn", "questionBank"];
-      return (
-        accessible &&
-        fields.some(
-          (field) =>
-            typeof data[`${field}StoragePath`] === "string" &&
-            data[`${field}StoragePath`],
-        )
-      );
-    });
-    const bucket = needsStorage ? getFirebaseAdminStorageBucket() : null;
     const lessonGroups = await Promise.all(
       lessonDocs.map(async (doc) => {
         const data = doc.data();
@@ -85,20 +45,12 @@ export async function GET(req: Request) {
         let contentEn = "";
         let questionBank = "";
         if (!locked) {
-          if (data.section === "study-note") {
-            [contentBn, contentEn] = await Promise.all([
-              readLessonText(data, "contentBn", bucket),
-              readLessonText(data, "contentEn", bucket),
-            ]);
-          } else if (data.section === "question-bank") {
-            questionBank = await readLessonText(data, "questionBank", bucket);
-          } else {
-            [contentBn, contentEn, questionBank] = await Promise.all([
-              readLessonText(data, "contentBn", bucket),
-              readLessonText(data, "contentEn", bucket),
-              readLessonText(data, "questionBank", bucket),
-            ]);
-          }
+          contentBn =
+            typeof data.contentBn === "string" ? data.contentBn : "";
+          contentEn =
+            typeof data.contentEn === "string" ? data.contentEn : "";
+          questionBank =
+            typeof data.questionBank === "string" ? data.questionBank : "";
         }
         const legacyContent =
           typeof data.content === "string" ? data.content : "";

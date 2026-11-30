@@ -1,25 +1,22 @@
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { hasValidAdminSession } from "@/lib/admin-auth";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getFirebaseAdminStorageBucket } from "@/lib/firebase-storage";
 import {
+  LESSON_FIRESTORE_CONTENT_MAX_BYTES,
+  LESSON_FIRESTORE_DOCUMENT_MAX_BYTES,
   LESSON_IMAGE_MAX_BYTES,
   LESSON_IMAGE_MAX_COUNT,
   LESSON_IMAGES_MAX_TOTAL_BYTES,
+  LESSON_REQUEST_MAX_BYTES,
   LESSON_TEXT_MAX_BYTES,
   type LessonSection,
 } from "@/lib/lesson-content";
 
 const imageTypes = {
-  "image/jpeg": { extension: "jpg", signature: [0xff, 0xd8, 0xff] },
-  "image/png": {
-    extension: "png",
-    signature: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
-  },
-  "image/webp": { extension: "webp", signature: [0x52, 0x49, 0x46, 0x46] },
+  "image/jpeg": [0xff, 0xd8, 0xff],
+  "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  "image/webp": [0x52, 0x49, 0x46, 0x46],
 } as const;
-const FIRESTORE_TEXT_BUDGET_BYTES = 512 * 1024;
 
 function isLessonSection(value: string): value is LessonSection {
   return value === "study-note" || value === "question-bank";
@@ -58,26 +55,68 @@ function parseImageUrls(value: unknown): string[] | null {
   return urls;
 }
 
-async function validateImage(file: File): Promise<Buffer | null> {
-  const type = imageTypes[file.type as keyof typeof imageTypes];
-  if (!type || file.size === 0 || file.size > LESSON_IMAGE_MAX_BYTES) {
+type ParsedInlineImages = {
+  dataUrls: string[];
+  encodedBytes: number;
+};
+
+function parseInlineImageDataUrls(value: unknown): ParsedInlineImages | null {
+  let dataUrls: unknown = value;
+  if (typeof value === "string") {
+    try {
+      dataUrls = JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+
+  if (dataUrls === null || dataUrls === undefined) {
+    dataUrls = [];
+  }
+  if (!Array.isArray(dataUrls) || !dataUrls.every((url) => typeof url === "string")) {
     return null;
   }
 
-  const bytes = Buffer.from(await file.arrayBuffer());
-  if (!type.signature.every((byte, index) => bytes[index] === byte)) {
-    return null;
-  }
-  if (
-    file.type === "image/webp" &&
-    (bytes.length < 12 ||
-      bytes.toString("ascii", 8, 12) !== "WEBP" ||
-      bytes.readUInt32LE(4) + 8 > bytes.length)
-  ) {
-    return null;
+  let imageBytes = 0;
+  let encodedBytes = 0;
+  for (const dataUrl of dataUrls) {
+    if (Buffer.byteLength(dataUrl, "utf8") > LESSON_IMAGE_MAX_BYTES * 2) {
+      return null;
+    }
+    const match =
+      /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
+        dataUrl,
+      );
+    if (!match) return null;
+
+    const mimeType = `image/${match[1]}` as keyof typeof imageTypes;
+    const bytes = Buffer.from(match[2], "base64");
+    if (
+      bytes.length === 0 ||
+      bytes.length > LESSON_IMAGE_MAX_BYTES ||
+      bytes.toString("base64") !== match[2] ||
+      !imageTypes[mimeType].every((byte, index) => bytes[index] === byte)
+    ) {
+      return null;
+    }
+    if (
+      mimeType === "image/webp" &&
+      (bytes.length < 12 ||
+        bytes.toString("ascii", 8, 12) !== "WEBP" ||
+        bytes.readUInt32LE(4) + 8 > bytes.length)
+    ) {
+      return null;
+    }
+
+    imageBytes += bytes.length;
+    encodedBytes += Buffer.byteLength(dataUrl, "utf8");
+    if (imageBytes > LESSON_IMAGES_MAX_TOTAL_BYTES) return null;
   }
 
-  return bytes;
+  return {
+    dataUrls,
+    encodedBytes,
+  };
 }
 
 export async function GET(req: Request) {
@@ -159,9 +198,9 @@ export async function POST(req: Request) {
 
   try {
     const requestLength = Number(req.headers.get("content-length") || 0);
-    if (requestLength > LESSON_IMAGES_MAX_TOTAL_BYTES + 5 * 1024 * 1024) {
+    if (requestLength > LESSON_REQUEST_MAX_BYTES) {
       return NextResponse.json(
-        { error: "আপলোডের মোট আকার ২৫ MB-এর মধ্যে হতে হবে।" },
+        { error: "নোটের মোট কনটেন্ট Firestore সীমার মধ্যে রাখতে ছবি কমপ্রেস করুন।" },
         { status: 413 },
       );
     }
@@ -176,7 +215,10 @@ export async function POST(req: Request) {
     let questionBank = "";
     let isFreeValue = "";
     let imageUrls: string[] | null = [];
-    let imageFiles: File[] = [];
+    let inlineImages: ParsedInlineImages | null = {
+      dataUrls: [],
+      encodedBytes: 0,
+    };
 
     if (req.headers.get("content-type")?.includes("multipart/form-data")) {
       const form = await req.formData();
@@ -195,13 +237,10 @@ export async function POST(req: Request) {
       questionBank = readText("questionBank");
       isFreeValue = readText("isFree");
       imageUrls = parseImageUrls(form.get("imageUrls"));
-      const imageEntries = form.getAll("images");
-      imageFiles = imageEntries.filter(
-        (entry): entry is File => entry instanceof File,
-      );
-      if (imageEntries.length !== imageFiles.length) {
+      inlineImages = parseInlineImageDataUrls(form.get("imageDataUrls"));
+      if (form.getAll("images").length > 0) {
         return NextResponse.json(
-          { error: "ছবির ফাইল সঠিকভাবে আপলোড করুন।" },
+          { error: "ছবি কমপ্রেস করে আবার আপলোড করুন।" },
           { status: 400 },
         );
       }
@@ -226,6 +265,7 @@ export async function POST(req: Request) {
       isFreeValue =
         typeof body?.isFree === "boolean" ? String(body.isFree) : "";
       imageUrls = parseImageUrls(body?.imageUrls);
+      inlineImages = parseInlineImageDataUrls(body?.imageDataUrls);
     }
 
     if (!studentClass || !subject || !moduleName || !title) {
@@ -244,9 +284,15 @@ export async function POST(req: Request) {
 
     const section: LessonSection = sectionValue;
     const isStudyNote = section === "study-note";
+    if (!imageUrls || !inlineImages) {
+      return NextResponse.json(
+        { error: "ছবির URL বা কমপ্রেস করা ছবির তথ্য সঠিক নয়।" },
+        { status: 400 },
+      );
+    }
     const validContent =
       isStudyNote
-        ? contentBn || contentEn || imageFiles.length > 0 || imageUrls?.length
+        ? contentBn || contentEn || imageUrls.length || inlineImages.dataUrls.length
         : questionBank;
     if (!validContent) {
       return NextResponse.json(
@@ -259,16 +305,27 @@ export async function POST(req: Request) {
       );
     }
 
-    const textFields = isStudyNote
-      ? [contentBn, contentEn]
-      : [questionBank];
+    const textFields = isStudyNote ? [contentBn, contentEn] : [questionBank];
+    const totalTextBytes = textFields.reduce(
+      (total, value) => total + Buffer.byteLength(value, "utf8"),
+      0,
+    );
     if (
       textFields.some(
         (value) => Buffer.byteLength(value, "utf8") > LESSON_TEXT_MAX_BYTES,
       )
     ) {
       return NextResponse.json(
-        { error: "প্রতিটি লেখা বা প্রশ্নব্যাংক ২ MB-এর মধ্যে হতে হবে।" },
+        { error: "প্রতিটি লেখা বা প্রশ্নব্যাংক ৫১২ KB-এর মধ্যে হতে হবে।" },
+        { status: 400 },
+      );
+    }
+    if (
+      totalTextBytes + inlineImages.encodedBytes >
+      LESSON_FIRESTORE_CONTENT_MAX_BYTES
+    ) {
+      return NextResponse.json(
+        { error: "লেখা ও কমপ্রেস করা ছবির মোট আকার ৭০০ KB-এর মধ্যে রাখুন।" },
         { status: 400 },
       );
     }
@@ -280,191 +337,59 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!imageUrls) {
-      return NextResponse.json(
-        { error: "ছবির URL অবশ্যই বৈধ HTTPS URL হতে হবে।" },
-        { status: 400 },
-      );
-    }
-    if (!isStudyNote && (imageFiles.length > 0 || imageUrls.length > 0)) {
+    if (
+      !isStudyNote &&
+      (imageUrls.length > 0 || inlineImages.dataUrls.length > 0)
+    ) {
       return NextResponse.json(
         { error: "ছবি শুধু স্টাডি নোটে যোগ করা যাবে।" },
         { status: 400 },
       );
     }
-    if (
-      imageFiles.length + imageUrls.length > LESSON_IMAGE_MAX_COUNT ||
-      imageFiles.reduce((total, file) => total + file.size, 0) >
-        LESSON_IMAGES_MAX_TOTAL_BYTES
-    ) {
+    if (imageUrls.length + inlineImages.dataUrls.length > LESSON_IMAGE_MAX_COUNT) {
       return NextResponse.json(
-        { error: "সর্বোচ্চ ১০টি ছবি এবং মোট ২০ MB পর্যন্ত যোগ করা যাবে।" },
+        { error: "সর্বোচ্চ ১০টি নোটের ছবি যোগ করা যাবে।" },
         { status: 400 },
       );
     }
 
-    const uploadFiles: { file: File; bytes: Buffer }[] = [];
-    for (const file of imageFiles) {
-      const bytes = await validateImage(file);
-      if (!bytes) {
-        return NextResponse.json(
-          {
-            error:
-              "শুধু সঠিক JPG, PNG বা WEBP ছবি (প্রতিটি সর্বোচ্চ ৮ MB) আপলোড করুন।",
-          },
-          { status: 400 },
-        );
-      }
-      uploadFiles.push({ file, bytes });
-    }
-
     const now = new Date().toISOString();
-    const lessonRef = getFirebaseAdminFirestore().collection("lessons").doc();
-    const uploadedPaths: string[] = [];
-    const storedImageUrls = [...imageUrls];
-    const storedText = { contentBn: "", contentEn: "", questionBank: "" };
-    const storedTextPaths = {
-      contentBnStoragePath: "",
-      contentEnStoragePath: "",
-      questionBankStoragePath: "",
+    const lesson = {
+      studentClass,
+      subject,
+      module: moduleName,
+      title,
+      section,
+      contentBn: isStudyNote ? contentBn : "",
+      contentEn: isStudyNote ? contentEn : "",
+      questionBank: isStudyNote ? "" : questionBank,
+      imageUrls: isStudyNote
+        ? [...imageUrls, ...inlineImages.dataUrls]
+        : [],
+      isFree:
+        subject.toLowerCase() !== "english" && isFreeValue === "true",
+      createdAt: now,
+      updatedAt: now,
     };
-    const textEntries = isStudyNote
-      ? [
-          {
-            field: "contentBn",
-            pathField: "contentBnStoragePath",
-            content: contentBn,
-          },
-          {
-            field: "contentEn",
-            pathField: "contentEnStoragePath",
-            content: contentEn,
-          },
-        ] as const
-      : [
-          {
-            field: "questionBank",
-            pathField: "questionBankStoragePath",
-            content: questionBank,
-          },
-        ] as const;
-    let remainingInlineBytes = FIRESTORE_TEXT_BUDGET_BYTES;
-    const externalTextEntries: {
-      path: string;
-      content: string;
-    }[] = [];
-
-    for (const { field, pathField, content } of textEntries) {
-      const byteLength = Buffer.byteLength(content, "utf8");
-      if (!content) continue;
-
-      if (byteLength <= remainingInlineBytes) {
-        storedText[field] = content;
-        remainingInlineBytes -= byteLength;
-      } else {
-        externalTextEntries.push({
-          path: `lesson-text/${lessonRef.id}/${field}.txt`,
-          content,
-        });
-        storedTextPaths[pathField] =
-          `lesson-text/${lessonRef.id}/${field}.txt`;
-      }
-    }
-
-    try {
-      const bucket =
-        uploadFiles.length > 0 || externalTextEntries.length > 0
-          ? getFirebaseAdminStorageBucket()
-          : null;
-      if (bucket) {
-        for (const { file, bytes } of uploadFiles) {
-          const imageType = imageTypes[file.type as keyof typeof imageTypes];
-          const safeName =
-            file.name
-              .replace(/[^\w.-]/g, "_")
-              .replace(/\.[^.]*$/, "")
-              .slice(0, 80) || "note";
-          const objectPath =
-            `study-notes/${lessonRef.id}/${randomUUID()}-${safeName}.${imageType.extension}`;
-          const token = randomUUID();
-
-          await bucket.file(objectPath).save(bytes, {
-            resumable: false,
-            metadata: {
-              contentType: file.type,
-              metadata: { firebaseStorageDownloadTokens: token },
-            },
-          });
-          uploadedPaths.push(objectPath);
-
-          const query = new URLSearchParams({ alt: "media", token });
-          storedImageUrls.push(
-            `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
-              bucket.name,
-            )}/o/${encodeURIComponent(objectPath)}?${query.toString()}`,
-          );
-        }
-
-        for (const entry of externalTextEntries) {
-          await bucket.file(entry.path).save(
-            Buffer.from(entry.content, "utf8"),
-            {
-              resumable: false,
-              metadata: { contentType: "text/plain; charset=utf-8" },
-            },
-          );
-          uploadedPaths.push(entry.path);
-        }
-      }
-
-      const lesson = {
-        studentClass,
-        subject,
-        module: moduleName,
-        title,
-        section,
-        ...storedText,
-        ...storedTextPaths,
-        imageUrls: isStudyNote ? storedImageUrls : [],
-        isFree:
-          subject.toLowerCase() !== "english" && isFreeValue === "true",
-        createdAt: now,
-        updatedAt: now,
-      };
-      await lessonRef.set(lesson);
-
+    if (
+      Buffer.byteLength(JSON.stringify(lesson), "utf8") >
+      LESSON_FIRESTORE_DOCUMENT_MAX_BYTES
+    ) {
       return NextResponse.json(
-        { id: lessonRef.id, ...lesson },
-        { status: 201 },
+        { error: "Firestore document ৯০০ KB-এর মধ্যে রাখতে লেখা/ছবির আকার কমান।" },
+        { status: 413 },
       );
-    } catch (error) {
-      if (uploadedPaths.length > 0) {
-        const bucket = getFirebaseAdminStorageBucket();
-        const cleanupResults = await Promise.allSettled(
-          uploadedPaths.map((path) =>
-            bucket.file(path).delete({ ignoreNotFound: true }),
-          ),
-        );
-        cleanupResults.forEach((result, index) => {
-          if (result.status === "rejected") {
-            console.error(
-              `Failed to clean up uploaded lesson file ${uploadedPaths[index]}:`,
-              result.reason,
-            );
-          }
-        });
-      }
-      throw error;
     }
+
+    const doc = await getFirebaseAdminFirestore()
+      .collection("lessons")
+      .add(lesson);
+
+    return NextResponse.json({ id: doc.id, ...lesson }, { status: 201 });
   } catch (error) {
     console.error("Failed to create lesson:", error);
-    const message =
-      error instanceof Error &&
-      error.message.includes("FIREBASE_STORAGE_BUCKET")
-        ? "Firebase Storage চালু করতে .env.local-এ FIREBASE_STORAGE_BUCKET সেট করুন।"
-        : "কনটেন্ট বা ফাইল সেভ করা যায়নি। Firebase/Firestore configuration যাচাই করুন।";
     return NextResponse.json(
-      { error: message },
+      { error: "কনটেন্ট Firestore-এ সেভ করা যায়নি। Firebase configuration যাচাই করুন।" },
       { status: 500 },
     );
   }

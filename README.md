@@ -38,8 +38,8 @@ npm.cmd run build
 2. Select **Generate new private key** and download the JSON file.
 3. Copy `.env.example` to `.env.local`.
 4. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
-   `FIREBASE_PRIVATE_KEY` from the downloaded JSON. Set `FIREBASE_STORAGE_BUCKET`
-   to the bucket name shown under Firebase Console > Storage.
+   `FIREBASE_PRIVATE_KEY` from the downloaded JSON. Firebase Storage and a
+   Storage bucket are not required.
 5. Keep the private key and `.env.local` out of Git and browser code.
 
 Server-only Firebase helpers are available in `src/lib/firebase-admin.ts`.
@@ -63,9 +63,12 @@ export async function listLessons() {
 5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, মডিউল ও শিরোনাম দিয়ে lesson যোগ করুন।
    সেকশন হিসেবে **স্টাডি নোট** অথবা **প্রশ্ন ব্যাংক** বেছে নিন। স্টাডি নোটে
    বাংলা/English লেখা, একাধিক JPG/PNG/WEBP ছবি বা HTTPS image URL যোগ করা যায়;
-   প্রশ্ন ব্যাংকে শুধু প্রশ্নের লেখা যোগ হয়। লেখা ফাইলের সীমা ২ MB, ছবি সর্বোচ্চ
-   ১০টি (প্রতিটি ৮ MB, মোট ২০ MB)। বড় লেখা ও ছবি Firebase Storage-এ থাকে;
-   Firestore-এ লেখা/ছবির URL বা storage path এবং lesson access status সেভ হয়।
+   প্রশ্ন ব্যাংকে শুধু প্রশ্নের লেখা যোগ হয়। `.txt`/`.md` ফাইল সর্বোচ্চ ৫১২ KB,
+   এবং Firestore-এ লেখা ও inline ছবির সম্মিলিত সীমা ৭০০ KB। আপলোড করা ছবি
+   browser-এ কমপ্রেস হয়ে প্রতিটি সর্বোচ্চ ১২৮ KB ও সম্মিলিত সর্বোচ্চ ২৫৬ KB
+   হিসেবে Firestore-এ সেভ হয়; পুরো lesson document-এর জন্য ৯০০ KB safety limit
+   আছে। সর্বোচ্চ ১০টি ছবি/URL যোগ করা যাবে; Firebase Storage বা Blaze billing
+   লাগবে না।
 6. Home page-এর subject card-এ ক্লিক করে **স্টাডি নোট** ও **প্রশ্ন ব্যাংক**
    ট্যাবের মধ্যে বদলান। অনুমোদনহীন শিক্ষার্থীদের কাছে locked content বা ছবির
    URL পাঠানো হয় না; English সবসময় Locked / Premium থাকে।

@@ -12,9 +12,78 @@ import {
   LESSON_IMAGE_MAX_BYTES,
   LESSON_IMAGE_MAX_COUNT,
   LESSON_IMAGES_MAX_TOTAL_BYTES,
+  LESSON_IMAGE_SOURCE_MAX_BYTES,
+  LESSON_IMAGE_SOURCES_MAX_TOTAL_BYTES,
   LESSON_TEXT_MAX_BYTES,
   type LessonSection,
 } from "@/lib/lesson-content";
+
+type NoteImage = {
+  name: string;
+  dataUrl: string;
+  byteLength: number;
+  sourceBytes: number;
+};
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("কমপ্রেস করা ছবিটি পড়া যায়নি।"));
+      }
+    };
+    reader.onerror = () => reject(new Error("কমপ্রেস করা ছবিটি পড়া যায়নি।"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function compressNoteImage(file: File): Promise<NoteImage> {
+  const image = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    const initialScale = Math.min(
+      1,
+      1600 / Math.max(image.width, image.height),
+    );
+    let scale = initialScale;
+    let quality = 0.82;
+
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("ছবি কমপ্রেস করা যাচ্ছে না।");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/webp", quality),
+      );
+      if (blob && blob.size <= LESSON_IMAGE_MAX_BYTES) {
+        return {
+          name: file.name,
+          dataUrl: await blobToDataUrl(blob),
+          byteLength: blob.size,
+          sourceBytes: file.size,
+        };
+      }
+
+      if (attempt % 2 === 0) {
+        scale *= 0.8;
+      } else {
+        quality = Math.max(0.4, quality - 0.1);
+      }
+    }
+
+    throw new Error(
+      `${file.name} ছবিটি ১২৮ KB-এর মধ্যে কমপ্রেস করা যায়নি। ছোট ছবি বা URL ব্যবহার করুন।`,
+    );
+  } finally {
+    image.close();
+  }
+}
 
 type Student = {
   id: string;
@@ -73,7 +142,8 @@ export default function AdminPage() {
   const [lessonContentBn, setLessonContentBn] = useState("");
   const [lessonContentEn, setLessonContentEn] = useState("");
   const [lessonQuestionBank, setLessonQuestionBank] = useState("");
-  const [lessonNoteImages, setLessonNoteImages] = useState<File[]>([]);
+  const [lessonNoteImages, setLessonNoteImages] = useState<NoteImage[]>([]);
+  const [compressingImages, setCompressingImages] = useState(false);
   const [lessonImageUrls, setLessonImageUrls] = useState("");
   const [lessonIsFree, setLessonIsFree] = useState(true);
   const [savingLesson, setSavingLesson] = useState(false);
@@ -100,7 +170,7 @@ export default function AdminPage() {
       return;
     }
     if (file.size > LESSON_TEXT_MAX_BYTES) {
-      setLessonError("প্রতিটি লেখা ফাইল ২ MB-এর মধ্যে হতে হবে।");
+      setLessonError("প্রতিটি লেখা ফাইল ৫১২ KB-এর মধ্যে হতে হবে।");
       return;
     }
 
@@ -122,41 +192,67 @@ export default function AdminPage() {
     }
   };
 
-  const handleNoteImageSelection = (
+  const handleNoteImageSelection = async (
     event: ChangeEvent<HTMLInputElement>,
   ) => {
     const selected = Array.from(event.target.files || []);
     event.target.value = "";
     if (selected.length === 0) return;
 
-    if (
-      selected.some(
-        (file) =>
-          !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-          file.size === 0 ||
-          file.size > LESSON_IMAGE_MAX_BYTES,
-      )
-    ) {
-      setLessonError("শুধু JPG, PNG বা WEBP ছবি (প্রতিটি সর্বোচ্চ ৮ MB) দিন।");
-      return;
-    }
+    setCompressingImages(true);
+    try {
+      if (
+        selected.some(
+          (file) =>
+            !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+            file.size === 0 ||
+            file.size > LESSON_IMAGE_SOURCE_MAX_BYTES,
+        )
+      ) {
+        throw new Error("শুধু JPG, PNG বা WEBP ছবি (প্রতিটি সর্বোচ্চ ৮ MB) দিন।");
+      }
 
-    const combined = [...lessonNoteImages, ...selected];
-    const urlCount = lessonImageUrls
-      .split(/\r?\n/)
-      .filter((url) => url.trim()).length;
-    if (
-      combined.length + urlCount > LESSON_IMAGE_MAX_COUNT ||
-      combined.reduce((total, file) => total + file.size, 0) >
+      const urlCount = lessonImageUrls
+        .split(/\r?\n/)
+        .filter((url) => url.trim()).length;
+      const sourceBytes =
+        lessonNoteImages.reduce((total, image) => total + image.sourceBytes, 0) +
+        selected.reduce((total, file) => total + file.size, 0);
+      if (
+        lessonNoteImages.length + selected.length + urlCount >
+          LESSON_IMAGE_MAX_COUNT ||
+        sourceBytes > LESSON_IMAGE_SOURCES_MAX_TOTAL_BYTES
+      ) {
+        throw new Error(
+          "সর্বোচ্চ ১০টি ছবি এবং মূল ছবির মোট আকার ২০ MB পর্যন্ত হতে পারবে।",
+        );
+      }
+
+      const compressed: NoteImage[] = [];
+      for (const file of selected) {
+        compressed.push(await compressNoteImage(file));
+      }
+      const combined = [...lessonNoteImages, ...compressed];
+      if (
+        combined.reduce((total, image) => total + image.byteLength, 0) >
         LESSON_IMAGES_MAX_TOTAL_BYTES
-    ) {
-      setLessonError("সর্বোচ্চ ১০টি ছবি এবং মোট ২০ MB পর্যন্ত যোগ করা যাবে।");
-      return;
-    }
+      ) {
+        throw new Error(
+          "কমপ্রেস করা ছবির মোট আকার ২৫৬ KB ছাড়িয়েছে। কম ছবি ব্যবহার করুন।",
+        );
+      }
 
-    setLessonNoteImages(combined);
-    setLessonError("");
-    setLessonMessage("ছবি যুক্ত হয়েছে। সেভ করলে Firebase Storage-এ আপলোড হবে।");
+      setLessonNoteImages(combined);
+      setLessonError("");
+      setLessonMessage("ছবি কমপ্রেস হয়েছে এবং সেভের জন্য প্রস্তুত।");
+    } catch (error) {
+      console.error("Failed to compress note image:", error);
+      setLessonError(
+        error instanceof Error ? error.message : "ছবি কমপ্রেস করা যায়নি।",
+      );
+    } finally {
+      setCompressingImages(false);
+    }
   };
 
   const loadStudents = async () => {
@@ -353,7 +449,10 @@ export default function AdminPage() {
         formData.set("contentBn", lessonContentBn);
         formData.set("contentEn", lessonContentEn);
         formData.set("imageUrls", lessonImageUrls);
-        lessonNoteImages.forEach((file) => formData.append("images", file));
+        formData.set(
+          "imageDataUrls",
+          JSON.stringify(lessonNoteImages.map((image) => image.dataUrl)),
+        );
       } else {
         formData.set("questionBank", lessonQuestionBank);
       }
@@ -377,7 +476,7 @@ export default function AdminPage() {
       setLessonQuestionBank("");
       setLessonNoteImages([]);
       setLessonImageUrls("");
-      setLessonMessage("কনটেন্ট সফলভাবে সেভ হয়েছে।");
+      setLessonMessage("কনটেন্ট ও ছবি Firestore-এ সেভ হয়েছে।");
       setLessonListVersion((version) => version + 1);
     } catch {
       setLessonError("সার্ভারের সংযোগে সমস্যা হয়েছে। Lesson সেভ করা যায়নি।");
@@ -591,7 +690,8 @@ export default function AdminPage() {
           <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-7">
             <h2 className="text-lg font-bold text-slate-900">নতুন Lesson যোগ করুন</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Lesson-এর তথ্য Firestore-এ এবং বড় লেখা/ছবি Firebase Storage-এ সেভ হবে।
+              লেখা ও সীমিত আকারের কমপ্রেস করা ছবি Firestore-এ সেভ হবে; Firebase
+              Storage bucket প্রয়োজন নেই।
             </p>
 
             <form onSubmit={handleAddLesson} className="mt-6 space-y-4">
@@ -713,7 +813,7 @@ export default function AdminPage() {
                         rows={6}
                         maxLength={LESSON_TEXT_MAX_BYTES}
                         className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
-                        placeholder={`${label} লিখুন অথবা .txt/.md ফাইল আপলোড করুন (সর্বোচ্চ ২ MB)`}
+                        placeholder={`${label} লিখুন অথবা .txt/.md ফাইল আপলোড করুন (সর্বোচ্চ ৫১২ KB)`}
                       />
                       <input
                         type="file"
@@ -731,30 +831,47 @@ export default function AdminPage() {
                     <label className="mb-1 block text-sm font-medium text-slate-700">
                       নোটের ছবি (JPG / PNG / WEBP)
                     </label>
+                    <p className="mb-2 text-xs text-slate-500">
+                      স্টাডি নোটের লেখা ও কমপ্রেস করা ছবির সম্মিলিত সীমা ৭০০ KB।
+                    </p>
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                       multiple
-                      onChange={handleNoteImageSelection}
+                      disabled={compressingImages}
+                      onChange={(event) =>
+                        void handleNoteImageSelection(event)
+                      }
                       className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:bg-slate-50 file:px-3 file:py-2"
                     />
                     <p className="mt-1 text-xs text-slate-500">
-                      সর্বোচ্চ ১০টি ছবি, প্রতিটি ৮ MB এবং মোট ২০ MB। ছবিগুলো
-                      Firebase Storage-এ সেভ হবে।
+                      সর্বোচ্চ ১০টি ছবি (মূল ছবি প্রতিটি ৮ MB), কমপ্রেসের পর
+                      প্রতিটি ১২৮ KB ও মোট ২৫৬ KB-এর মধ্যে। Firebase Storage
+                      ছাড়াই Firestore-এ সেভ হবে।
                     </p>
+                    {compressingImages && (
+                      <p className="mt-2 text-sm text-slate-600">
+                        ছবিগুলো কমপ্রেস হচ্ছে...
+                      </p>
+                    )}
                     {lessonNoteImages.length > 0 && (
                       <ul className="mt-2 space-y-1 text-sm text-slate-600">
-                        {lessonNoteImages.map((file, index) => (
+                        {lessonNoteImages.map((image, index) => (
                           <li
-                            key={`${file.name}-${file.lastModified}-${index}`}
+                            key={`${image.name}-${index}`}
                             className="flex items-center justify-between gap-3"
                           >
-                            <span className="truncate">{file.name}</span>
+                            <span className="truncate">
+                              {image.name} ({Math.ceil(image.byteLength / 1024)} KB)
+                            </span>
                             <button
                               type="button"
+                              disabled={compressingImages}
                               onClick={() =>
                                 setLessonNoteImages((current) =>
-                                  current.filter((_, itemIndex) => itemIndex !== index),
+                                  current.filter(
+                                    (_, itemIndex) => itemIndex !== index,
+                                  ),
                                 )
                               }
                               className="shrink-0 text-red-700 hover:underline"
@@ -795,7 +912,7 @@ export default function AdminPage() {
                     rows={8}
                     maxLength={LESSON_TEXT_MAX_BYTES}
                     className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
-                    placeholder="শুধু প্রশ্ন লিখুন অথবা .txt/.md ফাইল আপলোড করুন (সর্বোচ্চ ২ MB)"
+                    placeholder="শুধু প্রশ্ন লিখুন অথবা .txt/.md ফাইল আপলোড করুন (সর্বোচ্চ ৫১২ KB)"
                   />
                   <input
                     type="file"
@@ -853,10 +970,14 @@ export default function AdminPage() {
 
               <button
                 type="submit"
-                disabled={savingLesson}
+                disabled={savingLesson || compressingImages}
                 className="rounded-lg bg-[#163d35] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#24584b] disabled:opacity-50"
               >
-                {savingLesson ? "সেভ হচ্ছে..." : "Lesson সেভ করুন"}
+                {compressingImages
+                  ? "ছবি কমপ্রেস হচ্ছে..."
+                  : savingLesson
+                    ? "সেভ হচ্ছে..."
+                    : "Lesson সেভ করুন"}
               </button>
             </form>
 
