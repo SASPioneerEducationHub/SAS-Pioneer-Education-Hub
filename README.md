@@ -38,7 +38,8 @@ npm.cmd run build
 2. Select **Generate new private key** and download the JSON file.
 3. Copy `.env.example` to `.env.local`.
 4. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
-   `FIREBASE_PRIVATE_KEY` from the downloaded JSON.
+   `FIREBASE_PRIVATE_KEY` from the downloaded JSON. Set `FIREBASE_STORAGE_BUCKET`
+   to the bucket name shown under Firebase Console > Storage.
 5. Keep the private key and `.env.local` out of Git and browser code.
 
 Server-only Firebase helpers are available in `src/lib/firebase-admin.ts`.
@@ -60,12 +61,14 @@ export async function listLessons() {
 4. Student row-এর **Approve** বা **Revoke** বাটনে ক্লিক করলে
    Firestore-এর `approved` field সাথে সাথে পরিবর্তন হবে।
 5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, মডিউল ও শিরোনাম দিয়ে lesson যোগ করুন।
-   বাংলা লেখা, English text এবং মডিউলের প্রশ্নব্যাংক সরাসরি লিখুন অথবা `.txt`/
-   `.md` ফাইল আপলোড করুন; প্রতিটি লেখা ১০০ KB-এর মধ্যে হতে হবে। Free/Locked
-   access status-সহ সব তথ্য Firestore-এর `lessons` collection-এ সেভ হবে।
-6. Home page-এর subject card-এ ক্লিক করলে ঐ subject ও শিক্ষার্থীর শ্রেণির
-   Firestore lessons ও প্রশ্নব্যাংক দেখা যাবে; অনুমোদনহীন শিক্ষার্থীদের কাছে
-   locked lesson content ও প্রশ্নব্যাংক API থেকে পাঠানো হয় না।
+   সেকশন হিসেবে **স্টাডি নোট** অথবা **প্রশ্ন ব্যাংক** বেছে নিন। স্টাডি নোটে
+   বাংলা/English লেখা, একাধিক JPG/PNG/WEBP ছবি বা HTTPS image URL যোগ করা যায়;
+   প্রশ্ন ব্যাংকে শুধু প্রশ্নের লেখা যোগ হয়। লেখা ফাইলের সীমা ২ MB, ছবি সর্বোচ্চ
+   ১০টি (প্রতিটি ৮ MB, মোট ২০ MB)। বড় লেখা ও ছবি Firebase Storage-এ থাকে;
+   Firestore-এ লেখা/ছবির URL বা storage path এবং lesson access status সেভ হয়।
+6. Home page-এর subject card-এ ক্লিক করে **স্টাডি নোট** ও **প্রশ্ন ব্যাংক**
+   ট্যাবের মধ্যে বদলান। অনুমোদনহীন শিক্ষার্থীদের কাছে locked content বা ছবির
+   URL পাঠানো হয় না; English সবসময় Locked / Premium থাকে।
 
 Student records সাইন ইন করলে `students/{class_roll}` ডকুমেন্টে
 `approved: false` যোগ হবে। Admin panel থেকে toggle করলে সংশ্লিষ্ট

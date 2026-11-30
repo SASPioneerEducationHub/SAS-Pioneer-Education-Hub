@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStudent } from "@/app/components/StudentGate";
 
 type Lesson = {
   id: string;
+  section: "study-note" | "question-bank";
   module: string;
   title: string;
   content: string | null;
   contentBn: string | null;
   contentEn: string | null;
   questionBank: string | null;
+  noteImageUrls: string[];
   isFree: boolean;
   locked: boolean;
 };
@@ -23,6 +26,9 @@ function isLesson(value: unknown): value is Lesson {
     value !== null &&
     "id" in value &&
     typeof value.id === "string" &&
+    "section" in value &&
+    (value.section === "study-note" ||
+      value.section === "question-bank") &&
     "module" in value &&
     typeof value.module === "string" &&
     "title" in value &&
@@ -36,6 +42,9 @@ function isLesson(value: unknown): value is Lesson {
     "questionBank" in value &&
     (typeof value.questionBank === "string" ||
       value.questionBank === null) &&
+    "noteImageUrls" in value &&
+    Array.isArray(value.noteImageUrls) &&
+    value.noteImageUrls.every((url) => typeof url === "string") &&
     "isFree" in value &&
     typeof value.isFree === "boolean" &&
     "locked" in value &&
@@ -62,6 +71,11 @@ export default function SubjectLessonsPage() {
     lessons: [],
     error: "",
   });
+  const [activeSection, setActiveSection] =
+    useState<Lesson["section"]>("study-note");
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!studentId || !studentClass) return;
@@ -134,6 +148,9 @@ export default function SubjectLessonsPage() {
   }, [requestKey, studentClass, studentId, subject]);
 
   const loading = result.key !== requestKey || result.loading;
+  const visibleLessons = result.lessons.filter(
+    (lesson) => lesson.section === activeSection,
+  );
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-10">
@@ -165,13 +182,59 @@ export default function SubjectLessonsPage() {
           >
             {result.error}
           </p>
-        ) : result.lessons.length === 0 ? (
-          <p className="mt-8 rounded-2xl border bg-white p-6 text-sm text-slate-600">
-            এই বিষয় ও শ্রেণির জন্য এখনো কোনো lesson যোগ করা হয়নি।
-          </p>
         ) : (
-          <div className="mt-8 space-y-4">
-            {result.lessons.map((lesson) => (
+          <>
+            <div
+              role="tablist"
+              aria-label="সাবজেক্টের সেকশন"
+              className="mt-8 grid grid-cols-2 gap-3"
+            >
+              {(
+                [
+                  {
+                    section: "study-note",
+                    icon: "📖",
+                    label: "স্টাডি নোট",
+                    count: result.lessons.filter(
+                      (lesson) => lesson.section === "study-note",
+                    ).length,
+                  },
+                  {
+                    section: "question-bank",
+                    icon: "❓",
+                    label: "প্রশ্ন ব্যাংক",
+                    count: result.lessons.filter(
+                      (lesson) => lesson.section === "question-bank",
+                    ).length,
+                  },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.section}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSection === tab.section}
+                  onClick={() => setActiveSection(tab.section)}
+                  className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition ${
+                    activeSection === tab.section
+                      ? "border-[#163d35] bg-[#163d35] text-white"
+                      : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
+                  }`}
+                >
+                  <span aria-hidden="true">{tab.icon}</span>
+                  {tab.label}
+                  <span className="text-xs opacity-75">({tab.count})</span>
+                </button>
+              ))}
+            </div>
+
+            {visibleLessons.length === 0 ? (
+              <p className="mt-4 rounded-2xl border bg-white p-6 text-sm text-slate-600">
+                এই সেকশনে এখনো কোনো কনটেন্ট যোগ করা হয়নি।
+              </p>
+            ) : (
+              <div role="tabpanel" className="mt-4 space-y-4">
+                {visibleLessons.map((lesson) => (
               <article
                 key={lesson.id}
                 className="rounded-2xl border border-[#e4e9e1] bg-white p-5 sm:p-7"
@@ -202,48 +265,100 @@ export default function SubjectLessonsPage() {
                   </p>
                 ) : (
                   <div className="mt-4 space-y-5">
-                    {lesson.contentBn && (
-                      <section>
-                        <h3 className="mb-1 text-sm font-semibold text-slate-800">
-                          বাংলা
-                        </h3>
-                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                          {lesson.contentBn}
-                        </p>
-                      </section>
-                    )}
-                    {lesson.contentEn && (
-                      <section>
-                        <h3 className="mb-1 text-sm font-semibold text-slate-800">
-                          English
-                        </h3>
-                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                          {lesson.contentEn}
-                        </p>
-                      </section>
-                    )}
-                    {lesson.content && (
-                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                        {lesson.content}
-                      </p>
-                    )}
-                    {lesson.questionBank && (
+                    {lesson.section === "study-note" ? (
                       <section className="rounded-xl bg-slate-50 p-4">
-                        <h3 className="mb-2 text-sm font-semibold text-slate-800">
-                          প্রশ্নব্যাংক
-                        </h3>
-                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                          {lesson.questionBank}
-                        </p>
+                        {lesson.contentBn && (
+                          <section className="mb-5 last:mb-0">
+                            <h3 className="mb-1 text-sm font-semibold text-slate-800">
+                              বাংলা
+                            </h3>
+                            <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                              {lesson.contentBn}
+                            </p>
+                          </section>
+                        )}
+                        {lesson.contentEn && (
+                          <section className="mb-5 last:mb-0">
+                            <h3 className="mb-1 text-sm font-semibold text-slate-800">
+                              English
+                            </h3>
+                            <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                              {lesson.contentEn}
+                            </p>
+                          </section>
+                        )}
+                        {lesson.content && (
+                          <p className="mb-5 whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                            {lesson.content}
+                          </p>
+                        )}
+                        {lesson.noteImageUrls.length > 0 && (
+                          <div className="flex flex-wrap gap-3">
+                            {lesson.noteImageUrls.map((url, index) => (
+                              <button
+                                key={`${lesson.id}-image-${index}`}
+                                type="button"
+                                onClick={() => setSelectedImageUrl(url)}
+                                aria-label={`নোটের ছবি ${index + 1} বড় করে দেখুন`}
+                                className="overflow-hidden rounded-lg border bg-white"
+                              >
+                                <Image
+                                  src={url}
+                                  alt={`নোটের ছবি ${index + 1}`}
+                                  width={280}
+                                  height={200}
+                                  unoptimized
+                                  className="h-40 w-56 object-contain"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </section>
-                    )}
+                    ) : lesson.questionBank ? (
+                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                        {lesson.questionBank}
+                      </p>
+                    ) : null}
                   </div>
                 )}
               </article>
-            ))}
-          </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
+      {selectedImageUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="নোটের ছবি"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
+          onClick={() => setSelectedImageUrl(null)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setSelectedImageUrl(null);
+          }}
+        >
+          <button
+            type="button"
+            autoFocus
+            onClick={() => setSelectedImageUrl(null)}
+            className="absolute right-4 top-4 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900"
+          >
+            বন্ধ করুন
+          </button>
+          <Image
+            src={selectedImageUrl}
+            alt="নোটের বড় ছবি"
+            width={1600}
+            height={1200}
+            unoptimized
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[85vh] w-auto max-w-[92vw] object-contain"
+          />
+        </div>
+      )}
     </main>
   );
 }

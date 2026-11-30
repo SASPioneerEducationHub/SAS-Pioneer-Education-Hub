@@ -8,6 +8,13 @@ import {
   type FormEvent,
   type SetStateAction,
 } from "react";
+import {
+  LESSON_IMAGE_MAX_BYTES,
+  LESSON_IMAGE_MAX_COUNT,
+  LESSON_IMAGES_MAX_TOTAL_BYTES,
+  LESSON_TEXT_MAX_BYTES,
+  type LessonSection,
+} from "@/lib/lesson-content";
 
 type Student = {
   id: string;
@@ -22,6 +29,7 @@ type ManagedLesson = {
   id: string;
   subject: string;
   module: string;
+  section: LessonSection;
   title: string;
   isFree: boolean;
 };
@@ -36,6 +44,8 @@ function isManagedLesson(value: unknown): value is ManagedLesson {
     typeof value.subject === "string" &&
     "module" in value &&
     typeof value.module === "string" &&
+    "section" in value &&
+    (value.section === "study-note" || value.section === "question-bank") &&
     "title" in value &&
     typeof value.title === "string" &&
     "isFree" in value &&
@@ -56,11 +66,15 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("approve");
   const [lessonClass, setLessonClass] = useState("Class 5");
   const [lessonSubject, setLessonSubject] = useState("Mathematics");
+  const [lessonSection, setLessonSection] =
+    useState<LessonSection>("study-note");
   const [lessonModule, setLessonModule] = useState("");
   const [lessonTitle, setLessonTitle] = useState("");
   const [lessonContentBn, setLessonContentBn] = useState("");
   const [lessonContentEn, setLessonContentEn] = useState("");
   const [lessonQuestionBank, setLessonQuestionBank] = useState("");
+  const [lessonNoteImages, setLessonNoteImages] = useState<File[]>([]);
+  const [lessonImageUrls, setLessonImageUrls] = useState("");
   const [lessonIsFree, setLessonIsFree] = useState(true);
   const [savingLesson, setSavingLesson] = useState(false);
   const [lessonMessage, setLessonMessage] = useState("");
@@ -81,8 +95,12 @@ export default function AdminPage() {
     event.target.value = "";
     if (!file) return;
 
-    if (file.size > 100_000) {
-      setLessonError("প্রতিটি লেখা ফাইল ১০০ KB-এর মধ্যে হতে হবে।");
+    if (!/\.(txt|md)$/i.test(file.name)) {
+      setLessonError("শুধু .txt অথবা .md ফাইল আপলোড করুন।");
+      return;
+    }
+    if (file.size > LESSON_TEXT_MAX_BYTES) {
+      setLessonError("প্রতিটি লেখা ফাইল ২ MB-এর মধ্যে হতে হবে।");
       return;
     }
 
@@ -102,6 +120,43 @@ export default function AdminPage() {
       console.error(`Failed to read ${label} upload:`, error);
       setLessonError(`${label} ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।`);
     }
+  };
+
+  const handleNoteImageSelection = (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const selected = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (selected.length === 0) return;
+
+    if (
+      selected.some(
+        (file) =>
+          !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+          file.size === 0 ||
+          file.size > LESSON_IMAGE_MAX_BYTES,
+      )
+    ) {
+      setLessonError("শুধু JPG, PNG বা WEBP ছবি (প্রতিটি সর্বোচ্চ ৮ MB) দিন।");
+      return;
+    }
+
+    const combined = [...lessonNoteImages, ...selected];
+    const urlCount = lessonImageUrls
+      .split(/\r?\n/)
+      .filter((url) => url.trim()).length;
+    if (
+      combined.length + urlCount > LESSON_IMAGE_MAX_COUNT ||
+      combined.reduce((total, file) => total + file.size, 0) >
+        LESSON_IMAGES_MAX_TOTAL_BYTES
+    ) {
+      setLessonError("সর্বোচ্চ ১০টি ছবি এবং মোট ২০ MB পর্যন্ত যোগ করা যাবে।");
+      return;
+    }
+
+    setLessonNoteImages(combined);
+    setLessonError("");
+    setLessonMessage("ছবি যুক্ত হয়েছে। সেভ করলে Firebase Storage-এ আপলোড হবে।");
   };
 
   const loadStudents = async () => {
@@ -284,19 +339,28 @@ export default function AdminPage() {
     setLessonError("");
 
     try {
+      const formData = new FormData();
+      formData.set("studentClass", lessonClass);
+      formData.set("subject", lessonSubject);
+      formData.set("section", lessonSection);
+      formData.set("module", lessonModule);
+      formData.set("title", lessonTitle);
+      formData.set(
+        "isFree",
+        String(lessonSubject.toLowerCase() !== "english" && lessonIsFree),
+      );
+      if (lessonSection === "study-note") {
+        formData.set("contentBn", lessonContentBn);
+        formData.set("contentEn", lessonContentEn);
+        formData.set("imageUrls", lessonImageUrls);
+        lessonNoteImages.forEach((file) => formData.append("images", file));
+      } else {
+        formData.set("questionBank", lessonQuestionBank);
+      }
+
       const response = await fetch("/api/admin/lessons", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentClass: lessonClass,
-          subject: lessonSubject,
-          module: lessonModule,
-          title: lessonTitle,
-          contentBn: lessonContentBn,
-          contentEn: lessonContentEn,
-          questionBank: lessonQuestionBank,
-          isFree: lessonSubject.toLowerCase() !== "english" && lessonIsFree,
-        }),
+        body: formData,
       });
       const data = await response.json();
 
@@ -311,7 +375,9 @@ export default function AdminPage() {
       setLessonContentBn("");
       setLessonContentEn("");
       setLessonQuestionBank("");
-      setLessonMessage("Lesson সফলভাবে Firestore-এ সেভ হয়েছে।");
+      setLessonNoteImages([]);
+      setLessonImageUrls("");
+      setLessonMessage("কনটেন্ট সফলভাবে সেভ হয়েছে।");
       setLessonListVersion((version) => version + 1);
     } catch {
       setLessonError("সার্ভারের সংযোগে সমস্যা হয়েছে। Lesson সেভ করা যায়নি।");
@@ -525,7 +591,7 @@ export default function AdminPage() {
           <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-7">
             <h2 className="text-lg font-bold text-slate-900">নতুন Lesson যোগ করুন</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Lesson-এর তথ্য Firestore-এর <code>lessons</code> collection-এ সেভ হবে।
+              Lesson-এর তথ্য Firestore-এ এবং বড় লেখা/ছবি Firebase Storage-এ সেভ হবে।
             </p>
 
             <form onSubmit={handleAddLesson} className="mt-6 space-y-4">
@@ -574,6 +640,28 @@ export default function AdminPage() {
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
+                  সেকশন
+                </label>
+                <select
+                  value={lessonSection}
+                  onChange={(event) => {
+                    const section = event.target.value;
+                    if (
+                      section === "study-note" ||
+                      section === "question-bank"
+                    ) {
+                      setLessonSection(section);
+                    }
+                  }}
+                  className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                >
+                  <option value="study-note">স্টাডি নোট (Study Note)</option>
+                  <option value="question-bank">প্রশ্ন ব্যাংক (Question Bank)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
                   মডিউল / অধ্যায়
                 </label>
                 <input
@@ -601,46 +689,129 @@ export default function AdminPage() {
                 />
               </div>
 
-              {[
-                {
-                  label: "বাংলা লেখা",
-                  value: lessonContentBn,
-                  setValue: setLessonContentBn,
-                },
-                {
-                  label: "English text",
-                  value: lessonContentEn,
-                  setValue: setLessonContentEn,
-                },
-                {
-                  label: "এই মডিউলের প্রশ্নব্যাংক",
-                  value: lessonQuestionBank,
-                  setValue: setLessonQuestionBank,
-                },
-              ].map(({ label, value, setValue }) => (
-                <div key={label}>
+              {lessonSection === "study-note" ? (
+                <>
+                  {[
+                    {
+                      label: "বাংলা স্টাডি নোট",
+                      value: lessonContentBn,
+                      setValue: setLessonContentBn,
+                    },
+                    {
+                      label: "English study note",
+                      value: lessonContentEn,
+                      setValue: setLessonContentEn,
+                    },
+                  ].map(({ label, value, setValue }) => (
+                    <div key={label}>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">
+                        {label}
+                      </label>
+                      <textarea
+                        value={value}
+                        onChange={(event) => setValue(event.target.value)}
+                        rows={6}
+                        maxLength={LESSON_TEXT_MAX_BYTES}
+                        className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
+                        placeholder={`${label} লিখুন অথবা .txt/.md ফাইল আপলোড করুন (সর্বোচ্চ ২ MB)`}
+                      />
+                      <input
+                        type="file"
+                        accept=".txt,.md,text/plain,text/markdown"
+                        aria-label={`${label} ফাইল আপলোড`}
+                        onChange={(event) =>
+                          void handleTextUpload(event, setValue, label)
+                        }
+                        className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:bg-slate-50 file:px-3 file:py-2"
+                      />
+                    </div>
+                  ))}
+
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">
+                      নোটের ছবি (JPG / PNG / WEBP)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                      multiple
+                      onChange={handleNoteImageSelection}
+                      className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:bg-slate-50 file:px-3 file:py-2"
+                    />
+                    <p className="mt-1 text-xs text-slate-500">
+                      সর্বোচ্চ ১০টি ছবি, প্রতিটি ৮ MB এবং মোট ২০ MB। ছবিগুলো
+                      Firebase Storage-এ সেভ হবে।
+                    </p>
+                    {lessonNoteImages.length > 0 && (
+                      <ul className="mt-2 space-y-1 text-sm text-slate-600">
+                        {lessonNoteImages.map((file, index) => (
+                          <li
+                            key={`${file.name}-${file.lastModified}-${index}`}
+                            className="flex items-center justify-between gap-3"
+                          >
+                            <span className="truncate">{file.name}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLessonNoteImages((current) =>
+                                  current.filter((_, itemIndex) => itemIndex !== index),
+                                )
+                              }
+                              className="shrink-0 text-red-700 hover:underline"
+                            >
+                              সরান
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">
+                      ছবির URL (প্রতি লাইনে একটি, HTTPS)
+                    </label>
+                    <textarea
+                      value={lessonImageUrls}
+                      onChange={(event) =>
+                        setLessonImageUrls(event.target.value)
+                      }
+                      rows={3}
+                      className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
+                      placeholder="https://example.com/note-image.png"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
-                    {label}
+                    প্রশ্ন ব্যাংকের প্রশ্ন
                   </label>
                   <textarea
-                    value={value}
-                    onChange={(event) => setValue(event.target.value)}
-                    rows={6}
-                    maxLength={100000}
+                    value={lessonQuestionBank}
+                    onChange={(event) =>
+                      setLessonQuestionBank(event.target.value)
+                    }
+                    rows={8}
+                    maxLength={LESSON_TEXT_MAX_BYTES}
                     className="w-full resize-y rounded-lg border px-3 py-2.5 text-sm"
-                    placeholder={`${label} এখানে লিখুন অথবা .txt/.md ফাইল আপলোড করুন`}
+                    placeholder="শুধু প্রশ্ন লিখুন অথবা .txt/.md ফাইল আপলোড করুন (সর্বোচ্চ ২ MB)"
                   />
                   <input
                     type="file"
                     accept=".txt,.md,text/plain,text/markdown"
-                    aria-label={`${label} ফাইল আপলোড`}
+                    aria-label="প্রশ্ন ব্যাংকের ফাইল আপলোড"
                     onChange={(event) =>
-                      void handleTextUpload(event, setValue, label)
+                      void handleTextUpload(
+                        event,
+                        setLessonQuestionBank,
+                        "প্রশ্ন ব্যাংক",
+                      )
                     }
                     className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:bg-slate-50 file:px-3 file:py-2"
                   />
                 </div>
-              ))}
+              )}
 
               <fieldset>
                 <legend className="mb-2 text-sm font-medium text-slate-700">
@@ -735,7 +906,10 @@ export default function AdminPage() {
                             {lesson.title}
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
-                            {lesson.subject} · {lesson.module}
+                            {lesson.subject} · {lesson.module} ·{" "}
+                            {lesson.section === "study-note"
+                              ? "স্টাডি নোট"
+                              : "প্রশ্ন ব্যাংক"}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">
