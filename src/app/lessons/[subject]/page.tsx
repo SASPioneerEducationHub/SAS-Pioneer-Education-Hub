@@ -8,13 +8,21 @@ import { useStudent } from "@/app/components/StudentGate";
 import {
   DEFAULT_STUDY_CHAPTER,
   STUDY_CHAPTERS,
-  isStudyChapter,
-} from "@/lib/study-subsections";
-import {
   getStudySubsection,
   getStudySubsections,
+  isStudyChapter,
   type StudySubsectionDefinition,
 } from "@/lib/study-subsections";
+
+type LessonAccessSpace = "free" | "premium";
+
+function decodeRouteSubject(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
 
 type Lesson = {
   id: string;
@@ -85,7 +93,8 @@ type LessonResult = {
 };
 
 export default function SubjectLessonsPage() {
-  const { subject } = useParams<{ subject: string }>();
+  const { subject: routeSubject } = useParams<{ subject: string }>();
+  const subject = decodeRouteSubject(routeSubject);
   const student = useStudent();
   const studentId = student?.id;
   const studentClass = student?.studentClass;
@@ -98,6 +107,8 @@ export default function SubjectLessonsPage() {
   });
   const [activeSection, setActiveSection] =
     useState<Lesson["section"]>("study-note");
+  const [activeAccessSpace, setActiveAccessSpace] =
+    useState<LessonAccessSpace>("free");
   const [studyTab, setStudyTab] = useState({
     subject,
     subsection: getStudySubsections(subject)[0]?.id || "mcq",
@@ -199,7 +210,7 @@ export default function SubjectLessonsPage() {
       ? [{ id: "legacy", label: "পুরোনো নোট", fields: [] }]
       : []),
   ];
-  const visibleLessons = result.lessons.filter((lesson) => {
+  const lessonsInCurrentSection = result.lessons.filter((lesson) => {
     if (lesson.section !== activeSection) return false;
     return (
       activeSection === "question-bank" ||
@@ -208,6 +219,16 @@ export default function SubjectLessonsPage() {
           lesson.studyChapter === selectedStudyChapter))
     );
   });
+  const visibleLessons =
+    activeSection === "question-bank"
+      ? lessonsInCurrentSection
+      : lessonsInCurrentSection.filter((lesson) =>
+          activeAccessSpace === "free" ? lesson.isFree : !lesson.isFree,
+        );
+  const freeLessonCount = lessonsInCurrentSection.filter(
+    (lesson) => lesson.isFree,
+  ).length;
+  const premiumLessonCount = lessonsInCurrentSection.length - freeLessonCount;
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-10">
@@ -363,11 +384,54 @@ export default function SubjectLessonsPage() {
               </div>
             )}
 
+            {activeSection === "study-note" && (
+              <div
+                role="tablist"
+                aria-label="Free ও Locked / Premium কনটেন্ট"
+                className="mt-5 grid grid-cols-2 gap-3"
+              >
+                {(
+                  [
+                    {
+                      space: "free",
+                      label: "Free",
+                      count: freeLessonCount,
+                    },
+                    {
+                      space: "premium",
+                      label: "Locked / Premium",
+                      count: premiumLessonCount,
+                    },
+                  ] as const
+                ).map((space) => (
+                  <button
+                    key={space.space}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeAccessSpace === space.space}
+                    onClick={() => setActiveAccessSpace(space.space)}
+                    className={`rounded-xl border p-3 text-sm font-semibold transition ${
+                      activeAccessSpace === space.space
+                        ? "border-[#163d35] bg-[#163d35] text-white"
+                        : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
+                    }`}
+                  >
+                    {space.label}
+                    <span className="ml-2 text-xs opacity-75">
+                      ({space.count})
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {visibleLessons.length === 0 ? (
               <p className="mt-4 rounded-2xl border bg-white p-6 text-sm text-slate-600">
-                {activeSection === "study-note"
-                  ? "এই সাব-সেকশনে এখনো কোনো কনটেন্ট যোগ করা হয়নি।"
-                  : "প্রশ্ন ব্যাংকে এখনো কোনো কনটেন্ট যোগ করা হয়নি।"}
+                {activeSection === "question-bank"
+                  ? "প্রশ্ন ব্যাংকে এখনো কোনো কনটেন্ট যোগ করা হয়নি।"
+                  : activeAccessSpace === "free"
+                    ? "নির্বাচিত সেকশনে কোনো Free কনটেন্ট নেই।"
+                    : "নির্বাচিত সেকশনে কোনো Locked / Premium কনটেন্ট নেই।"}
               </p>
             ) : (
               <div role="tabpanel" className="mt-4 space-y-4">

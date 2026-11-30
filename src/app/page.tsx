@@ -1,8 +1,4 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { useStudent } from "./components/StudentGate";
 
 const courses = [
   {
@@ -109,9 +105,6 @@ const steps = [
 ];
 
 export default function Home() {
-  const student = useStudent();
-  const [lockMessage, setLockMessage] = useState("");
-
   return (
     <main>
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
@@ -360,26 +353,23 @@ export default function Home() {
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {courses.map((course) => {
-            const isFree = course.subject === "BGS" || course.subject === "Science";
-            const isLocked = !isFree && student?.approved !== true;
             const courseHref = `/lessons/${encodeURIComponent(course.subject)}`;
-            const cardContent = (
-              <>
+            return (
+              <Link
+                href={courseHref}
+                key={course.title}
+                aria-label={`বিষয়ের Free ও Premium পাঠ দেখুন: ${course.title}`}
+                className="group block rounded-3xl border border-[#e4e9e1] bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
+              >
                 <div className="flex items-center justify-between">
                   <span
                     className={`rounded-full px-3 py-1.5 text-[10px] font-bold tracking-[0.13em] ${course.color}`}
                   >
                     {course.subject}
                   </span>
-                  {isFree ? (
-                    <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">
-                      FREE
-                    </span>
-                  ) : (
-                    <span className="text-sm font-medium text-[#a1aaa3]">
-                      {course.mark}
-                    </span>
-                  )}
+                  <span className="text-sm font-medium text-[#a1aaa3]">
+                    {course.mark}
+                  </span>
                 </div>
                 <p className="mt-7 text-[10px] font-bold tracking-[0.16em] text-[#87948b]">
                   {course.level}
@@ -396,73 +386,15 @@ export default function Home() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`flex size-9 items-center justify-center rounded-full ${
-                      isLocked
-                        ? "bg-slate-200 text-slate-500"
-                        : "bg-[#f1f5f0] text-[#285043] group-hover:bg-[#163d35] group-hover:text-white"
-                    }`}
+                    className="flex size-9 items-center justify-center rounded-full bg-[#f1f5f0] text-[#285043] group-hover:bg-[#163d35] group-hover:text-white"
                   >
-                    {isLocked ? "🔒" : "↗"}
+                    ↗
                   </span>
                 </div>
-              </>
-            );
-
-            return (
-              isLocked ? (
-                <button
-                  type="button"
-                  key={course.title}
-                  onClick={() =>
-                    setLockMessage(
-                      "এই ফিচারটি ব্যবহার করতে অ্যাডমিনের অনুমতি প্রয়োজন।",
-                    )
-                  }
-                  aria-label={`লক করা বিষয়: ${course.title}`}
-                  className="group w-full cursor-pointer rounded-3xl border border-[#e4e9e1] bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
-                >
-                  {cardContent}
-                </button>
-              ) : (
-                <Link
-                  href={courseHref}
-                  key={course.title}
-                  aria-label={`পাঠ খুলুন: ${course.title}`}
-                  className="group block rounded-3xl border border-[#e4e9e1] bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
-                >
-                  {cardContent}
-                </Link>
-              )
+              </Link>
             );
           })}
         </div>
-        {lockMessage && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
-            onClick={() => setLockMessage("")}
-          >
-            <div
-              className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-amber-100 text-xl">
-                🔒
-              </div>
-              <p className="mt-4 text-sm font-semibold leading-6 text-slate-800">
-                {lockMessage}
-              </p>
-              <button
-                type="button"
-                onClick={() => setLockMessage("")}
-                className="mt-5 rounded-lg bg-[#163d35] px-5 py-2.5 text-sm font-semibold text-white"
-              >
-                বুঝেছি
-              </button>
-            </div>
-          </div>
-        )}
       </section>
 
       <section
