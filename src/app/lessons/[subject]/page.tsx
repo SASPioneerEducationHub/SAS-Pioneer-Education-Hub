@@ -6,6 +6,11 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStudent } from "@/app/components/StudentGate";
 import {
+  DEFAULT_STUDY_CHAPTER,
+  STUDY_CHAPTERS,
+  isStudyChapter,
+} from "@/lib/study-subsections";
+import {
   getStudySubsection,
   getStudySubsections,
   type StudySubsectionDefinition,
@@ -14,6 +19,7 @@ import {
 type Lesson = {
   id: string;
   section: "study-note" | "question-bank";
+  studyChapter: number | null;
   studyCategory: string | null;
   studyContent: Record<string, string> | null;
   module: string;
@@ -36,6 +42,8 @@ function isLesson(value: unknown): value is Lesson {
     "section" in value &&
     (value.section === "study-note" ||
       value.section === "question-bank") &&
+    "studyChapter" in value &&
+    (typeof value.studyChapter === "number" || value.studyChapter === null) &&
     "studyCategory" in value &&
     (typeof value.studyCategory === "string" || value.studyCategory === null) &&
     "studyContent" in value &&
@@ -94,6 +102,10 @@ export default function SubjectLessonsPage() {
     subject,
     subsection: getStudySubsections(subject)[0]?.id || "mcq",
   });
+  const [chapterTab, setChapterTab] = useState<{
+    scope: string;
+    chapter: number | "all";
+  }>({ scope: "", chapter: DEFAULT_STUDY_CHAPTER });
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(
     null,
   );
@@ -173,6 +185,11 @@ export default function SubjectLessonsPage() {
     studyTab.subject === subject
       ? studyTab.subsection
       : getStudySubsections(subject)[0]?.id || "mcq";
+  const studyScope = `${subject}:${activeStudySubsection}`;
+  const selectedStudyChapter =
+    chapterTab.scope === studyScope
+      ? chapterTab.chapter
+      : DEFAULT_STUDY_CHAPTER;
   const studySubsections: StudySubsectionDefinition[] = [
     ...getStudySubsections(subject),
     ...(result.lessons.some(
@@ -186,7 +203,9 @@ export default function SubjectLessonsPage() {
     if (lesson.section !== activeSection) return false;
     return (
       activeSection === "question-bank" ||
-      lesson.studyCategory === activeStudySubsection
+      (lesson.studyCategory === activeStudySubsection &&
+        (selectedStudyChapter === "all" ||
+          lesson.studyChapter === selectedStudyChapter))
     );
   });
 
@@ -301,6 +320,46 @@ export default function SubjectLessonsPage() {
                     </span>
                   </button>
                 ))}
+              </div>
+            )}
+
+            {activeSection === "study-note" && (
+              <div className="mt-4 max-w-sm">
+                <label
+                  htmlFor="study-chapter"
+                  className="mb-1 block text-sm font-semibold text-slate-700"
+                >
+                  অধ্যায় / Chapter
+                </label>
+                <select
+                  id="study-chapter"
+                  value={
+                    selectedStudyChapter === "all"
+                      ? "all"
+                      : selectedStudyChapter
+                  }
+                  onChange={(event) => {
+                    const value =
+                      event.target.value === "all"
+                        ? "all"
+                        : Number(event.target.value);
+                    setChapterTab({
+                      scope: studyScope,
+                      chapter:
+                        value === "all" || isStudyChapter(value)
+                          ? value
+                          : DEFAULT_STUDY_CHAPTER,
+                    });
+                  }}
+                  className="w-full rounded-lg border border-[#e4e9e1] bg-white px-3 py-2.5 text-sm text-slate-700"
+                >
+                  <option value="all">সব অধ্যায় / All Chapters</option>
+                  {STUDY_CHAPTERS.map((chapter) => (
+                    <option key={chapter} value={chapter}>
+                      অধ্যায় {chapter} / Chapter {chapter}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
 

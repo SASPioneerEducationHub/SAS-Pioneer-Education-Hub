@@ -19,7 +19,10 @@ import {
   type LessonSection,
 } from "@/lib/lesson-content";
 import {
+  DEFAULT_STUDY_CHAPTER,
+  STUDY_CHAPTERS,
   getStudySubsections,
+  isStudyChapter,
   isStudySubsection,
   type StudyFieldDefinition,
 } from "@/lib/study-subsections";
@@ -107,6 +110,7 @@ type ManagedLesson = {
   section: LessonSection;
   canEditStudy: boolean;
   studyCategory: string;
+  studyChapter: number | null;
   title: string;
   isFree: boolean;
 };
@@ -135,6 +139,8 @@ function isManagedLesson(value: unknown): value is ManagedLesson {
     typeof value.canEditStudy === "boolean" &&
     "studyCategory" in value &&
     typeof value.studyCategory === "string" &&
+    "studyChapter" in value &&
+    (typeof value.studyChapter === "number" || value.studyChapter === null) &&
     "title" in value &&
     typeof value.title === "string" &&
     "isFree" in value &&
@@ -183,6 +189,7 @@ export default function AdminPage() {
   const [lessonSubsection, setLessonSubsection] = useState(
     getStudySubsections("Mathematics")[0].id,
   );
+  const [lessonChapter, setLessonChapter] = useState(DEFAULT_STUDY_CHAPTER);
   const [lessonStudyContent, setLessonStudyContent] = useState<
     Record<string, string>
   >({});
@@ -214,6 +221,7 @@ export default function AdminPage() {
   const clearStudyEditor = () => {
     setEditingLessonId("");
     setLessonStudyContent({});
+    setLessonChapter(DEFAULT_STUDY_CHAPTER);
     setLessonModule("");
     setLessonTitle("");
     setLessonContentBn("");
@@ -535,6 +543,7 @@ export default function AdminPage() {
       );
       if (lessonSection === "study-note") {
         formData.set("studyCategory", lessonSubsection);
+        formData.set("studyChapter", String(lessonChapter));
         formData.set("studyContent", JSON.stringify(lessonStudyContent));
         formData.set("contentBn", lessonContentBn);
         formData.set("contentEn", lessonContentEn);
@@ -613,6 +622,11 @@ export default function AdminPage() {
         isStudySubsection(lesson.subject, lesson.studyCategory)
           ? lesson.studyCategory
           : getStudySubsections(lesson.subject)[0].id,
+      );
+      setLessonChapter(
+        isStudyChapter(lesson.studyChapter)
+          ? lesson.studyChapter
+          : DEFAULT_STUDY_CHAPTER,
       );
       setLessonModule(lesson.module);
       setLessonTitle(lesson.title);
@@ -723,8 +737,9 @@ export default function AdminPage() {
     }
     return (
       lessonSection === "question-bank" ||
-      lesson.studyCategory === lessonSubsection ||
-      lesson.studyCategory === "legacy"
+      ((lesson.studyCategory === lessonSubsection ||
+        lesson.studyCategory === "legacy") &&
+        (lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER) === lessonChapter)
     );
   });
 
@@ -987,12 +1002,34 @@ export default function AdminPage() {
                     onChange={(event) => {
                       setLessonSubsection(event.target.value);
                       setLessonStudyContent({});
+                      setLessonChapter(DEFAULT_STUDY_CHAPTER);
                     }}
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
                     {studySubsections.map((subsection) => (
                       <option key={subsection.id} value={subsection.id}>
                         {subsection.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {lessonSection === "study-note" && (
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    অধ্যায়
+                  </label>
+                  <select
+                    value={lessonChapter}
+                    onChange={(event) =>
+                      setLessonChapter(Number(event.target.value))
+                    }
+                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    {STUDY_CHAPTERS.map((chapter) => (
+                      <option key={chapter} value={chapter}>
+                        অধ্যায় {chapter} / Chapter {chapter}
                       </option>
                     ))}
                   </select>
@@ -1354,7 +1391,7 @@ export default function AdminPage() {
                           <p className="mt-1 text-xs text-slate-500">
                             {lesson.subject} · {lesson.module} ·{" "}
                             {lesson.section === "study-note"
-                              ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"}`
+                              ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
                               : "প্রশ্ন ব্যাংক"}
                           </p>
                         </div>

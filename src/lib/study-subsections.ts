@@ -12,6 +12,18 @@ export type StudySubsectionDefinition = {
   fields: StudyFieldDefinition[];
 };
 
+export const STUDY_CHAPTERS = Array.from({ length: 17 }, (_, index) => index + 1);
+export const DEFAULT_STUDY_CHAPTER = 1;
+
+export function isStudyChapter(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= STUDY_CHAPTERS[0] &&
+    value <= STUDY_CHAPTERS[STUDY_CHAPTERS.length - 1]
+  );
+}
+
 const field = (
   key: string,
   label: string,

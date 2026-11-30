@@ -14,8 +14,10 @@ import {
   type LessonSection,
 } from "@/lib/lesson-content";
 import {
+  DEFAULT_STUDY_CHAPTER,
   getStudySubsection,
   isStudySubsection,
+  isStudyChapter,
 } from "@/lib/study-subsections";
 
 function isLessonSection(value: string): value is LessonSection {
@@ -198,6 +200,9 @@ export async function GET(req: Request) {
           section: "study-note",
           canEditStudy: true,
           studyCategory: categoryId,
+          studyChapter: isStudyChapter(data.studyChapter)
+            ? data.studyChapter
+            : DEFAULT_STUDY_CHAPTER,
           studyContent: getStringRecord(data.studyContent),
           title: typeof data.title === "string" ? data.title : "",
           contentBn:
@@ -251,17 +256,19 @@ export async function GET(req: Request) {
             data.content.trim().length > 0) ||
           (Array.isArray(data.imageUrls) && data.imageUrls.length > 0);
 
+        const section: LessonSection =
+          data.section === "study-note" || data.section === "question-bank"
+            ? data.section
+            : hasQuestionBank && !hasStudyNote
+              ? "question-bank"
+              : "study-note";
+
         return {
           id: doc.id,
           subject,
           module:
             typeof data.module === "string" ? data.module : "অন্যান্য",
-          section:
-            data.section === "study-note" || data.section === "question-bank"
-              ? data.section
-              : hasQuestionBank && !hasStudyNote
-                ? "question-bank"
-                : "study-note",
+          section,
           canEditStudy:
             data.section !== "question-bank" && !hasQuestionBank,
           studyCategory:
@@ -269,6 +276,12 @@ export async function GET(req: Request) {
             isStudySubsection(subject, data.studyCategory)
               ? data.studyCategory
               : "legacy",
+          studyChapter:
+            section === "study-note"
+              ? isStudyChapter(data.studyChapter)
+                ? data.studyChapter
+                : DEFAULT_STUDY_CHAPTER
+              : null,
           title: typeof data.title === "string" ? data.title : "Untitled lesson",
           isFree: subject.toLowerCase() !== "english" && data.isFree === true,
           createdAt:
@@ -311,6 +324,7 @@ async function saveLesson(req: Request, isUpdate: boolean) {
     let title = "";
     let sectionValue = "";
     let studyCategory = "";
+    let studyChapterValue = "";
     let studyContentValue: unknown = {};
     let contentBn = "";
     let contentEn = "";
@@ -333,6 +347,7 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       title = readText("title");
       sectionValue = readText("section");
       studyCategory = readText("studyCategory");
+      studyChapterValue = readText("studyChapter");
       studyContentValue = form.get("studyContent");
       contentBn = readText("contentBn");
       contentEn = readText("contentEn");
@@ -360,6 +375,11 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       studyCategory =
         typeof body?.studyCategory === "string"
           ? body.studyCategory.trim()
+          : "";
+      studyChapterValue =
+        typeof body?.studyChapter === "number" ||
+        typeof body?.studyChapter === "string"
+          ? String(body.studyChapter).trim()
           : "";
       studyContentValue = body?.studyContent;
       contentBn =
@@ -395,6 +415,15 @@ async function saveLesson(req: Request, isUpdate: boolean) {
     if (isStudyNote && !isStudySubsection(subject, studyCategory)) {
       return NextResponse.json(
         { error: "বিষয় অনুযায়ী সঠিক স্টাডি সাব-সেকশন নির্বাচন করুন।" },
+        { status: 400 },
+      );
+    }
+    const studyChapter = isStudyNote
+      ? Number(studyChapterValue || DEFAULT_STUDY_CHAPTER)
+      : null;
+    if (isStudyNote && !isStudyChapter(studyChapter)) {
+      return NextResponse.json(
+        { error: "অধ্যায় ১ থেকে ১৭-এর মধ্যে একটি অধ্যায় নির্বাচন করুন।" },
         { status: 400 },
       );
     }
@@ -504,6 +533,7 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       ...(isStudyNote
         ? {
             studyCategory,
+            studyChapter,
             studyContent: parsedStudyContent,
             noteImages: inlineImages.images,
             content: "",

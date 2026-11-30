@@ -63,6 +63,8 @@ export async function listLessons() {
 5. **Add Lesson** tab থেকে শ্রেণি, বিষয়, মডিউল ও শিরোনাম দিয়ে lesson যোগ করুন।
    সেকশন হিসেবে **স্টাডি নোট** অথবা **প্রশ্ন ব্যাংক** বেছে নিন। স্টাডি নোটে
    বিষয়ভিত্তিক সাব-সেকশন এবং প্রতিটির জন্য উপযোগী structured fields রয়েছে;
+   প্রতিটি Study সাব-সেকশনে অধ্যায় ১–১৭ নির্বাচন করা যায় এবং পুরোনো কনটেন্ট
+   অধ্যায় ১-এ fallback হয়;
    পুরোনো বাংলা/English নোট, HTTPS image URL ও কমপ্রেস করা ছবিও রাখা যাবে।
    Admin থেকে Study কনটেন্ট যোগ, সম্পাদনা ও মুছে ফেলা যায়; প্রশ্ন ব্যাংকের
    form/কনটেন্ট আলাদা ও অপরিবর্তিত। `.txt`/`.md` ফাইল সর্বোচ্চ ৫১২ KB।
@@ -71,7 +73,8 @@ export async function listLessons() {
    budget ৭৮০ KB এবং পুরো document safety limit ৮০০ KB। সর্বোচ্চ ১০টি ছবি/URL যোগ
    করা যাবে; Firebase Storage বা Blaze billing লাগবে না।
 6. Home page-এর subject card-এ ক্লিক করে **স্টাডি নোট** ও **প্রশ্ন ব্যাংক**
-   ট্যাবের মধ্যে বদলান। অনুমোদনহীন শিক্ষার্থীদের কাছে locked content বা ছবির
+   ট্যাবের মধ্যে বদলান। Study-তে সাব-সেকশন ও অধ্যায় ১–১৭ নির্বাচন করুন।
+   অনুমোদনহীন শিক্ষার্থীদের কাছে locked content বা ছবির
    URL পাঠানো হয় না; English সবসময় Locked / Premium থাকে।
 
 Student records সাইন ইন করলে `students/{class_roll}` ডকুমেন্টে

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { storedNoteImagesToDataUrls } from "@/lib/lesson-images";
+import {
+  DEFAULT_STUDY_CHAPTER,
+  isStudyChapter,
+  isStudySubsection,
+} from "@/lib/study-subsections";
 
 function getStringRecord(value: unknown): Record<string, string> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -79,7 +84,10 @@ export async function GET(req: Request) {
             ? data.section
             : null;
         const studyCategory =
-          typeof data.studyCategory === "string" ? data.studyCategory : "legacy";
+          typeof data.studyCategory === "string" &&
+          isStudySubsection(subject, data.studyCategory)
+            ? data.studyCategory
+            : "legacy";
         const studyContent = getStringRecord(data.studyContent);
         const title =
           typeof data.title === "string" ? data.title : "Untitled lesson";
@@ -92,6 +100,12 @@ export async function GET(req: Request) {
             {
               id: doc.id,
               section,
+              studyChapter:
+                section === "study-note"
+                  ? isStudyChapter(data.studyChapter)
+                    ? data.studyChapter
+                    : DEFAULT_STUDY_CHAPTER
+                  : null,
               studyCategory:
                 section === "study-note" ? studyCategory : null,
               studyContent:
@@ -125,6 +139,7 @@ export async function GET(req: Request) {
         const legacySections: {
           id: string;
           section: "study-note" | "question-bank";
+          studyChapter: number | null;
           studyCategory: string | null;
           studyContent: Record<string, string> | null;
           module: string;
@@ -146,6 +161,9 @@ export async function GET(req: Request) {
                 ? `${doc.id}:study-note`
                 : doc.id,
             section: "study-note",
+            studyChapter: isStudyChapter(data.studyChapter)
+              ? data.studyChapter
+              : DEFAULT_STUDY_CHAPTER,
             studyCategory,
             studyContent: locked ? null : studyContent,
             module: moduleName,
@@ -168,6 +186,7 @@ export async function GET(req: Request) {
                 ? `${doc.id}:question-bank`
                 : doc.id,
             section: "question-bank",
+            studyChapter: null,
             studyCategory: null,
             studyContent: null,
             module: moduleName,
