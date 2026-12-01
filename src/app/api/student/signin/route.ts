@@ -52,8 +52,13 @@ export async function POST(req: NextRequest) {
           : name;
       // Preserve an explicit true approval, but default a missing or invalid
       // approved field to false.
+      const expiresAt =
+        typeof existing.accessExpiresAt === "string"
+          ? Date.parse(existing.accessExpiresAt)
+          : Number.NaN;
       approved =
-        typeof existing.approved === "boolean" ? existing.approved : false;
+        existing.approved === true &&
+        (!Number.isFinite(expiresAt) || expiresAt > Date.now());
       await studentRef.set(
         {
           name: studentName,

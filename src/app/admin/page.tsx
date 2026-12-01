@@ -105,6 +105,8 @@ type Student = {
   studentClass?: string;
   points?: number;
   approved: boolean;
+  packageId?: string;
+  accessExpiresAt?: string;
 };
 
 type ManagedLesson = {
@@ -694,7 +696,11 @@ export default function AdminPage() {
     setStudents([]);
   };
 
-  const updateApproval = async (student: Student, approved: boolean) => {
+  const updateApproval = async (
+    student: Student,
+    approved: boolean,
+    packageId?: string,
+  ) => {
     setUpdatingId(student.id);
     setAuthError("");
 
@@ -702,7 +708,11 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/students", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: student.id, approved }),
+        body: JSON.stringify({
+          id: student.id,
+          approved,
+          packageId,
+        }),
       });
       const data = await response.json();
 
@@ -714,7 +724,17 @@ export default function AdminPage() {
 
       setStudents((current) =>
         current.map((item) =>
-          item.id === student.id ? { ...item, approved } : item,
+          item.id === student.id
+            ? {
+                ...item,
+                approved,
+                packageId: approved ? packageId || item.packageId : undefined,
+                accessExpiresAt:
+                  typeof data.accessExpiresAt === "string"
+                    ? data.accessExpiresAt
+                    : undefined,
+              }
+            : item,
         ),
       );
     } catch {
@@ -1103,6 +1123,7 @@ export default function AdminPage() {
                     <th className="px-4 py-3">রোল</th>
                     <th className="px-4 py-3">শ্রেণি</th>
                     <th className="px-4 py-3">বর্তমান স্ট্যাটাস</th>
+                    <th className="px-4 py-3">প্যাকেজ সময়</th>
                     <th className="px-4 py-3">পরিবর্তন</th>
                   </tr>
                 </thead>
@@ -1122,6 +1143,38 @@ export default function AdminPage() {
                         >
                           {student.approved ? "Approved" : "Not approved"}
                         </span>
+                        {student.accessExpiresAt && (
+                          <span className="ml-2 block mt-1 text-[11px] text-slate-500">
+                            মেয়াদ: {new Date(student.accessExpiresAt).toLocaleString("bn-BD")}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex min-w-[360px] flex-wrap gap-1.5">
+                          {[
+                            ["3-months", "৩ মাস"],
+                            ["6-months", "৬ মাস"],
+                            ["1-year", "১ বছর"],
+                            ["3-years", "৩ বছর"],
+                            ["5-years", "৫ বছর"],
+                          ].map(([packageId, label]) => (
+                            <button
+                              key={packageId}
+                              type="button"
+                              onClick={() =>
+                                updateApproval(student, true, packageId)
+                              }
+                              disabled={updatingId === student.id}
+                              className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
+                                student.packageId === packageId
+                                  ? "border-[#163d35] bg-[#163d35] text-white"
+                                  : "border-slate-200 bg-white text-slate-700"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <button

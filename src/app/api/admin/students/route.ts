@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import { hasValidAdminSession } from "@/lib/admin-auth";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 
+const PACKAGE_DURATIONS: Record<string, number> = {
+  "3-months": 3 * 30 * 24 * 60 * 60 * 1000,
+  "6-months": 6 * 30 * 24 * 60 * 60 * 1000,
+  "1-year": 365 * 24 * 60 * 60 * 1000,
+  "3-years": 3 * 365 * 24 * 60 * 60 * 1000,
+  "5-years": 5 * 365 * 24 * 60 * 60 * 1000,
+};
+
 export async function GET(req: Request) {
   if (!hasValidAdminSession(req)) {
     return NextResponse.json({ error: "Admin authorization required." }, { status: 401 });
@@ -12,11 +20,23 @@ export async function GET(req: Request) {
       .collection("students")
       .get();
 
-    const students = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-      approved: doc.data().approved === true,
-    }));
+    const now = Date.now();
+    const students = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      const expiresAt =
+        typeof data.accessExpiresAt === "string"
+          ? Date.parse(data.accessExpiresAt)
+          : Number.NaN;
+      const approved =
+        data.approved === true &&
+        (!Number.isFinite(expiresAt) || expiresAt > now);
+
+      return {
+        id: doc.id,
+        ...data,
+        approved,
+      };
+    });
 
     return NextResponse.json({ students });
   } catch (error) {
@@ -34,20 +54,41 @@ export async function PATCH(req: Request) {
     const body = await req.json();
     const id = String(body?.id ?? "").trim();
     const approved = body?.approved;
+    const packageId =
+      typeof body?.packageId === "string" ? body.packageId : "";
 
     if (!id || typeof approved !== "boolean") {
       return NextResponse.json({ error: "Student id and approved status are required." }, { status: 400 });
+    }
+
+    let accessExpiresAt: string | null = null;
+    if (approved && PACKAGE_DURATIONS[packageId]) {
+      accessExpiresAt = new Date(
+        Date.now() + PACKAGE_DURATIONS[packageId],
+      ).toISOString();
+    }
+
+    const update: Record<string, unknown> = {
+      approved,
+      approvedUpdatedAt: new Date().toISOString(),
+    };
+    if (approved) {
+      update.packageId = packageId || null;
+      update.accessExpiresAt = accessExpiresAt;
+    } else {
+      update.packageId = null;
+      update.accessExpiresAt = null;
     }
 
     await getFirebaseAdminFirestore()
       .collection("students")
       .doc(id)
       .set(
-        { approved, approvedUpdatedAt: new Date().toISOString() },
+        update,
         { merge: true },
       );
 
-    return NextResponse.json({ id, approved });
+    return NextResponse.json({ id, approved, accessExpiresAt });
   } catch (error) {
     console.error("Failed to update student approval:", error);
     return NextResponse.json({ error: "Failed to update student approval." }, { status: 500 });

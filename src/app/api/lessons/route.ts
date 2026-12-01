@@ -43,7 +43,13 @@ export async function GET(req: Request) {
       );
     }
 
-    const isApproved = student.approved === true;
+    const expiresAt =
+      typeof student?.accessExpiresAt === "string"
+        ? Date.parse(student.accessExpiresAt)
+        : Number.NaN;
+    const isApproved =
+      student?.approved === true &&
+      (!Number.isFinite(expiresAt) || expiresAt > Date.now());
     const snapshot = await db
       .collection("lessons")
       .where("subject", "==", subject)
