@@ -18,6 +18,8 @@ import {
   getStudySubsection,
   isStudySubsection,
   isStudyChapter,
+  isSyllabusSubject,
+  SYLLABUS_CLASSES,
 } from "@/lib/study-subsections";
 
 function isLessonSection(value: string): value is LessonSection {
@@ -421,11 +423,22 @@ async function saveLesson(req: Request, isUpdate: boolean) {
     const studyChapter = isStudyNote
       ? Number(studyChapterValue || DEFAULT_STUDY_CHAPTER)
       : null;
-    if (isStudyNote && !isStudyChapter(studyChapter)) {
-      return NextResponse.json(
-        { error: "অধ্যায় ১ থেকে ১৭-এর মধ্যে একটি অধ্যায় নির্বাচন করুন।" },
-        { status: 400 },
-      );
+    if (isStudyNote) {
+      const validClassOrChapter =
+        studyChapter !== null &&
+        (isSyllabusSubject(subject)
+          ? SYLLABUS_CLASSES.includes(studyChapter)
+          : isStudyChapter(studyChapter));
+      if (!validClassOrChapter) {
+        return NextResponse.json(
+          {
+            error: isSyllabusSubject(subject)
+              ? "প্রথম শ্রেণি থেকে দ্বাদশ শ্রেণির মধ্যে একটি শ্রেণি নির্বাচন করুন।"
+              : "অধ্যায় ১ থেকে ১৭-এর মধ্যে একটি অধ্যায় নির্বাচন করুন।",
+          },
+          { status: 400 },
+        );
+      }
     }
     if (!imageUrls || !inlineImages) {
       return NextResponse.json(

@@ -21,7 +21,10 @@ import {
 import {
   DEFAULT_STUDY_CHAPTER,
   STUDY_CHAPTERS,
+  SYLLABUS_CLASSES,
+  getBanglaOrdinal,
   getStudySubsections,
+  isSyllabusSubject,
   isStudyChapter,
   isStudySubsection,
   type StudyFieldDefinition,
@@ -1018,7 +1021,7 @@ export default function AdminPage() {
               {lessonSection === "study-note" && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
-                    অধ্যায়
+                    {isSyllabusSubject(lessonSubject) ? "শ্রেণি" : "অধ্যায়"}
                   </label>
                   <select
                     value={lessonChapter}
@@ -1027,11 +1030,17 @@ export default function AdminPage() {
                     }
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
-                    {STUDY_CHAPTERS.map((chapter) => (
-                      <option key={chapter} value={chapter}>
-                        অধ্যায় {chapter} / Chapter {chapter}
-                      </option>
-                    ))}
+                    {isSyllabusSubject(lessonSubject)
+                      ? SYLLABUS_CLASSES.map((classNumber) => (
+                          <option key={classNumber} value={classNumber}>
+                            {getBanglaOrdinal(classNumber)} শ্রেণি
+                          </option>
+                        ))
+                      : STUDY_CHAPTERS.map((chapter) => (
+                          <option key={chapter} value={chapter}>
+                            অধ্যায় {chapter} / Chapter {chapter}
+                          </option>
+                        ))}
                   </select>
                 </div>
               )}

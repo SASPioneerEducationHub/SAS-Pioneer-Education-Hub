@@ -8,8 +8,11 @@ import { useStudent } from "@/app/components/StudentGate";
 import {
   DEFAULT_STUDY_CHAPTER,
   STUDY_CHAPTERS,
+  SYLLABUS_CLASSES,
+  getBanglaOrdinal,
   getStudySubsection,
   getStudySubsections,
+  isSyllabusSubject,
   isStudyChapter,
   type StudySubsectionDefinition,
 } from "@/lib/study-subsections";
@@ -360,7 +363,7 @@ export default function SubjectLessonsPage() {
                   htmlFor="study-chapter"
                   className="mb-1 block text-sm font-semibold text-slate-700"
                 >
-                  অধ্যায়
+                  {isSyllabusSubject(subject) ? "শ্রেণি" : "অধ্যায়"}
                 </label>
                 <select
                   id="study-chapter"
@@ -384,12 +387,22 @@ export default function SubjectLessonsPage() {
                   }}
                   className="w-full rounded-lg border border-[#e4e9e1] bg-white px-3 py-2.5 text-sm text-slate-700"
                 >
-                  <option value="all">সব অধ্যায়</option>
-                  {STUDY_CHAPTERS.map((chapter) => (
-                    <option key={chapter} value={chapter}>
-                      অধ্যায় {chapter}
-                    </option>
-                  ))}
+                  <option value="all">
+                    {isSyllabusSubject(subject)
+                      ? "সব শ্রেণি"
+                      : "সব অধ্যায়"}
+                  </option>
+                  {isSyllabusSubject(subject)
+                    ? SYLLABUS_CLASSES.map((classNumber) => (
+                        <option key={classNumber} value={classNumber}>
+                          {getBanglaOrdinal(classNumber)} শ্রেণি
+                        </option>
+                      ))
+                    : STUDY_CHAPTERS.map((chapter) => (
+                        <option key={chapter} value={chapter}>
+                          অধ্যায় {chapter}
+                        </option>
+                      ))}
                 </select>
               </div>
             )}

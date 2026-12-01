@@ -13,7 +13,31 @@ export type StudySubsectionDefinition = {
 };
 
 export const STUDY_CHAPTERS = Array.from({ length: 17 }, (_, index) => index + 1);
+export const SYLLABUS_CLASSES = Array.from({ length: 12 }, (_, index) => index + 1);
 export const DEFAULT_STUDY_CHAPTER = 1;
+
+export function isSyllabusSubject(subject: string): boolean {
+  const normalized = subject.trim().toLowerCase();
+  return normalized === "সিলেবাস ও বিবিধ";
+}
+
+export function getBanglaOrdinal(value: number): string {
+  const names = [
+    "প্রথম",
+    "দ্বিতীয়",
+    "তৃতীয়",
+    "চতুর্থ",
+    "পঞ্চম",
+    "ষষ্ঠ",
+    "সপ্তম",
+    "অষ্টম",
+    "নবম",
+    "দশম",
+    "একাদশ",
+    "দ্বাদশ",
+  ];
+  return names[value - 1] || String(value);
+}
 
 export function isStudyChapter(value: unknown): value is number {
   return (
@@ -250,6 +274,14 @@ const englishSubsections: StudySubsectionDefinition[] = [
   },
 ];
 
+const syllabusSubsections: StudySubsectionDefinition[] = [
+  {
+    id: "syllabus",
+    label: "সিলেবাস",
+    fields: [],
+  },
+];
+
 function normalizedSubject(subject: string): string {
   return subject.trim().toLowerCase();
 }
@@ -258,6 +290,9 @@ export function getStudySubsections(
   subject: string,
 ): StudySubsectionDefinition[] {
   const normalized = normalizedSubject(subject);
+  if (isSyllabusSubject(normalized)) {
+    return syllabusSubsections;
+  }
   if (normalized === "bangla" || normalized === "বাংলা") {
     return banglaSubsections;
   }
