@@ -196,6 +196,9 @@ type ExamSetting = {
   scheduleText: string;
   title: string;
   expiresAt: string | null;
+  isResultPublished: boolean;
+  resultLink: string;
+  resultText: string;
 };
 
 type ExamGradeSetting = {
@@ -608,7 +611,15 @@ export default function AdminPage() {
   const updateExamField = (
     grade: number,
     subject: string,
-    field: "isLive" | "isFree" | "meetLink" | "scheduleText" | "title",
+    field:
+      | "isLive"
+      | "isFree"
+      | "meetLink"
+      | "scheduleText"
+      | "title"
+      | "isResultPublished"
+      | "resultLink"
+      | "resultText",
     value: boolean | string,
   ) => {
     setExamGrades((current) =>
@@ -2036,6 +2047,52 @@ export default function AdminPage() {
                               placeholder="নির্ধারিত সময়"
                               className="w-full rounded-lg border px-3 py-2 text-sm"
                             />
+                            <div className="rounded-lg border border-green-200 bg-green-50 p-3">
+                              <label className="flex items-center gap-2 text-xs font-semibold text-green-800">
+                                <input
+                                  type="checkbox"
+                                  checked={exam.isResultPublished}
+                                  onChange={(event) =>
+                                    updateExamField(
+                                      examGrade.grade,
+                                      exam.subject,
+                                      "isResultPublished",
+                                      event.target.checked,
+                                    )
+                                  }
+                                  className="size-4 accent-green-700"
+                                />
+                                ফলাফল প্রকাশ করুন
+                              </label>
+                              <input
+                                type="url"
+                                value={exam.resultLink}
+                                onChange={(event) =>
+                                  updateExamField(
+                                    examGrade.grade,
+                                    exam.subject,
+                                    "resultLink",
+                                    event.target.value,
+                                  )
+                                }
+                                placeholder="ফলাফলের লিংক (Google Sheet/PDF)"
+                                className="mt-2 w-full rounded-lg border px-3 py-2 text-sm"
+                              />
+                              <textarea
+                                value={exam.resultText}
+                                onChange={(event) =>
+                                  updateExamField(
+                                    examGrade.grade,
+                                    exam.subject,
+                                    "resultText",
+                                    event.target.value,
+                                  )
+                                }
+                                rows={3}
+                                placeholder="ফলাফল সংক্রান্ত নোট বা তথ্য"
+                                className="mt-2 w-full resize-y rounded-lg border px-3 py-2 text-sm"
+                              />
+                            </div>
                             <button
                               type="button"
                               onClick={() =>

@@ -65,6 +65,17 @@ export async function GET(req: Request) {
               ? data.scheduleText
               : "",
           title: typeof data?.title === "string" ? data.title : "",
+          isResultPublished: data?.isResultPublished === true,
+          resultLink:
+            data?.isResultPublished === true &&
+            typeof data?.resultLink === "string"
+              ? data.resultLink
+              : "",
+          resultText:
+            data?.isResultPublished === true &&
+            typeof data?.resultText === "string"
+              ? data.resultText
+              : "",
           expiresAt:
             isLive && typeof data?.expiresAt === "string"
               ? data.expiresAt

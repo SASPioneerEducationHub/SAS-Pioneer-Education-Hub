@@ -14,6 +14,9 @@ type ExamSubject = {
   scheduleText: string;
   title: string;
   expiresAt: string | null;
+  isResultPublished: boolean;
+  resultLink: string;
+  resultText: string;
 };
 
 type ExamGrade = {
@@ -35,6 +38,9 @@ export default function ExamsPage() {
         scheduleText: "",
         title: "",
         expiresAt: null,
+        isResultPublished: false,
+        resultLink: "",
+        resultText: "",
       })),
     })),
   );
@@ -186,6 +192,29 @@ export default function ExamsPage() {
                         <p className="mt-3 text-sm font-semibold text-slate-500">
                           এখন লাইভ নেই
                         </p>
+                      )}
+
+                      {exam.isResultPublished && (
+                        <div className="mt-3 rounded-xl border border-green-200 bg-green-50 p-3">
+                          <p className="text-xs font-bold text-green-800">
+                            ফলাফল প্রকাশিত
+                          </p>
+                          {exam.resultText && (
+                            <p className="mt-1 whitespace-pre-wrap text-sm text-green-900">
+                              {exam.resultText}
+                            </p>
+                          )}
+                          {exam.resultLink && (
+                            <a
+                              href={exam.resultLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-flex rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white"
+                            >
+                              ফলাফল দেখুন →
+                            </a>
+                          )}
+                        </div>
                       )}
                     </div>
                   ))}

@@ -32,6 +32,11 @@ export async function GET(req: NextRequest) {
           scheduleText:
             typeof data?.scheduleText === "string" ? data.scheduleText : "",
           title: typeof data?.title === "string" ? data.title : "",
+          isResultPublished: data?.isResultPublished === true,
+          resultLink:
+            typeof data?.resultLink === "string" ? data.resultLink : "",
+          resultText:
+            typeof data?.resultText === "string" ? data.resultText : "",
           expiresAt:
             typeof data?.expiresAt === "string" ? data.expiresAt : null,
         };
@@ -70,6 +75,11 @@ export async function POST(req: NextRequest) {
         ? body.scheduleText.trim()
         : "";
     const title = typeof body?.title === "string" ? body.title.trim() : "";
+    const isResultPublished = body?.isResultPublished === true;
+    const resultLink =
+      typeof body?.resultLink === "string" ? body.resultLink.trim() : "";
+    const resultText =
+      typeof body?.resultText === "string" ? body.resultText.trim() : "";
 
     if (!SYLLABUS_CLASSES.includes(grade)) {
       return NextResponse.json(
@@ -92,6 +102,16 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    if (
+      isResultPublished &&
+      resultLink &&
+      !/^https?:\/\//i.test(resultLink)
+    ) {
+      return NextResponse.json(
+        { error: "ফলাফলের লিংক বৈধ http বা https URL হতে হবে।" },
+        { status: 400 },
+      );
+    }
 
     const expiresAt = isLive
       ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
@@ -109,6 +129,9 @@ export async function POST(req: NextRequest) {
           meetLink,
           scheduleText,
           title,
+          isResultPublished,
+          resultLink,
+          resultText,
           expiresAt,
           updatedAt: new Date().toISOString(),
         },
