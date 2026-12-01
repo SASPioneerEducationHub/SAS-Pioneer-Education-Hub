@@ -1400,7 +1400,11 @@ export default function AdminPage() {
                           <p className="mt-1 text-xs text-slate-500">
                             {lesson.subject} · {lesson.module} ·{" "}
                             {lesson.section === "study-note"
-                              ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
+                              ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · ${
+                                  isSyllabusSubject(lesson.subject)
+                                    ? `${getBanglaOrdinal(lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER)} শ্রেণি`
+                                    : `অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
+                                }`
                               : "প্রশ্ন ব্যাংক"}
                           </p>
                         </div>

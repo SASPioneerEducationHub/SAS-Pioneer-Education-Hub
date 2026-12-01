@@ -280,6 +280,11 @@ const syllabusSubsections: StudySubsectionDefinition[] = [
     label: "সিলেবাস",
     fields: [],
   },
+  {
+    id: "exam-routine",
+    label: "পরীক্ষার রুটিন",
+    fields: [],
+  },
 ];
 
 function normalizedSubject(subject: string): string {
