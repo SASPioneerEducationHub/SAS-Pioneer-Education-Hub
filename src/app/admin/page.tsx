@@ -744,6 +744,31 @@ export default function AdminPage() {
     }
   };
 
+  const rejectStudent = async (student: Student) => {
+    setUpdatingId(student.id);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/admin/students", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: student.id }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) setAuthenticated(false);
+        setAuthError(data.error || "শিক্ষার্থী রিজেক্ট করা যায়নি।");
+        return;
+      }
+      setStudents((current) =>
+        current.filter((item) => item.id !== student.id),
+      );
+    } catch {
+      setAuthError("শিক্ষার্থী রিজেক্ট করা যায়নি।");
+    } finally {
+      setUpdatingId("");
+    }
+  };
+
   const handleSaveLesson = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSavingLesson(true);
@@ -1177,24 +1202,39 @@ export default function AdminPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateApproval(student, !student.approved)
-                          }
-                          disabled={updatingId === student.id}
-                          className={`rounded-lg px-3 py-2 text-xs font-semibold text-white disabled:opacity-50 ${
-                            student.approved
-                              ? "bg-red-600 hover:bg-red-700"
-                              : "bg-green-600 hover:bg-green-700"
-                          }`}
-                        >
-                          {updatingId === student.id
-                            ? "হচ্ছে..."
-                            : student.approved
-                              ? "Revoke"
-                              : "Approve"}
-                        </button>
+                        {student.approved ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateApproval(student, false)
+                            }
+                            disabled={updatingId === student.id}
+                            className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                          >
+                            Revoke
+                          </button>
+                        ) : (
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateApproval(student, true)
+                              }
+                              disabled={updatingId === student.id}
+                              className="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => rejectStudent(student)}
+                              disabled={updatingId === student.id}
+                              className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"
+                            >
+                              রিজেক্ট
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}

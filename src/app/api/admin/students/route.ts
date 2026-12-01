@@ -94,3 +94,37 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Failed to update student approval." }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  if (!hasValidAdminSession(req)) {
+    return NextResponse.json(
+      { error: "Admin authorization required." },
+      { status: 401 },
+    );
+  }
+
+  try {
+    const body = await req.json();
+    const id = String(body?.id ?? "").trim();
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Student id is required." },
+        { status: 400 },
+      );
+    }
+
+    await getFirebaseAdminFirestore()
+      .collection("students")
+      .doc(id)
+      .delete();
+
+    return NextResponse.json({ id, rejected: true });
+  } catch (error) {
+    console.error("Failed to reject student:", error);
+    return NextResponse.json(
+      { error: "শিক্ষার্থী রিজেক্ট করা যায়নি।" },
+      { status: 500 },
+    );
+  }
+}
