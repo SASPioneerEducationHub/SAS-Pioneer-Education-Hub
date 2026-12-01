@@ -30,6 +30,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
 	const [hasLiveClass, setHasLiveClass] = useState(false);
+	const [hasLiveExam, setHasLiveExam] = useState(false);
 	const pathname = usePathname();
 
 	useEffect(() => {
@@ -71,6 +72,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 	useEffect(() => {
 		if (!student) {
 			setHasLiveClass(false);
+			setHasLiveExam(false);
 			return;
 		}
 
@@ -92,6 +94,27 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 				if (!controller.signal.aborted) setHasLiveClass(false);
 			});
 
+		return () => controller.abort();
+	}, [student]);
+
+	useEffect(() => {
+		if (!student) return;
+		const controller = new AbortController();
+		const params = new URLSearchParams({
+			studentId: student.id,
+			studentClass: student.studentClass,
+		});
+		fetch(`/api/exams?${params.toString()}`, {
+			cache: "no-store",
+			signal: controller.signal,
+		})
+			.then((response) => (response.ok ? response.json() : null))
+			.then((data: { hasLiveExam?: boolean } | null) => {
+				if (data) setHasLiveExam(data.hasLiveExam === true);
+			})
+			.catch(() => {
+				if (!controller.signal.aborted) setHasLiveExam(false);
+			});
 		return () => controller.abort();
 	}, [student]);
 
@@ -257,6 +280,17 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 					>
 						লাইভ
 						{hasLiveClass && (
+							<span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-[8px] font-black text-white">
+								LIVE
+							</span>
+						)}
+					</Link>
+					<Link
+						href="/exams"
+						className="relative rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-[#a33d3d]"
+					>
+						পরীক্ষাসমূহ
+						{hasLiveExam && (
 							<span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-[8px] font-black text-white">
 								LIVE
 							</span>

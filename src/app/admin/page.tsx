@@ -175,7 +175,7 @@ function isEditableStudyLesson(value: unknown): value is EditableStudyLesson {
   );
 }
 
-type AdminTab = "approve" | "lesson" | "live";
+type AdminTab = "approve" | "lesson" | "live" | "exams";
 
 type LiveClassSetting = {
   grade: number;
@@ -186,6 +186,21 @@ type LiveClassSetting = {
   subject: string;
   topic: string;
   scheduleText: string;
+};
+
+type ExamSetting = {
+  subject: string;
+  isLive: boolean;
+  isFree: boolean;
+  meetLink: string;
+  scheduleText: string;
+  title: string;
+  expiresAt: string | null;
+};
+
+type ExamGradeSetting = {
+  grade: number;
+  subjects: ExamSetting[];
 };
 
 export default function AdminPage() {
@@ -232,6 +247,11 @@ export default function AdminPage() {
   const [liveSavingGrade, setLiveSavingGrade] = useState<number | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
   const [liveError, setLiveError] = useState("");
+  const [examGrades, setExamGrades] = useState<ExamGradeSetting[]>([]);
+  const [examLoading, setExamLoading] = useState(false);
+  const [examSavingKey, setExamSavingKey] = useState("");
+  const [examMessage, setExamMessage] = useState("");
+  const [examError, setExamError] = useState("");
 
   const studySubsections = getStudySubsections(lessonSubject);
   const selectedStudySubsection =
@@ -503,6 +523,44 @@ export default function AdminPage() {
     };
   }, [activeTab, authenticated]);
 
+  useEffect(() => {
+    if (!authenticated || activeTab !== "exams") return;
+
+    let active = true;
+    const loadExams = async () => {
+      setExamLoading(true);
+      setExamError("");
+      setExamMessage("");
+      try {
+        const response = await fetch("/api/admin/exams", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "পরীক্ষার তথ্য লোড করা যায়নি।");
+        }
+        if (!Array.isArray(data.grades)) {
+          throw new Error("পরীক্ষার ডেটা সঠিক নয়।");
+        }
+        if (active) setExamGrades(data.grades);
+      } catch (error) {
+        if (active) {
+          setExamGrades([]);
+          setExamError(
+            error instanceof Error
+              ? error.message
+              : "পরীক্ষার তথ্য লোড করা যায়নি।",
+          );
+        }
+      } finally {
+        if (active) setExamLoading(false);
+      }
+    };
+
+    void loadExams();
+    return () => {
+      active = false;
+    };
+  }, [activeTab, authenticated]);
+
   const updateLiveClassField = (
     grade: number,
     field:
@@ -544,6 +602,53 @@ export default function AdminPage() {
       );
     } finally {
       setLiveSavingGrade(null);
+    }
+  };
+
+  const updateExamField = (
+    grade: number,
+    subject: string,
+    field: "isLive" | "isFree" | "meetLink" | "scheduleText" | "title",
+    value: boolean | string,
+  ) => {
+    setExamGrades((current) =>
+      current.map((examGrade) =>
+        examGrade.grade === grade
+          ? {
+              ...examGrade,
+              subjects: examGrade.subjects.map((exam) =>
+                exam.subject === subject ? { ...exam, [field]: value } : exam,
+              ),
+            }
+          : examGrade,
+      ),
+    );
+  };
+
+  const saveExam = async (grade: number, exam: ExamSetting) => {
+    const key = `${grade}-${exam.subject}`;
+    setExamSavingKey(key);
+    setExamMessage("");
+    setExamError("");
+    try {
+      const response = await fetch("/api/admin/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ grade, ...exam }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "পরীক্ষা সেভ করা যায়নি।");
+      }
+      setExamMessage(data.message || "পরীক্ষার সেটিংস সেভ হয়েছে।");
+    } catch (error) {
+      setExamError(
+        error instanceof Error
+          ? error.message
+          : "পরীক্ষা সেভ করা যায়নি।",
+      );
+    } finally {
+      setExamSavingKey("");
     }
   };
 
@@ -954,6 +1059,17 @@ export default function AdminPage() {
           >
             লাইভ ক্লাস
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("exams")}
+            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+              activeTab === "exams"
+                ? "border-red-600 text-red-700"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            আমার পরীক্ষাসমূহ
+          </button>
         </div>
 
         {activeTab === "approve" && authError && (
@@ -1087,6 +1203,7 @@ export default function AdminPage() {
                     <option value="Islam">ধর্ম</option>
                     <option value="ICT">আইসিটি</option>
                     <option value="সিলেবাস ও বিবিধ">সিলেবাস ও বিবিধ</option>
+                    <option value="আমার পরীক্ষাসমূহ">আমার পরীক্ষাসমূহ</option>
                   </select>
                 </div>
               </div>
@@ -1763,6 +1880,181 @@ export default function AdminPage() {
                           ? "সেভ হচ্ছে..."
                           : "সেটিংস সেভ করুন"}
                       </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {activeTab === "exams" && (
+          <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-7">
+            <h2 className="text-lg font-bold text-slate-900">
+              পরীক্ষার লাইভ পরিচালনা
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              প্রতিটি শ্রেণি ও বিষয়ভিত্তিক পরীক্ষা চালু করুন। লাইভ সক্রিয় করলে
+              পরীক্ষা স্বয়ংক্রিয়ভাবে ২৪ ঘণ্টা পর বন্ধ হবে।
+            </p>
+
+            {examMessage && (
+              <p className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                {examMessage}
+              </p>
+            )}
+            {examError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              >
+                {examError}
+              </p>
+            )}
+
+            {examLoading ? (
+              <p className="mt-5 text-sm text-slate-600">
+                পরীক্ষার সেটিংস লোড হচ্ছে...
+              </p>
+            ) : (
+              <div className="mt-5 space-y-5">
+                {examGrades.map((examGrade) => (
+                  <article
+                    key={examGrade.grade}
+                    className="rounded-2xl border border-slate-200 p-4"
+                  >
+                    <h3 className="font-bold text-slate-900">
+                      {getBanglaOrdinal(examGrade.grade)} শ্রেণি
+                    </h3>
+                    <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                      {examGrade.subjects.map((exam) => (
+                        <div
+                          key={exam.subject}
+                          className="rounded-xl border border-slate-200 p-3"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="font-semibold text-slate-800">
+                              {exam.subject}
+                            </p>
+                            <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                              <input
+                                type="checkbox"
+                                checked={exam.isLive}
+                                onChange={(event) =>
+                                  updateExamField(
+                                    examGrade.grade,
+                                    exam.subject,
+                                    "isLive",
+                                    event.target.checked,
+                                  )
+                                }
+                                className="size-4 accent-red-600"
+                              />
+                              লাইভ
+                            </label>
+                          </div>
+
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateExamField(
+                                  examGrade.grade,
+                                  exam.subject,
+                                  "isFree",
+                                  true,
+                                )
+                              }
+                              className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
+                                exam.isFree
+                                  ? "border-green-600 bg-green-50 text-green-700"
+                                  : "border-slate-200 text-slate-600"
+                              }`}
+                            >
+                              Free
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateExamField(
+                                  examGrade.grade,
+                                  exam.subject,
+                                  "isFree",
+                                  false,
+                                )
+                              }
+                              className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
+                                !exam.isFree
+                                  ? "border-amber-600 bg-amber-50 text-amber-800"
+                                  : "border-slate-200 text-slate-600"
+                              }`}
+                            >
+                              Locked / Premium
+                            </button>
+                          </div>
+
+                          <div className="mt-3 space-y-2">
+                            <input
+                              type="text"
+                              value={exam.title}
+                              onChange={(event) =>
+                                updateExamField(
+                                  examGrade.grade,
+                                  exam.subject,
+                                  "title",
+                                  event.target.value,
+                                )
+                              }
+                              placeholder="পরীক্ষার নাম"
+                              className="w-full rounded-lg border px-3 py-2 text-sm"
+                            />
+                            <input
+                              type="url"
+                              value={exam.meetLink}
+                              onChange={(event) =>
+                                updateExamField(
+                                  examGrade.grade,
+                                  exam.subject,
+                                  "meetLink",
+                                  event.target.value,
+                                )
+                              }
+                              placeholder="https://meet.google.com/xxx-yyyy-zzz"
+                              className="w-full rounded-lg border px-3 py-2 text-sm"
+                            />
+                            <input
+                              type="text"
+                              value={exam.scheduleText}
+                              onChange={(event) =>
+                                updateExamField(
+                                  examGrade.grade,
+                                  exam.subject,
+                                  "scheduleText",
+                                  event.target.value,
+                                )
+                              }
+                              placeholder="নির্ধারিত সময়"
+                              className="w-full rounded-lg border px-3 py-2 text-sm"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void saveExam(examGrade.grade, exam)
+                              }
+                              disabled={
+                                examSavingKey ===
+                                `${examGrade.grade}-${exam.subject}`
+                              }
+                              className="w-full rounded-lg bg-[#163d35] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                            >
+                              {examSavingKey ===
+                              `${examGrade.grade}-${exam.subject}`
+                                ? "সেভ হচ্ছে..."
+                                : "পরীক্ষা সেভ করুন"}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </article>
                 ))}

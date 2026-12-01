@@ -39,6 +39,20 @@ export function getBanglaOrdinal(value: number): string {
   return names[value - 1] || String(value);
 }
 
+export const EXAM_SUBJECTS = [
+  "বাংলা",
+  "ইংরেজি",
+  "গণিত",
+  "বাওবি",
+  "বিজ্ঞান",
+  "আইসিটি",
+  "ধর্ম",
+] as const;
+
+export function isExamSubject(subject: string): boolean {
+  return subject.trim() === "আমার পরীক্ষাসমূহ";
+}
+
 export function getSubjectLabel(subject: string): string {
   const labels: Record<string, string> = {
     Mathematics: "গণিত",
@@ -48,6 +62,7 @@ export function getSubjectLabel(subject: string): string {
     BGS: "বাওবি",
     Islam: "ধর্ম",
     ICT: "আইসিটি",
+    "আমার পরীক্ষাসমূহ": "আমার পরীক্ষাসমূহ",
     "সিলেবাস ও বিবিধ": "সিলেবাস ও বিবিধ",
   };
   return labels[subject] || subject;

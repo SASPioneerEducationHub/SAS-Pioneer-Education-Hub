@@ -85,6 +85,16 @@ const courses = [
     color: "bg-[#f0e9fb] text-[#71519b]",
     mark: "08",
   },
+  {
+    subject: "আমার পরীক্ষাসমূহ",
+    name: "আমার পরীক্ষাসমূহ",
+    level: "EXAMS",
+    title: "আমার পরীক্ষাসমূহ",
+    description: "প্রথম থেকে দ্বাদশ শ্রেণির বিষয়ভিত্তিক পরীক্ষা ও লাইভ পরীক্ষা।",
+    lessons: "১ম–১২শ শ্রেণি",
+    color: "bg-[#fde7e7] text-[#a33d3d]",
+    mark: "09",
+  },
 ];
 
 const steps = [
@@ -169,6 +179,12 @@ export default function Home() {
               </span>
             )}
           </Link>
+          <Link
+            className="transition hover:text-[#163d35]"
+            href="/exams"
+          >
+            পরীক্ষাসমূহ
+          </Link>
           <a className="transition hover:text-[#163d35]" href="#courses">
             বিষয়
           </a>
@@ -181,6 +197,12 @@ export default function Home() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            className="rounded-full border border-red-200 bg-white px-3 py-3 text-xs font-bold text-[#a33d3d]"
+            href="/exams"
+          >
+            পরীক্ষাসমূহ
+          </Link>
           <Link
             className="relative rounded-full border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100"
             href="/live"
@@ -222,7 +244,10 @@ export default function Home() {
 
         <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
           {courses.map((course) => {
-            const courseHref = `/lessons/${encodeURIComponent(course.subject)}`;
+            const courseHref =
+              course.subject === "আমার পরীক্ষাসমূহ"
+                ? "/exams"
+                : `/lessons/${encodeURIComponent(course.subject)}`;
             return (
               <Link
                 href={courseHref}
