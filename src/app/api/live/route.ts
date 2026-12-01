@@ -4,6 +4,8 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 export type LiveClass = {
   grade: number;
   isLive: boolean;
+  isFree: boolean;
+  locked: boolean;
   meetLink: string;
   subject: string;
   topic: string;
@@ -37,6 +39,7 @@ export async function GET(req: Request) {
       );
     }
 
+    const isApproved = student?.approved === true;
     const snapshot = await db.collection("liveClasses").get();
     const stored = new Map<number, LiveClass>();
 
@@ -52,6 +55,8 @@ export async function GET(req: Request) {
       if (!grade) return;
 
       const isLive = data.isLive === true;
+      const isFree = data.isFree !== false;
+      const locked = isLive && !isFree && !isApproved;
       const meetLink =
         typeof data.meetLink === "string" &&
         /^https:\/\/meet\.google\.com\/[a-z0-9-]+$/i.test(
@@ -63,7 +68,9 @@ export async function GET(req: Request) {
       stored.set(grade, {
         grade,
         isLive,
-        meetLink: isLive ? meetLink : "",
+        isFree,
+        locked,
+        meetLink: isLive && !locked ? meetLink : "",
         subject:
           typeof data.subject === "string" ? data.subject.trim() : "",
         topic: typeof data.topic === "string" ? data.topic.trim() : "",
@@ -80,6 +87,8 @@ export async function GET(req: Request) {
         stored.get(grade) || {
           grade,
           isLive: false,
+          isFree: true,
+          locked: false,
           meetLink: "",
           subject: "",
           topic: "",

@@ -181,6 +181,7 @@ type LiveClassSetting = {
   grade: number;
   gradeLabel: string;
   isLive: boolean;
+  isFree: boolean;
   meetLink: string;
   subject: string;
   topic: string;
@@ -504,7 +505,13 @@ export default function AdminPage() {
 
   const updateLiveClassField = (
     grade: number,
-    field: "isLive" | "meetLink" | "subject" | "topic" | "scheduleText",
+    field:
+      | "isLive"
+      | "isFree"
+      | "meetLink"
+      | "subject"
+      | "topic"
+      | "scheduleText",
     value: boolean | string,
   ) => {
     setLiveClasses((current) =>
@@ -1636,6 +1643,42 @@ export default function AdminPage() {
                     </div>
 
                     <div className="mt-4 space-y-3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLiveClassField(
+                              liveClass.grade,
+                              "isFree",
+                              true,
+                            )
+                          }
+                          className={`rounded-lg border px-3 py-2.5 text-sm font-semibold ${
+                            liveClass.isFree
+                              ? "border-green-600 bg-green-50 text-green-700"
+                              : "border-slate-200 bg-white text-slate-600"
+                          }`}
+                        >
+                          Free
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLiveClassField(
+                              liveClass.grade,
+                              "isFree",
+                              false,
+                            )
+                          }
+                          className={`rounded-lg border px-3 py-2.5 text-sm font-semibold ${
+                            !liveClass.isFree
+                              ? "border-amber-600 bg-amber-50 text-amber-800"
+                              : "border-slate-200 bg-white text-slate-600"
+                          }`}
+                        >
+                          Locked / Premium
+                        </button>
+                      </div>
                       <div>
                         <label className="mb-1 block text-xs font-semibold text-slate-600">
                           Google Meet লিংক

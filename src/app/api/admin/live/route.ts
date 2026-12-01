@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
         grade,
         gradeLabel: gradeLabel(grade),
         isLive: data?.isLive === true,
+        isFree: data?.isFree !== false,
         meetLink: typeof data?.meetLink === "string" ? data.meetLink : "",
         subject: typeof data?.subject === "string" ? data.subject : "",
         topic: typeof data?.topic === "string" ? data.topic : "",
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const grade = Number(body?.grade);
     const isLive = body?.isLive === true;
+    const isFree = body?.isFree !== false;
     const meetLink =
       typeof body?.meetLink === "string" ? body.meetLink.trim() : "";
     const subject =
@@ -111,6 +113,7 @@ export async function POST(req: NextRequest) {
         {
           grade,
           isLive,
+          isFree,
           meetLink,
           subject,
           topic,

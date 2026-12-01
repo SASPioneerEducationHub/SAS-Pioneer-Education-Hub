@@ -7,6 +7,8 @@ import { useStudent } from "@/app/components/StudentGate";
 type LiveClass = {
   grade: number;
   isLive: boolean;
+  isFree: boolean;
+  locked: boolean;
   meetLink: string;
   subject: string;
   topic: string;
@@ -34,6 +36,8 @@ export default function LivePage() {
     GRADE_LABELS.map((_, index) => ({
       grade: index + 1,
       isLive: false,
+      isFree: true,
+      locked: false,
       meetLink: "",
       subject: "",
       topic: "",
@@ -129,9 +133,20 @@ export default function LivePage() {
                     {GRADE_LABELS[liveClass.grade - 1]} শ্রেণি
                   </h2>
                   {liveClass.isLive && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
-                      <span className="size-2 animate-pulse rounded-full bg-white" />
-                      LIVE
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                          liveClass.isFree
+                            ? "bg-green-100 text-green-700"
+                            : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {liveClass.isFree ? "FREE" : "LOCKED / PREMIUM"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
+                        <span className="size-2 animate-pulse rounded-full bg-white" />
+                        LIVE
+                      </span>
                     </span>
                   )}
                 </div>
@@ -153,7 +168,11 @@ export default function LivePage() {
                         সময়: {liveClass.scheduleText}
                       </p>
                     )}
-                    {liveClass.meetLink ? (
+                    {liveClass.locked ? (
+                      <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+                        🔒 এই লাইভ ক্লাস অ্যাডমিনের অনুমোদিত শিক্ষার্থী ছাড়া Locked।
+                      </p>
+                    ) : liveClass.meetLink ? (
                       <a
                         href={liveClass.meetLink}
                         target="_blank"
