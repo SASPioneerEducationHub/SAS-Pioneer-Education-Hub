@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useStudent } from "@/app/components/StudentGate";
 
 const courses = [
   {
@@ -102,6 +106,33 @@ const steps = [
 ];
 
 export default function Home() {
+  const student = useStudent();
+  const [hasLiveClass, setHasLiveClass] = useState(false);
+
+  useEffect(() => {
+    if (!student) return;
+
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      studentId: student.id,
+      studentClass: student.studentClass,
+    });
+
+    fetch(`/api/live?${params.toString()}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { hasLiveClass?: boolean } | null) => {
+        if (data) setHasLiveClass(data.hasLiveClass === true);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error(error);
+      });
+
+    return () => controller.abort();
+  }, [student]);
+
   return (
     <main>
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
@@ -127,6 +158,17 @@ export default function Home() {
           aria-label="Main navigation"
           className="hidden items-center gap-8 text-sm font-medium text-[#52655d] md:flex"
         >
+          <Link
+            className="relative flex items-center gap-2 text-[#52655d] transition hover:text-[#163d35]"
+            href="/live"
+          >
+            লাইভ
+            {hasLiveClass && (
+              <span className="rounded-full bg-red-600 px-2 py-0.5 text-[9px] font-black tracking-wide text-white">
+                LIVE
+              </span>
+            )}
+          </Link>
           <a className="transition hover:text-[#163d35]" href="#courses">
             বিষয়
           </a>
@@ -138,12 +180,25 @@ export default function Home() {
           </a>
         </nav>
 
-        <a
-          className="rounded-full bg-[#163d35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24584b]"
-          href="#courses"
-        >
-          বিষয় দেখুন <span aria-hidden="true">→</span>
-        </a>
+        <div className="flex items-center gap-2">
+          <Link
+            className="relative rounded-full border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100"
+            href="/live"
+          >
+            লাইভ
+            {hasLiveClass && (
+              <span className="absolute -right-2 -top-2 rounded-full bg-red-600 px-1.5 py-1 text-[8px] font-black leading-none text-white">
+                LIVE
+              </span>
+            )}
+          </Link>
+          <a
+            className="hidden rounded-full bg-[#163d35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24584b] sm:inline-flex"
+            href="#courses"
+          >
+            বিষয় দেখুন <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </header>
 
       <section

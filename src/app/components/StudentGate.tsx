@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export interface StudentSession {
@@ -28,6 +29,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 	const [studentClass, setStudentClass] = useState("Class 5");
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
+	const [hasLiveClass, setHasLiveClass] = useState(false);
 	const pathname = usePathname();
 
 	useEffect(() => {
@@ -65,6 +67,33 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 
 		return () => window.clearTimeout(timer);
 	}, []);
+
+	useEffect(() => {
+		if (!student) {
+			setHasLiveClass(false);
+			return;
+		}
+
+		const controller = new AbortController();
+		const params = new URLSearchParams({
+			studentId: student.id,
+			studentClass: student.studentClass,
+		});
+
+		fetch(`/api/live?${params.toString()}`, {
+			cache: "no-store",
+			signal: controller.signal,
+		})
+			.then((response) => (response.ok ? response.json() : null))
+			.then((data: { hasLiveClass?: boolean } | null) => {
+				if (data) setHasLiveClass(data.hasLiveClass === true);
+			})
+			.catch(() => {
+				if (!controller.signal.aborted) setHasLiveClass(false);
+			});
+
+		return () => controller.abort();
+	}, [student]);
 
 	const handleSignIn = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -176,9 +205,18 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 									onChange={(e) => setStudentClass(e.target.value)}
 									className="w-full rounded-lg border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 								>
-									<option value="Class 3">Class 3</option>
-									<option value="Class 4">Class 4</option>
-									<option value="Class 5">Class 5</option>
+									<option value="Class 1">প্রথম শ্রেণি</option>
+									<option value="Class 2">দ্বিতীয় শ্রেণি</option>
+									<option value="Class 3">তৃতীয় শ্রেণি</option>
+									<option value="Class 4">চতুর্থ শ্রেণি</option>
+									<option value="Class 5">পঞ্চম শ্রেণি</option>
+									<option value="Class 6">ষষ্ঠ শ্রেণি</option>
+									<option value="Class 7">সপ্তম শ্রেণি</option>
+									<option value="Class 8">অষ্টম শ্রেণি</option>
+									<option value="Class 9">নবম শ্রেণি</option>
+									<option value="Class 10">দশম শ্রেণি</option>
+									<option value="Class 11">একাদশ শ্রেণি</option>
+									<option value="Class 12">দ্বাদশ শ্রেণি</option>
 								</select>
 							</div>
 						</div>
@@ -212,12 +250,25 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 						({student.studentClass} • রোল: {student.roll} • পয়েন্ট: {student.points})
 					</span>
 				</div>
-				<button
-					onClick={handleSignOut}
-					className="rounded-lg border px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-				>
-					লগ আউট
-				</button>
+				<div className="flex items-center gap-2">
+					<Link
+						href="/live"
+						className="relative rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700"
+					>
+						লাইভ
+						{hasLiveClass && (
+							<span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-[8px] font-black text-white">
+								LIVE
+							</span>
+						)}
+					</Link>
+					<button
+						onClick={handleSignOut}
+						className="rounded-lg border px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+					>
+						লগ আউট
+					</button>
+				</div>
 			</div>
 			{children}
 			</div>

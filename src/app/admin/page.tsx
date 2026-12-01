@@ -175,7 +175,17 @@ function isEditableStudyLesson(value: unknown): value is EditableStudyLesson {
   );
 }
 
-type AdminTab = "approve" | "lesson";
+type AdminTab = "approve" | "lesson" | "live";
+
+type LiveClassSetting = {
+  grade: number;
+  gradeLabel: string;
+  isLive: boolean;
+  meetLink: string;
+  subject: string;
+  topic: string;
+  scheduleText: string;
+};
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
@@ -216,6 +226,11 @@ export default function AdminPage() {
   const [lessonListError, setLessonListError] = useState("");
   const [lessonListMessage, setLessonListMessage] = useState("");
   const [lessonListVersion, setLessonListVersion] = useState(0);
+  const [liveClasses, setLiveClasses] = useState<LiveClassSetting[]>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveSavingGrade, setLiveSavingGrade] = useState<number | null>(null);
+  const [liveMessage, setLiveMessage] = useState("");
+  const [liveError, setLiveError] = useState("");
 
   const studySubsections = getStudySubsections(lessonSubject);
   const selectedStudySubsection =
@@ -448,6 +463,82 @@ export default function AdminPage() {
       active = false;
     };
   }, [activeTab, authenticated, lessonClass, lessonListVersion]);
+
+  useEffect(() => {
+    if (!authenticated || activeTab !== "live") return;
+
+    let active = true;
+    const loadLiveClasses = async () => {
+      setLiveLoading(true);
+      setLiveError("");
+      setLiveMessage("");
+      try {
+        const response = await fetch("/api/admin/live", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "লাইভ ক্লাস লোড করা যায়নি।");
+        }
+        if (!Array.isArray(data.liveClasses)) {
+          throw new Error("লাইভ ক্লাসের ডেটা সঠিক নয়।");
+        }
+        if (active) setLiveClasses(data.liveClasses);
+      } catch (error) {
+        if (active) {
+          setLiveClasses([]);
+          setLiveError(
+            error instanceof Error
+              ? error.message
+              : "লাইভ ক্লাস লোড করা যায়নি।",
+          );
+        }
+      } finally {
+        if (active) setLiveLoading(false);
+      }
+    };
+
+    void loadLiveClasses();
+    return () => {
+      active = false;
+    };
+  }, [activeTab, authenticated]);
+
+  const updateLiveClassField = (
+    grade: number,
+    field: "isLive" | "meetLink" | "subject" | "topic" | "scheduleText",
+    value: boolean | string,
+  ) => {
+    setLiveClasses((current) =>
+      current.map((item) =>
+        item.grade === grade ? { ...item, [field]: value } : item,
+      ),
+    );
+  };
+
+  const saveLiveClass = async (liveClass: LiveClassSetting) => {
+    setLiveSavingGrade(liveClass.grade);
+    setLiveMessage("");
+    setLiveError("");
+    try {
+      const response = await fetch("/api/admin/live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(liveClass),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "লাইভ ক্লাস সেভ করা যায়নি।");
+      }
+      setLiveMessage(data.message || "লাইভ ক্লাস সেভ হয়েছে।");
+    } catch (error) {
+      setLiveError(
+        error instanceof Error
+          ? error.message
+          : "লাইভ ক্লাস সেভ করা যায়নি।",
+      );
+    } finally {
+      setLiveSavingGrade(null);
+    }
+  };
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -844,6 +935,17 @@ export default function AdminPage() {
             }`}
           >
             Add Lesson
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("live")}
+            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+              activeTab === "live"
+                ? "border-red-600 text-red-700"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            লাইভ ক্লাস
           </button>
         </div>
 
@@ -1465,6 +1567,155 @@ export default function AdminPage() {
                 </ul>
               )}
             </section>
+          </section>
+        )}
+
+        {activeTab === "live" && (
+          <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-7">
+            <h2 className="text-lg font-bold text-slate-900">
+              লাইভ ক্লাস পরিচালনা
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              প্রতিটি শ্রেণির Google Meet লিংক, বিষয়, টপিক ও সময় সেট করুন।
+              লাইভ স্ট্যাটাস চালু হলে শিক্ষার্থী পেজে Meet বাটন সক্রিয় হবে।
+            </p>
+
+            {liveMessage && (
+              <p className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                {liveMessage}
+              </p>
+            )}
+            {liveError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              >
+                {liveError}
+              </p>
+            )}
+
+            {liveLoading ? (
+              <p className="mt-5 text-sm text-slate-600">
+                লাইভ ক্লাসের সেটিংস লোড হচ্ছে...
+              </p>
+            ) : (
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                {liveClasses.map((liveClass) => (
+                  <article
+                    key={liveClass.grade}
+                    className="rounded-2xl border border-slate-200 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-bold text-slate-900">
+                        {liveClass.gradeLabel}
+                      </h3>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={liveClass.isLive}
+                          onChange={(event) =>
+                            updateLiveClassField(
+                              liveClass.grade,
+                              "isLive",
+                              event.target.checked,
+                            )
+                          }
+                          className="size-4 accent-red-600"
+                        />
+                        লাইভ
+                      </label>
+                    </div>
+
+                    <div className="mt-4 space-y-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-600">
+                          Google Meet লিংক
+                        </label>
+                        <input
+                          type="url"
+                          value={liveClass.meetLink}
+                          onChange={(event) =>
+                            updateLiveClassField(
+                              liveClass.grade,
+                              "meetLink",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="https://meet.google.com/xxx-yyyy-zzz"
+                          className="w-full rounded-lg border px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-slate-600">
+                            বিষয়
+                          </label>
+                          <input
+                            type="text"
+                            value={liveClass.subject}
+                            onChange={(event) =>
+                              updateLiveClassField(
+                                liveClass.grade,
+                                "subject",
+                                event.target.value,
+                              )
+                            }
+                            placeholder="যেমন: গণিত"
+                            className="w-full rounded-lg border px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-slate-600">
+                            নির্ধারিত সময়
+                          </label>
+                          <input
+                            type="text"
+                            value={liveClass.scheduleText}
+                            onChange={(event) =>
+                              updateLiveClassField(
+                                liveClass.grade,
+                                "scheduleText",
+                                event.target.value,
+                              )
+                            }
+                            placeholder="যেমন: আজ বিকেল ৫টা"
+                            className="w-full rounded-lg border px-3 py-2 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-600">
+                          পাঠের টপিক
+                        </label>
+                        <input
+                          type="text"
+                          value={liveClass.topic}
+                          onChange={(event) =>
+                            updateLiveClassField(
+                              liveClass.grade,
+                              "topic",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="আজকের পাঠের বিষয়"
+                          className="w-full rounded-lg border px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void saveLiveClass(liveClass)}
+                        disabled={liveSavingGrade === liveClass.grade}
+                        className="w-full rounded-lg bg-[#163d35] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                      >
+                        {liveSavingGrade === liveClass.grade
+                          ? "সেভ হচ্ছে..."
+                          : "সেটিংস সেভ করুন"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         )}
       </div>
