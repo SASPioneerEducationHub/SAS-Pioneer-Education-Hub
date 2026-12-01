@@ -24,6 +24,19 @@ function decodeRouteSubject(value: string): string {
   }
 }
 
+function subjectName(subject: string): string {
+  const names: Record<string, string> = {
+    Mathematics: "গণিত",
+    English: "ইংরেজি",
+    Science: "বিজ্ঞান",
+    Bangla: "বাংলা",
+    BGS: "বাংলাদেশ ও বিশ্ব পরিচয়",
+    Islam: "ইসলাম শিক্ষা",
+    ICT: "তথ্য ও যোগাযোগ প্রযুক্তি",
+  };
+  return names[subject] || subject;
+}
+
 type Lesson = {
   id: string;
   section: "study-note" | "question-bank";
@@ -242,7 +255,7 @@ export default function SubjectLessonsPage() {
             {studentClass || "শ্রেণি"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold text-[#163d35]">
-            {subject} এর পাঠ
+            {subjectName(subject)} এর পাঠ
           </h1>
         </header>
 
@@ -347,7 +360,7 @@ export default function SubjectLessonsPage() {
                   htmlFor="study-chapter"
                   className="mb-1 block text-sm font-semibold text-slate-700"
                 >
-                  অধ্যায় / Chapter
+                  অধ্যায়
                 </label>
                 <select
                   id="study-chapter"
@@ -371,10 +384,10 @@ export default function SubjectLessonsPage() {
                   }}
                   className="w-full rounded-lg border border-[#e4e9e1] bg-white px-3 py-2.5 text-sm text-slate-700"
                 >
-                  <option value="all">সব অধ্যায় / All Chapters</option>
+                  <option value="all">সব অধ্যায়</option>
                   {STUDY_CHAPTERS.map((chapter) => (
                     <option key={chapter} value={chapter}>
-                      অধ্যায় {chapter} / Chapter {chapter}
+                      অধ্যায় {chapter}
                     </option>
                   ))}
                 </select>
@@ -390,12 +403,12 @@ export default function SubjectLessonsPage() {
                 [
                   {
                     space: "free",
-                    label: "Free",
+                    label: "ফ্রি",
                     count: freeLessonCount,
                   },
                   {
                     space: "premium",
-                    label: "Locked / Premium",
+                    label: "লকড / প্রিমিয়াম",
                     count: premiumLessonCount,
                   },
                 ] as const

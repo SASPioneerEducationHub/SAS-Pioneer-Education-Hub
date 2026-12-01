@@ -3,71 +3,71 @@ import Link from "next/link";
 const courses = [
   {
     subject: "Mathematics",
+    name: "গণিত",
     level: "MIDDLE SCHOOL",
-    title: "Maths Made Clear",
-    description:
-      "Build strong foundations in numbers, patterns, and problem-solving.",
-    lessons: "12 lessons",
+    title: "সহজ গণিত",
+    description: "সংখ্যা, ধারা ও সমস্যা সমাধানে শক্ত ভিত্তি গড়ে তুলুন।",
+    lessons: "১২টি পাঠ",
     color: "bg-[#dff2e9] text-[#22634f]",
     mark: "01",
   },
   {
     subject: "English",
+    name: "ইংরেজি",
     level: "ALL LEVELS",
-    title: "English with Confidence",
-    description:
-      "Grow your reading, writing, and communication skills at your pace.",
-    lessons: "16 lessons",
+    title: "আত্মবিশ্বাসে ইংরেজি",
+    description: "নিজের গতিতে পড়া, লেখা ও যোগাযোগের দক্ষতা বাড়ান।",
+    lessons: "১৬টি পাঠ",
     color: "bg-[#fce9d8] text-[#a8532d]",
     mark: "02",
   },
   {
     subject: "Science",
+    name: "বিজ্ঞান",
     level: "MIDDLE SCHOOL",
-    title: "Curious About Science",
-    description:
-      "Explore the world around you through clear ideas and hands-on thinking.",
-    lessons: "10 lessons",
+    title: "কৌতুহলী বিজ্ঞান",
+    description: "সহজ ধারণা ও চিন্তার মাধ্যমে চারপাশের বিশ্বকে জানুন।",
+    lessons: "১০টি পাঠ",
     color: "bg-[#e6e9fb] text-[#4856a1]",
     mark: "03",
   },
   {
     subject: "Bangla",
+    name: "বাংলা",
     level: "LANGUAGE & LITERATURE",
-    title: "Bangla Language & Literature",
-    description:
-      "Strengthen Bangla reading, writing, grammar, and appreciation of literature.",
-    lessons: "12 lessons",
+    title: "বাংলা ভাষা ও সাহিত্য",
+    description: "বাংলা পাঠ, লেখা, ব্যাকরণ ও সাহিত্যচর্চায় দক্ষতা বাড়ান।",
+    lessons: "১২টি পাঠ",
     color: "bg-[#f8e4e8] text-[#a34c5b]",
     mark: "04",
   },
   {
     subject: "BGS",
+    name: "বাংলাদেশ ও বিশ্ব পরিচয়",
     level: "SOCIAL STUDIES",
-    title: "Bangladesh & Global Studies",
-    description:
-      "Explore Bangladesh’s history, culture, geography, society, and global connections.",
-    lessons: "12 lessons",
+    title: "বাংলাদেশ ও বিশ্ব পরিচয়",
+    description: "বাংলাদেশের ইতিহাস, সংস্কৃতি, ভূগোল, সমাজ ও বিশ্বসম্পর্ক জানুন।",
+    lessons: "১২টি পাঠ",
     color: "bg-[#e4edf5] text-[#456680]",
     mark: "05",
   },
   {
     subject: "Islam",
+    name: "ইসলাম শিক্ষা",
     level: "ISLAMIC STUDIES",
-    title: "Islamic Studies",
-    description:
-      "Explore Islamic beliefs, values, history, and practices with care and understanding.",
-    lessons: "12 lessons",
+    title: "ইসলাম শিক্ষা",
+    description: "ইসলামের বিশ্বাস, মূল্যবোধ, ইতিহাস ও অনুশীলন বুঝুন।",
+    lessons: "১২টি পাঠ",
     color: "bg-[#e8f0df] text-[#55713d]",
     mark: "06",
   },
   {
     subject: "ICT",
+    name: "তথ্য ও যোগাযোগ প্রযুক্তি",
     level: "DIGITAL SKILLS",
-    title: "Information & Communication Technology",
-    description:
-      "Build digital confidence with technology fundamentals, coding, and online safety.",
-    lessons: "12 lessons",
+    title: "তথ্য ও যোগাযোগ প্রযুক্তি",
+    description: "প্রযুক্তির মূল ধারণা, কোডিং ও অনলাইন নিরাপত্তা শিখুন।",
+    lessons: "১২টি পাঠ",
     color: "bg-[#e1eef2] text-[#3e6878]",
     mark: "07",
   },
@@ -86,21 +86,18 @@ const courses = [
 const steps = [
   {
     number: "01",
-    title: "Find your starting point",
-    description:
-      "Choose a subject and learning path that feels right for you.",
+    title: "শেখার শুরু খুঁজুন",
+    description: "আপনার পছন্দের বিষয় ও শেখার পথ বেছে নিন।",
   },
   {
     number: "02",
-    title: "Learn one step at a time",
-    description:
-      "Work through clear lessons designed to make progress feel achievable.",
+    title: "একটি করে ধাপ শিখুন",
+    description: "পরিষ্কার পাঠের মাধ্যমে ধাপে ধাপে অগ্রগতি নিশ্চিত করুন।",
   },
   {
     number: "03",
-    title: "See how far you’ve come",
-    description:
-      "Build confidence as new skills turn into lasting understanding.",
+    title: "কতদূর এগিয়েছেন দেখুন",
+    description: "নতুন দক্ষতা অর্জন করে আত্মবিশ্বাস ও গভীর বোঝাপড়া গড়ুন।",
   },
 ];
 
@@ -131,13 +128,13 @@ export default function Home() {
           className="hidden items-center gap-8 text-sm font-medium text-[#52655d] md:flex"
         >
           <a className="transition hover:text-[#163d35]" href="#courses">
-            Courses
+            বিষয়
           </a>
           <a className="transition hover:text-[#163d35]" href="#approach">
-            Our approach
+            আমাদের পদ্ধতি
           </a>
           <a className="transition hover:text-[#163d35]" href="#contact">
-            Contact
+            যোগাযোগ
           </a>
         </nav>
 
@@ -145,9 +142,55 @@ export default function Home() {
           className="rounded-full bg-[#163d35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24584b]"
           href="#courses"
         >
-          Start exploring <span aria-hidden="true">→</span>
+          বিষয় দেখুন <span aria-hidden="true">→</span>
         </a>
       </header>
+
+      <section
+        aria-labelledby="courses-title"
+        className="mx-auto max-w-7xl px-6 pb-10 pt-6 lg:px-10"
+        id="courses"
+      >
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b66b3c]">
+              বিষয় নির্বাচন করুন
+            </p>
+            <h2
+              className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-[#163d35] sm:text-4xl"
+              id="courses-title"
+            >
+              কোন বিষয়ের পাঠ পড়তে চান?
+            </h2>
+          </div>
+        </div>
+
+        <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {courses.map((course) => {
+            const courseHref = `/lessons/${encodeURIComponent(course.subject)}`;
+            return (
+              <Link
+                href={courseHref}
+                key={course.title}
+                aria-label={`বিষয়ের Free ও Premium পাঠ দেখুন: ${course.name}`}
+                className="group rounded-2xl border border-[#e4e9e1] bg-white p-4 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${course.color}`}>
+                    {course.name}
+                  </span>
+                  <span className="text-xs font-medium text-[#a1aaa3]">
+                    {course.mark}
+                  </span>
+                </div>
+                <p className="mt-4 text-xs leading-5 text-[#718078]">
+                  {course.lessons}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       <section
         aria-labelledby="hero-title"
@@ -157,33 +200,32 @@ export default function Home() {
         <div className="relative z-10">
           <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d7e5dc] bg-white/70 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#39705b]">
             <span className="size-2 rounded-full bg-[#e89b57]" />
-            A brighter way to learn
+            শেখার নতুন দিগন্ত
           </p>
           <h1
             className="max-w-2xl text-5xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#163d35] sm:text-6xl lg:text-7xl"
             id="hero-title"
           >
-            Grow curious.
+            কৌতূহলী হন।
             <br />
-            Go <span className="text-[#d77c45]">further.</span>
+            <span className="text-[#d77c45]">আরও এগিয়ে যান।</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-[#64756e]">
-            Learning should open doors. Find clear, encouraging lessons that
-            help you build skills, discover what you love, and move forward with
-            confidence.
+            শেখা নতুন দিগন্ত খুলে দেয়। স্পষ্ট ও উৎসাহজনক পাঠের মাধ্যমে দক্ষতা
+            গড়ে তুলুন, ভালো লাগে এমন বিষয় খুঁজুন এবং আত্মবিশ্বাসের সঙ্গে এগিয়ে যান।
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <a
               className="rounded-full bg-[#163d35] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-[#163d35]/10 transition hover:-translate-y-0.5 hover:bg-[#24584b]"
               href="#courses"
             >
-              Explore courses <span aria-hidden="true">→</span>
+              বিষয়গুলো দেখুন <span aria-hidden="true">→</span>
             </a>
             <a
               className="rounded-full border border-[#cad9d0] px-7 py-4 text-sm font-semibold text-[#294a40] transition hover:bg-white"
               href="#approach"
             >
-              How it works
+              কীভাবে কাজ করে
             </a>
           </div>
           <div className="mt-12 flex items-center gap-4">
@@ -303,9 +345,9 @@ export default function Home() {
       >
         <div className="mx-auto grid max-w-7xl gap-6 px-6 py-7 sm:grid-cols-3 lg:px-10">
           {[
-            ["Learn at your pace", "Clear lessons, no rush"],
-            ["Build real confidence", "Progress you can feel"],
-            ["Keep your curiosity", "Make room to explore"],
+            ["নিজের গতিতে শিখুন", "স্পষ্ট পাঠ, তাড়া নেই"],
+            ["আত্মবিশ্বাস গড়ুন", "লক্ষণীয় অগ্রগতি"],
+            ["কৌতূহল জাগিয়ে রাখুন", "নতুন কিছু জানার সুযোগ"],
           ].map(([title, detail]) => (
             <div
               className="flex items-center justify-center gap-3 text-center sm:justify-start sm:text-left"
@@ -329,75 +371,6 @@ export default function Home() {
       </section>
 
       <section
-        aria-labelledby="courses-title"
-        className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-28"
-        id="courses"
-      >
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b66b3c]">
-              Find your next step
-            </p>
-            <h2
-              className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#163d35] sm:text-4xl"
-              id="courses-title"
-            >
-              Learning starts with a little curiosity.
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-6 text-[#687870]">
-            Explore a few of the paths we’re building. Each one is designed to
-            help you understand more and feel proud of your progress.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {courses.map((course) => {
-            const courseHref = `/lessons/${encodeURIComponent(course.subject)}`;
-            return (
-              <Link
-                href={courseHref}
-                key={course.title}
-                aria-label={`বিষয়ের Free ও Premium পাঠ দেখুন: ${course.title}`}
-                className="group block rounded-3xl border border-[#e4e9e1] bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`rounded-full px-3 py-1.5 text-[10px] font-bold tracking-[0.13em] ${course.color}`}
-                  >
-                    {course.subject}
-                  </span>
-                  <span className="text-sm font-medium text-[#a1aaa3]">
-                    {course.mark}
-                  </span>
-                </div>
-                <p className="mt-7 text-[10px] font-bold tracking-[0.16em] text-[#87948b]">
-                  {course.level}
-                </p>
-                <h3 className="mt-2 text-xl font-semibold text-[#21443a]">
-                  {course.title}
-                </h3>
-                <p className="mt-3 min-h-12 text-sm leading-6 text-[#718078]">
-                  {course.description}
-                </p>
-                <div className="mt-6 flex items-center justify-between border-t border-[#edf0eb] pt-4">
-                  <span className="text-xs font-medium text-[#718078]">
-                    {course.lessons}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="flex size-9 items-center justify-center rounded-full bg-[#f1f5f0] text-[#285043] group-hover:bg-[#163d35] group-hover:text-white"
-                  >
-                    ↗
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section
         aria-labelledby="approach-title"
         className="bg-[#193f37] text-white"
         id="approach"
@@ -405,17 +378,17 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:px-10 lg:py-24">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e6ab74]">
-              Our approach
+              আমাদের পদ্ধতি
             </p>
             <h2
               className="mt-4 max-w-md text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl"
               id="approach-title"
             >
-              Good learning makes you feel ready for what’s next.
+              ভালো শেখা আপনাকে পরের ধাপের জন্য প্রস্তুত করে।
             </h2>
             <p className="mt-5 max-w-md text-sm leading-7 text-[#c2d5cb]">
-              We believe the best progress comes from feeling supported,
-              staying curious, and celebrating the small wins along the way.
+              আমরা বিশ্বাস করি, সহায়তা, কৌতূহল এবং প্রতিটি ছোট সাফল্য উদ্‌যাপনই
+              সবচেয়ে ভালো অগ্রগতির পথ তৈরি করে।
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -454,7 +427,7 @@ export default function Home() {
           </span>
         </a>
         <p className="lg:text-center">
-          Every step forward is worth celebrating.
+          প্রতিটি পদক্ষেপ উদ্‌যাপনের যোগ্য।
         </p>
         <div
           aria-label="Contact options"
@@ -464,7 +437,7 @@ export default function Home() {
             className="rounded-full bg-[#163d35] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#24584b]"
             href="tel:+8801887502818"
           >
-            Call Now
+            কল করুন
           </a>
           <a
             className="rounded-full border border-[#bdd5c7] bg-white px-5 py-3 text-center text-sm font-semibold text-[#39705b] transition hover:border-[#39705b] hover:bg-[#eef5ef]"
