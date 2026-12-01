@@ -26,7 +26,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 
 	const [name, setName] = useState("");
 	const [roll, setRoll] = useState("");
-	const [studentClass, setStudentClass] = useState("Class 5");
+	const [studentClass, setStudentClass] = useState("Class 1");
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
 	const [hasLiveClass, setHasLiveClass] = useState(false);
