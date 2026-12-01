@@ -10,6 +10,7 @@ import {
   STUDY_CHAPTERS,
   SYLLABUS_CLASSES,
   getBanglaOrdinal,
+  getSubjectLabel,
   getStudySubsection,
   getStudySubsections,
   isSyllabusSubject,
@@ -28,16 +29,7 @@ function decodeRouteSubject(value: string): string {
 }
 
 function subjectName(subject: string): string {
-  const names: Record<string, string> = {
-    Mathematics: "গণিত",
-    English: "ইংরেজি",
-    Science: "বিজ্ঞান",
-    Bangla: "বাংলা",
-    BGS: "বাংলাদেশ ও বিশ্ব পরিচয়",
-    Islam: "ইসলাম শিক্ষা",
-    ICT: "তথ্য ও যোগাযোগ প্রযুক্তি",
-  };
-  return names[subject] || subject;
+  return getSubjectLabel(subject);
 }
 
 type Lesson = {
@@ -502,7 +494,7 @@ export default function SubjectLessonsPage() {
                         {lesson.contentEn && (
                           <section className="mb-5 last:mb-0">
                             <h3 className="mb-1 text-sm font-semibold text-slate-800">
-                              English
+                              ইংরেজি
                             </h3>
                             <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
                               {lesson.contentEn}

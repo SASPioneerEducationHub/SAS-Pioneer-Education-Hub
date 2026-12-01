@@ -39,6 +39,20 @@ export function getBanglaOrdinal(value: number): string {
   return names[value - 1] || String(value);
 }
 
+export function getSubjectLabel(subject: string): string {
+  const labels: Record<string, string> = {
+    Mathematics: "গণিত",
+    English: "ইংরেজি",
+    Science: "বিজ্ঞান",
+    Bangla: "বাংলা",
+    BGS: "বাওবি",
+    Islam: "ধর্ম",
+    ICT: "আইসিটি",
+    "সিলেবাস ও বিবিধ": "সিলেবাস ও বিবিধ",
+  };
+  return labels[subject] || subject;
+}
+
 export function isStudyChapter(value: unknown): value is number {
   return (
     typeof value === "number" &&

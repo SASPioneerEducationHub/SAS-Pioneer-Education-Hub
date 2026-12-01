@@ -23,6 +23,7 @@ import {
   STUDY_CHAPTERS,
   SYLLABUS_CLASSES,
   getBanglaOrdinal,
+  getSubjectLabel,
   getStudySubsections,
   isSyllabusSubject,
   isStudyChapter,
@@ -960,14 +961,14 @@ export default function AdminPage() {
                     }}
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
-                    <option>Mathematics</option>
-                    <option>English</option>
-                    <option>Science</option>
-                    <option>Bangla</option>
-                    <option>BGS</option>
-                    <option>Islam</option>
-                    <option>ICT</option>
-                    <option>সিলেবাস ও বিবিধ</option>
+                    <option value="Mathematics">গণিত</option>
+                    <option value="English">ইংরেজি</option>
+                    <option value="Science">বিজ্ঞান</option>
+                    <option value="Bangla">বাংলা</option>
+                    <option value="BGS">বাওবি</option>
+                    <option value="Islam">ধর্ম</option>
+                    <option value="ICT">আইসিটি</option>
+                    <option value="সিলেবাস ও বিবিধ">সিলেবাস ও বিবিধ</option>
                   </select>
                 </div>
               </div>
@@ -1145,7 +1146,7 @@ export default function AdminPage() {
                       setValue: setLessonContentBn,
                     },
                     {
-                      label: "English study note",
+                      label: "ইংরেজি স্টাডি নোট",
                       value: lessonContentEn,
                       setValue: setLessonContentEn,
                     },
@@ -1351,7 +1352,7 @@ export default function AdminPage() {
               <p className="mt-1 text-sm text-slate-600">
                 এখানে নির্বাচিত শ্রেণি, বিষয় ও Study সাব-সেকশনের কনটেন্ট
                 সম্পাদনা বা মুছতে পারবেন। Free/Locked access এখান থেকে নিয়ন্ত্রণ
-                করা যাবে; English সবসময় Locked / Premium থাকবে।
+                করা যাবে; ইংরেজি সবসময় Locked / Premium থাকবে।
               </p>
 
               {lessonListError && (
@@ -1398,7 +1399,7 @@ export default function AdminPage() {
                             {lesson.title}
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
-                            {lesson.subject} · {lesson.module} ·{" "}
+                            {getSubjectLabel(lesson.subject)} · {lesson.module} ·{" "}
                             {lesson.section === "study-note"
                               ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · ${
                                   isSyllabusSubject(lesson.subject)
