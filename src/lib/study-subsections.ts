@@ -62,6 +62,8 @@ export function getSubjectLabel(subject: string): string {
     BGS: "বাওবি",
     Islam: "ধর্ম",
     ICT: "আইসিটি",
+    "বৃত্তি": "বৃত্তি",
+    "প্রাথমিক শিক্ষা পদক": "প্রাথমিক শিক্ষা পদক",
     "আমার পরীক্ষাসমূহ": "আমার পরীক্ষাসমূহ",
     "সিলেবাস ও বিবিধ": "সিলেবাস ও বিবিধ",
   };
@@ -303,6 +305,56 @@ const englishSubsections: StudySubsectionDefinition[] = [
   },
 ];
 
+const scholarshipSubsections: StudySubsectionDefinition[] = [
+  {
+    id: "primary-scholarship",
+    label: "প্রাথমিক বৃত্তি",
+    fields: [
+      field("content", "বৃত্তি প্রস্তুতির বিষয়বস্তু", "প্রাথমিক বৃত্তির বিষয়বস্তু লিখুন"),
+    ],
+  },
+  {
+    id: "junior-scholarship",
+    label: "জুনিয়ন বৃত্তি",
+    fields: [
+      field("content", "বৃত্তি প্রস্তুতির বিষয়বস্তু", "জুনিয়র বৃত্তির বিষয়বস্তু লিখুন"),
+    ],
+  },
+];
+
+const primaryEducationMedalSubsections: StudySubsectionDefinition[] = [
+  {
+    id: "bangla",
+    label: "বাংলা",
+    fields: [field("content", "পাঠের বিষয়বস্তু", "বাংলা বিষয়বস্তু লিখুন")],
+  },
+  {
+    id: "english",
+    label: "ইংরেজি",
+    fields: [field("content", "পাঠের বিষয়বস্তু", "ইংরেজি বিষয়বস্তু লিখুন")],
+  },
+  {
+    id: "mathematics",
+    label: "গণিত",
+    fields: [field("content", "পাঠের বিষয়বস্তু", "গণিত বিষয়বস্তু লিখুন")],
+  },
+  {
+    id: "general-knowledge",
+    label: "সাধারণ জ্ঞান",
+    fields: [field("content", "পাঠের বিষয়বস্তু", "সাধারণ জ্ঞানের বিষয়বস্তু লিখুন")],
+  },
+  {
+    id: "handwriting",
+    label: "হাতের লেখা",
+    fields: [field("content", "পাঠের বিষয়বস্তু", "হাতের লেখা বিষয়বস্তু লিখুন")],
+  },
+  {
+    id: "sports",
+    label: "খেলাধুলা",
+    fields: [field("content", "পাঠের বিষয়বস্তু", "খেলাধুলার বিষয়বস্তু লিখুন")],
+  },
+];
+
 const syllabusSubsections: StudySubsectionDefinition[] = [
   {
     id: "syllabus",
@@ -324,6 +376,12 @@ export function getStudySubsections(
   subject: string,
 ): StudySubsectionDefinition[] {
   const normalized = normalizedSubject(subject);
+  if (normalized === "বৃত্তি") {
+    return scholarshipSubsections;
+  }
+  if (normalized === "প্রাথমিক শিক্ষা পদক") {
+    return primaryEducationMedalSubsections;
+  }
   if (isSyllabusSubject(normalized)) {
     return syllabusSubsections;
   }

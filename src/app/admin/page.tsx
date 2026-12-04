@@ -1307,6 +1307,8 @@ export default function AdminPage() {
                     <option value="Islam">ধর্ম</option>
                     <option value="ICT">আইসিটি</option>
                     <option value="সিলেবাস ও বিবিধ">সিলেবাস ও বিবিধ</option>
+                    <option value="বৃত্তি">বৃত্তি</option>
+                    <option value="প্রাথমিক শিক্ষা পদক">প্রাথমিক শিক্ষা পদক</option>
                     <option value="আমার পরীক্ষাসমূহ">আমার পরীক্ষাসমূহ</option>
                   </select>
                 </div>

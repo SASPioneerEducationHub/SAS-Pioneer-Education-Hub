@@ -86,6 +86,26 @@ const courses = [
     mark: "08",
   },
   {
+    subject: "বৃত্তি",
+    name: "বৃত্তি",
+    level: "SCHOLARSHIP",
+    title: "বৃত্তি",
+    description: "প্রাথমিক ও জুনিয়ন বৃত্তি প্রস্তুতির পাঠ ও অধ্যয়ন উপকরণ।",
+    lessons: "প্রাথমিক ও জুনিয়ন বৃত্তি",
+    color: "bg-[#fff0d8] text-[#946d29]",
+    mark: "09",
+  },
+  {
+    subject: "প্রাথমিক শিক্ষা পদক",
+    name: "প্রাথমিক শিক্ষা পদক",
+    level: "PRIMARY EDUCATION MEDAL",
+    title: "প্রাথমিক শিক্ষা পদক",
+    description: "বাংলা, ইংরেজি, গণিত ও অন্যান্য বিষয়ে প্রস্তুতি।",
+    lessons: "বাংলা, ইংরেজি, গণিত ও অন্যান্য",
+    color: "bg-[#dff0ec] text-[#2f6f63]",
+    mark: "10",
+  },
+  {
     subject: "আমার পরীক্ষাসমূহ",
     name: "আমার পরীক্ষাসমূহ",
     level: "EXAMS",
@@ -93,7 +113,7 @@ const courses = [
     description: "প্রথম থেকে দ্বাদশ শ্রেণির বিষয়ভিত্তিক পরীক্ষা ও লাইভ পরীক্ষা।",
     lessons: "১ম–১২শ শ্রেণি",
     color: "bg-[#fde7e7] text-[#a33d3d]",
-    mark: "09",
+    mark: "11",
   },
 ];
 
