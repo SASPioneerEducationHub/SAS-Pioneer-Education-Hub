@@ -25,7 +25,11 @@ export function getStudentGrade(studentClass: string): number | null {
 
 export function isSyllabusSubject(subject: string): boolean {
   const normalized = subject.trim().toLowerCase();
-  return normalized === "সিলেবাস ও বিবিধ";
+  return (
+    normalized === "সিলেবাস ও বিবিধ" ||
+    normalized === "সিলেবাস ও অন্যান্য" ||
+    normalized === "সিবলেবাস ও অন্যান্য"
+  );
 }
 
 export function getBanglaOrdinal(value: number): string {
@@ -72,6 +76,12 @@ export function getSubjectLabel(subject: string): string {
     "বৃত্তি": "বৃত্তি",
     "প্রাথমিক শিক্ষা পদক": "প্রাথমিক শিক্ষা পদক",
     "নোটিশ": "নোটিশ",
+    "বাংলাদেশের সংস্কৃতি": "বাংলাদেশের সংস্কৃতি",
+    "খোলাধুলা": "খোলাধুলা",
+    "আমার কারিগরি শিক্ষা": "আমার কারিগরি শিক্ষা",
+    "আনন্দময় শিক্ষা": "আনন্দময় শিক্ষা",
+    "সিলেবাস ও অন্যান্য": "সিলেবাস ও অন্যান্য",
+    "সিবলেবাস ও অন্যান্য": "সিবলেবাস ও অন্যান্য",
     "আমার পরীক্ষাসমূহ": "আমার পরীক্ষাসমূহ",
     "সিলেবাস ও বিবিধ": "সিলেবাস ও বিবিধ",
   };

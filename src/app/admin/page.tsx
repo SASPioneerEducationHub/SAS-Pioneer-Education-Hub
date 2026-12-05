@@ -1299,18 +1299,22 @@ export default function AdminPage() {
                     }}
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
-                    <option value="Mathematics">গণিত</option>
-                    <option value="English">ইংরেজি</option>
-                    <option value="Science">বিজ্ঞান</option>
+                    <option value="নোটিশ">নোটিশ</option>
                     <option value="Bangla">বাংলা</option>
+                    <option value="English">ইংরেজি</option>
+                    <option value="Mathematics">গণিত</option>
                     <option value="BGS">বাওবি</option>
+                    <option value="Science">বিজ্ঞান</option>
                     <option value="Islam">ধর্ম</option>
                     <option value="ICT">আইসিটি</option>
-                    <option value="সিলেবাস ও বিবিধ">সিলেবাস ও বিবিধ</option>
+                    <option value="বাংলাদেশের সংস্কৃতি">বাংলাদেশের সংস্কৃতি</option>
+                    <option value="খোলাধুলা">খোলাধুলা</option>
+                    <option value="আমার কারিগরি শিক্ষা">আমার কারিগরি শিক্ষা</option>
+                    <option value="আনন্দময় শিক্ষা">আনন্দময় শিক্ষা</option>
                     <option value="বৃত্তি">বৃত্তি</option>
                     <option value="প্রাথমিক শিক্ষা পদক">প্রাথমিক শিক্ষা পদক</option>
-                    <option value="নোটিশ">নোটিশ</option>
                     <option value="আমার পরীক্ষাসমূহ">আমার পরীক্ষাসমূহ</option>
+                    <option value="সিলেবাস ও অন্যান্য">সিলেবাস ও অন্যান্য</option>
                   </select>
                 </div>
               </div>
