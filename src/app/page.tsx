@@ -145,6 +145,62 @@ const steps = [
   },
 ];
 
+const subjectVisuals: Record<
+  string,
+  { card: string; badge: string; glow: string }
+> = {
+  নোটিশ: {
+    card: "border-[#315ee8]/45 bg-[linear-gradient(145deg,#ffffff,#f4f7ff)] shadow-[0_12px_32px_rgba(49,94,232,0.12)]",
+    badge: "bg-[linear-gradient(135deg,#5d8cff,#315ee8)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.75),0_6px_14px_rgba(49,94,232,.28)]",
+    glow: "bg-[radial-gradient(circle,#86aaf4_0%,transparent_68%)]",
+  },
+  Mathematics: {
+    card: "border-[#20ad78]/45 bg-[linear-gradient(145deg,#ffffff,#effbf5)] shadow-[0_12px_32px_rgba(32,173,120,0.12)]",
+    badge: "bg-[linear-gradient(135deg,#82e9bc,#22b883)] text-[#073e2b] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_6px_14px_rgba(34,184,131,.28)]",
+    glow: "bg-[radial-gradient(circle,#62d9a7_0%,transparent_68%)]",
+  },
+  English: {
+    card: "border-[#e88b2d]/45 bg-[linear-gradient(145deg,#ffffff,#fff8ef)] shadow-[0_12px_32px_rgba(232,139,45,0.12)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#ef8a22] bg-[linear-gradient(135deg,#ffc36f,#ef8a22)] text-[#71320b] shadow-[inset_0_1px_0_rgba(255,255,255,.78),0_6px_14px_rgba(239,138,34,.26)]",
+    glow: "bg-[radial-gradient(circle,#ffb36b_0%,transparent_68%)]",
+  },
+  Science: {
+    card: "border-[#3157c9]/45 bg-[linear-gradient(145deg,#ffffff,#f2f5ff)] shadow-[0_12px_32px_rgba(49,87,201,0.13)]",
+    badge: "bg-[linear-gradient(135deg,#6f96ff,#3157c9)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.75),0_6px_14px_rgba(49,87,201,.28)]",
+    glow: "bg-[radial-gradient(circle,#9daeff_0%,transparent_68%)]",
+  },
+  Bangla: {
+    card: "border-[#df5a72]/45 bg-[linear-gradient(145deg,#ffffff,#fff5f7)] shadow-[0_12px_32px_rgba(223,90,114,0.12)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#dd5068] bg-[linear-gradient(135deg,#ffafbc,#dd5068)] text-[#74192a] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_6px_14px_rgba(221,80,104,.25)]",
+    glow: "bg-[radial-gradient(circle,#ff8fa3_0%,transparent_68%)]",
+  },
+  BGS: {
+    card: "border-[#20a0bd]/45 bg-[linear-gradient(145deg,#ffffff,#effcff)] shadow-[0_12px_32px_rgba(32,160,189,0.12)]",
+    badge: "bg-[linear-gradient(135deg,#79dbe9,#20a0bd)] text-[#123f50] shadow-[inset_0_1px_0_rgba(255,255,255,.82),0_6px_14px_rgba(32,160,189,.25)]",
+    glow: "bg-[radial-gradient(circle,#70bff2_0%,transparent_68%)]",
+  },
+  Islam: {
+    card: "border-[#8f9a32]/45 bg-[linear-gradient(145deg,#ffffff,#f8fbed)] shadow-[0_12px_32px_rgba(84,124,44,0.12)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#568b2b] bg-[linear-gradient(135deg,#c4df72,#568b2b)] text-[#173d16] shadow-[inset_0_1px_0_rgba(255,255,255,.78),0_6px_14px_rgba(86,139,43,.24)]",
+    glow: "bg-[radial-gradient(circle,#a8df70_0%,transparent_68%)]",
+  },
+  ICT: {
+    card: "border-[#1baab6]/45 bg-[linear-gradient(145deg,#ffffff,#effdff)] shadow-[0_12px_32px_rgba(27,170,182,0.13)]",
+    badge: "bg-[linear-gradient(135deg,#73e1eb,#1baab6)] text-[#104e56] shadow-[inset_0_1px_0_rgba(255,255,255,.82),0_6px_14px_rgba(27,170,182,.25)]",
+    glow: "bg-[radial-gradient(circle,#57cddd_0%,transparent_68%)]",
+  },
+};
+
+function getSubjectVisual(subject: string) {
+  return (
+    subjectVisuals[subject] || {
+      card: "border-[#b9cbc1]/70 bg-[linear-gradient(145deg,#ffffff,#f8fbf9)] shadow-[0_12px_32px_rgba(22,61,53,0.09)]",
+      badge: "bg-[linear-gradient(135deg,#d6e4da,#91b0a0)] text-[#163d35] shadow-[inset_0_1px_0_rgba(255,255,255,.85),0_6px_14px_rgba(22,61,53,.14)]",
+      glow: "bg-[radial-gradient(circle,#cbded5_0%,transparent_68%)]",
+    }
+  );
+}
+
 export default function Home() {
   const student = useStudent();
   const [hasLiveClass, setHasLiveClass] = useState(false);
@@ -174,7 +230,7 @@ export default function Home() {
   }, [student]);
 
   return (
-    <main>
+    <main className="min-h-screen bg-[linear-gradient(135deg,#edf9f2_0%,#fffdf3_48%,#eaf6ff_100%)]">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
         <a
           aria-label="SAS Pioneer Education Hub home"
@@ -199,7 +255,7 @@ export default function Home() {
           className="hidden items-center gap-8 text-sm font-medium text-[#52655d] md:flex"
         >
           <Link
-            className="relative flex items-center gap-2 text-[#52655d] transition hover:text-[#163d35]"
+            className="relative flex items-center gap-2 rounded-full border border-[#ff9d9d] bg-[linear-gradient(135deg,#fff8f8,#ffe1e1)] px-4 py-2 text-sm font-bold text-[#a83e3e] shadow-[0_5px_16px_rgba(220,70,70,.14),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:text-[#842828]"
             href="/live"
           >
             লাইভ
@@ -210,13 +266,13 @@ export default function Home() {
             )}
           </Link>
           <Link
-            className="transition hover:text-[#163d35]"
+            className="rounded-full border border-[#d64f50]/30 bg-[linear-gradient(135deg,#fff,#ffeceb)] px-4 py-2 font-bold text-[#a33d3d] shadow-[0_5px_16px_rgba(163,61,61,.12),inset_0_1px_0_rgba(255,255,255,.95)] transition hover:-translate-y-0.5"
             href="/exams"
           >
             পরীক্ষাসমূহ
           </Link>
           <Link
-            className="rounded-full bg-[#e8edf7] px-4 py-2 font-bold text-[#4c5f86] transition hover:bg-[#dce4f2]"
+            className="rounded-full border border-[#315ee8]/35 bg-[linear-gradient(135deg,#789cff,#315ee8)] px-4 py-2 font-bold text-white shadow-[0_7px_18px_rgba(49,94,232,.24),inset_0_1px_0_rgba(255,255,255,.65)] transition hover:-translate-y-0.5"
             href={`/lessons/${encodeURIComponent("নোটিশ")}`}
           >
             নোটিশ
@@ -234,19 +290,19 @@ export default function Home() {
 
         <div className="flex items-center gap-2">
           <Link
-            className="rounded-full bg-[#e8edf7] px-4 py-3 text-sm font-black text-[#4c5f86] transition hover:bg-[#dce4f2]"
+            className="rounded-full border border-[#315ee8]/35 bg-[linear-gradient(135deg,#789cff,#315ee8)] px-4 py-3 text-sm font-black text-white shadow-[0_7px_18px_rgba(49,94,232,.24),inset_0_1px_0_rgba(255,255,255,.65)] transition hover:-translate-y-0.5"
             href={`/lessons/${encodeURIComponent("নোটিশ")}`}
           >
             নোটিশ
           </Link>
           <Link
-            className="rounded-full border border-red-200 bg-white px-3 py-3 text-xs font-bold text-[#a33d3d]"
+            className="rounded-full border border-[#d64f50]/35 bg-[linear-gradient(135deg,#fff,#ffeceb)] px-3 py-3 text-xs font-bold text-[#a33d3d] shadow-[0_6px_16px_rgba(163,61,61,.12),inset_0_1px_0_rgba(255,255,255,.95)] transition hover:-translate-y-0.5"
             href="/exams"
           >
             পরীক্ষাসমূহ
           </Link>
           <Link
-            className="relative rounded-full border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100"
+            className="relative rounded-full border border-[#ff9d9d] bg-[linear-gradient(135deg,#fff8f8,#ffdede)] px-4 py-3 text-sm font-bold text-red-700 shadow-[0_6px_17px_rgba(220,70,70,.16),inset_0_1px_0_rgba(255,255,255,.95)] transition hover:-translate-y-0.5"
             href="/live"
           >
             লাইভ
@@ -290,15 +346,24 @@ export default function Home() {
               course.subject === "আমার পরীক্ষাসমূহ"
                 ? "/exams"
                 : `/lessons/${encodeURIComponent(course.subject)}`;
+            const visual = getSubjectVisual(course.subject);
             return (
               <Link
                 href={courseHref}
                 key={course.title}
                 aria-label={`বিষয়ের Free ও Premium পাঠ দেখুন: ${course.name}`}
-                className="group rounded-2xl border border-[#e4e9e1] bg-white p-4 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
+                className={`group relative isolate overflow-hidden rounded-2xl border-2 p-4 text-left transition duration-300 hover:-translate-y-1.5 hover:scale-[1.015] ${visual.card}`}
               >
-                <div className="flex items-center justify-between">
-                  <span className={`max-w-full rounded-full px-3.5 py-2 text-base font-[900] leading-tight shadow-sm sm:text-lg ${course.color}`}>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -right-7 -top-8 size-24 rounded-full opacity-40 blur-xl ${visual.glow}`}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 top-0 h-8 w-full bg-[linear-gradient(125deg,rgba(255,255,255,.95),rgba(255,255,255,.12)_38%,transparent_60%)]"
+                />
+                <div className="relative flex items-start justify-between gap-2">
+                  <span className={`relative max-w-[82%] rounded-full px-3.5 py-2 text-base font-[900] leading-tight sm:text-lg ${visual.badge}`}>
                     {course.name}
                   </span>
                   <span className="text-xs font-medium text-[#a1aaa3]">
