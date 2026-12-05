@@ -128,18 +128,41 @@ export default function SubjectLessonsPage() {
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(
     null,
   );
+  const [readingPaused, setReadingPaused] = useState(false);
 
   useEffect(() => {
     const preventDefault = (event: Event) => event.preventDefault();
     const preventProtectedKeys = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
+      const isScreenshotShortcut =
+        event.key === "PrintScreen" ||
+        event.key === "Snapshot" ||
+        ((event.ctrlKey || event.metaKey) && event.shiftKey &&
+          ["3", "4", "5", "s", "$", "%"].includes(key)) ||
+        (event.metaKey && ["3", "4", "5"].includes(key)) ||
+        (event.shiftKey && event.metaKey) ||
+        (event.ctrlKey && event.shiftKey && key === "s");
       if (
         event.key === "F12" ||
-        event.key === "PrintScreen" ||
+        isScreenshotShortcut ||
         ((event.ctrlKey || event.metaKey) &&
-          ["a", "c", "u", "s", "p", "x"].includes(key))
+          ["a", "c", "v", "u", "s", "p", "x"].includes(key))
       ) {
         event.preventDefault();
+        event.stopPropagation();
+        if (isScreenshotShortcut) setReadingPaused(true);
+      }
+    };
+    const handleVisibilityChange = () => {
+      setReadingPaused(document.hidden);
+    };
+    const handleBlur = () => setReadingPaused(true);
+    const handleFocus = () => setReadingPaused(false);
+    const handleBeforePrint = (event: Event) => event.preventDefault();
+    const handleClipboard = (event: Event) => {
+      event.preventDefault();
+      if (event instanceof ClipboardEvent && event.clipboardData) {
+        event.clipboardData.clearData();
       }
     };
 
@@ -150,6 +173,11 @@ export default function SubjectLessonsPage() {
     document.addEventListener("dragstart", preventDefault);
     document.addEventListener("selectstart", preventDefault);
     document.addEventListener("keydown", preventProtectedKeys);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("beforeprint", handleBeforePrint);
+    window.addEventListener("blur", handleBlur);
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("copy", handleClipboard);
 
     return () => {
       document.removeEventListener("copy", preventDefault);
@@ -159,6 +187,11 @@ export default function SubjectLessonsPage() {
       document.removeEventListener("dragstart", preventDefault);
       document.removeEventListener("selectstart", preventDefault);
       document.removeEventListener("keydown", preventProtectedKeys);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("beforeprint", handleBeforePrint);
+      window.removeEventListener("blur", handleBlur);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("copy", handleClipboard);
     };
   }, []);
 
@@ -270,6 +303,23 @@ export default function SubjectLessonsPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-10">
+      {readingPaused && (
+        <div
+          role="alert"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 px-6 text-center"
+        >
+          <div className="rounded-2xl border border-white/20 bg-slate-900 px-6 py-5 text-white shadow-2xl">
+            <p className="text-lg font-bold">পাঠের অংশটুকু সাময়িকভাবে আড়াল করা হয়েছে</p>
+            <button
+              type="button"
+              onClick={() => setReadingPaused(false)}
+              className="mt-4 rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950"
+            >
+              আবার পড়া শুরু করুন
+            </button>
+          </div>
+        </div>
+      )}
       <div className="protected-reading mx-auto max-w-4xl">
         <Link
           href="/#courses"

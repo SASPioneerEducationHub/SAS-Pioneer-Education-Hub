@@ -33,6 +33,10 @@ html {
   -webkit-touch-callout: none;
 }
 
+.protected-reading {
+  -webkit-text-size-adjust: 100%;
+}
+
 .protected-reading img,
 .protected-reading [draggable="true"] {
   -webkit-user-drag: none;
@@ -48,4 +52,11 @@ html {
   background-size: 24px 24px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+@media print {
+  .protected-reading,
+  .protected-reading * {
+    visibility: hidden !important;
+  }
 }
