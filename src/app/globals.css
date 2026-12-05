@@ -25,3 +25,27 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+.protected-reading,
+.protected-reading * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.protected-reading img,
+.protected-reading [draggable="true"] {
+  -webkit-user-drag: none;
+  user-drag: none;
+  pointer-events: auto;
+}
+
+.pdf-page {
+  min-height: 620px;
+  background-image:
+    linear-gradient(rgba(22, 61, 53, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 61, 53, 0.018) 1px, transparent 1px);
+  background-size: 24px 24px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}

@@ -130,6 +130,39 @@ export default function SubjectLessonsPage() {
   );
 
   useEffect(() => {
+    const preventDefault = (event: Event) => event.preventDefault();
+    const preventProtectedKeys = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (
+        event.key === "F12" ||
+        event.key === "PrintScreen" ||
+        ((event.ctrlKey || event.metaKey) &&
+          ["a", "c", "u", "s", "p", "x"].includes(key))
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    document.addEventListener("copy", preventDefault);
+    document.addEventListener("cut", preventDefault);
+    document.addEventListener("paste", preventDefault);
+    document.addEventListener("contextmenu", preventDefault);
+    document.addEventListener("dragstart", preventDefault);
+    document.addEventListener("selectstart", preventDefault);
+    document.addEventListener("keydown", preventProtectedKeys);
+
+    return () => {
+      document.removeEventListener("copy", preventDefault);
+      document.removeEventListener("cut", preventDefault);
+      document.removeEventListener("paste", preventDefault);
+      document.removeEventListener("contextmenu", preventDefault);
+      document.removeEventListener("dragstart", preventDefault);
+      document.removeEventListener("selectstart", preventDefault);
+      document.removeEventListener("keydown", preventProtectedKeys);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!studentId || !studentClass) return;
 
     const controller = new AbortController();
@@ -237,7 +270,7 @@ export default function SubjectLessonsPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-4xl">
+      <div className="protected-reading mx-auto max-w-4xl">
         <Link
           href="/#courses"
           className="text-sm font-semibold text-[#39705b] hover:underline"
@@ -454,7 +487,7 @@ export default function SubjectLessonsPage() {
                 {visibleLessons.map((lesson) => (
               <article
                 key={lesson.id}
-                className="rounded-2xl border border-[#e4e9e1] bg-white p-5 sm:p-7"
+                className="pdf-page rounded-sm border border-slate-200 bg-white p-6 shadow-[0_8px_28px_rgba(22,61,53,0.10)] sm:p-10"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -483,13 +516,13 @@ export default function SubjectLessonsPage() {
                 ) : (
                   <div className="mt-4 space-y-5">
                     {lesson.section === "study-note" ? (
-                      <section className="rounded-xl bg-slate-50 p-4">
+                      <section className="rounded-none border-y border-slate-200 bg-white px-1 py-5 sm:px-3">
                         {lesson.contentBn && (
                           <section className="mb-5 last:mb-0">
                             <h3 className="mb-1 text-sm font-semibold text-slate-800">
                               বাংলা
                             </h3>
-                            <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                            <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
                               {lesson.contentBn}
                             </p>
                           </section>
@@ -499,7 +532,7 @@ export default function SubjectLessonsPage() {
                             <h3 className="mb-1 text-sm font-semibold text-slate-800">
                               ইংরেজি
                             </h3>
-                            <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                            <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
                               {lesson.contentEn}
                             </p>
                           </section>
@@ -522,14 +555,14 @@ export default function SubjectLessonsPage() {
                                   <h3 className="mb-1 text-sm font-semibold text-slate-800">
                                     {label}
                                   </h3>
-                                  <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                                  <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
                                     {value}
                                   </p>
                                 </section>
                               );
                             })}
                         {lesson.content && (
-                          <p className="mb-5 whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                          <p className="mb-5 whitespace-pre-wrap text-base leading-8 text-slate-800">
                             {lesson.content}
                           </p>
                         )}
@@ -542,6 +575,7 @@ export default function SubjectLessonsPage() {
                                 onClick={() => setSelectedImageUrl(url)}
                                 aria-label={`নোটের ছবি ${index + 1} বড় করে দেখুন`}
                                 className="overflow-hidden rounded-lg border bg-white"
+                                onContextMenu={(event) => event.preventDefault()}
                               >
                                 <Image
                                   src={url}
@@ -549,6 +583,7 @@ export default function SubjectLessonsPage() {
                                   width={280}
                                   height={200}
                                   unoptimized
+                                  draggable={false}
                                   className="h-40 w-56 object-contain"
                                 />
                               </button>
@@ -557,7 +592,7 @@ export default function SubjectLessonsPage() {
                         )}
                       </section>
                     ) : lesson.questionBank ? (
-                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                      <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
                         {lesson.questionBank}
                       </p>
                     ) : null}
@@ -595,6 +630,8 @@ export default function SubjectLessonsPage() {
             width={1600}
             height={1200}
             unoptimized
+            draggable={false}
+            onContextMenu={(event) => event.preventDefault()}
             onClick={(event) => event.stopPropagation()}
             className="max-h-[85vh] w-auto max-w-[92vw] object-contain"
           />
