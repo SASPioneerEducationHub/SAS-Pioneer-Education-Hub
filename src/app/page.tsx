@@ -6,6 +6,16 @@ import { useStudent } from "@/app/components/StudentGate";
 
 const courses = [
   {
+    subject: "নোটিশ",
+    name: "নোটিশ",
+    level: "NOTICES",
+    title: "নোটিশ",
+    description: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক নোটিশ দেখুন।",
+    lessons: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক",
+    color: "bg-[#e8edf7] text-[#4c5f86]",
+    mark: "01",
+  },
+  {
     subject: "Mathematics",
     name: "গণিত",
     level: "MIDDLE SCHOOL",
@@ -13,7 +23,7 @@ const courses = [
     description: "সংখ্যা, ধারা ও সমস্যা সমাধানে শক্ত ভিত্তি গড়ে তুলুন।",
     lessons: "১২টি পাঠ",
     color: "bg-[#dff2e9] text-[#22634f]",
-    mark: "01",
+    mark: "02",
   },
   {
     subject: "English",
@@ -23,7 +33,7 @@ const courses = [
     description: "নিজের গতিতে পড়া, লেখা ও যোগাযোগের দক্ষতা বাড়ান।",
     lessons: "১৬টি পাঠ",
     color: "bg-[#fce9d8] text-[#a8532d]",
-    mark: "02",
+    mark: "03",
   },
   {
     subject: "Science",
@@ -33,7 +43,7 @@ const courses = [
     description: "সহজ ধারণা ও চিন্তার মাধ্যমে চারপাশের বিশ্বকে জানুন।",
     lessons: "১০টি পাঠ",
     color: "bg-[#e6e9fb] text-[#4856a1]",
-    mark: "03",
+    mark: "04",
   },
   {
     subject: "Bangla",
@@ -43,7 +53,7 @@ const courses = [
     description: "বাংলা পাঠ, লেখা, ব্যাকরণ ও সাহিত্যচর্চায় দক্ষতা বাড়ান।",
     lessons: "১২টি পাঠ",
     color: "bg-[#f8e4e8] text-[#a34c5b]",
-    mark: "04",
+    mark: "05",
   },
   {
     subject: "BGS",
@@ -53,7 +63,7 @@ const courses = [
     description: "বাংলাদেশের ইতিহাস, সংস্কৃতি, ভূগোল, সমাজ ও বিশ্বসম্পর্ক জানুন।",
     lessons: "১২টি পাঠ",
     color: "bg-[#e4edf5] text-[#456680]",
-    mark: "05",
+    mark: "06",
   },
   {
     subject: "Islam",
@@ -63,7 +73,7 @@ const courses = [
     description: "ইসলামের বিশ্বাস, মূল্যবোধ, ইতিহাস ও অনুশীলন বুঝুন।",
     lessons: "১২টি পাঠ",
     color: "bg-[#e8f0df] text-[#55713d]",
-    mark: "06",
+    mark: "07",
   },
   {
     subject: "ICT",
@@ -73,7 +83,7 @@ const courses = [
     description: "প্রযুক্তির মূল ধারণা, কোডিং ও অনলাইন নিরাপত্তা শিখুন।",
     lessons: "১২টি পাঠ",
     color: "bg-[#e1eef2] text-[#3e6878]",
-    mark: "07",
+    mark: "08",
   },
   {
     subject: "সিলেবাস ও বিবিধ",
@@ -83,7 +93,7 @@ const courses = [
       "সিলেবাস, অতিরিক্ত নোট, প্রয়োজনীয় তথ্য ও অন্যান্য শিক্ষাসামগ্রী।",
     lessons: "সিলেবাস, নোট ও অন্যান্য",
     color: "bg-[#f0e9fb] text-[#71519b]",
-    mark: "08",
+    mark: "09",
   },
   {
     subject: "বৃত্তি",
@@ -93,7 +103,7 @@ const courses = [
     description: "প্রাথমিক ও জুনিয়ন বৃত্তি প্রস্তুতির পাঠ ও অধ্যয়ন উপকরণ।",
     lessons: "প্রাথমিক ও জুনিয়ন বৃত্তি",
     color: "bg-[#fff0d8] text-[#946d29]",
-    mark: "09",
+    mark: "10",
   },
   {
     subject: "প্রাথমিক শিক্ষা পদক",
@@ -103,17 +113,7 @@ const courses = [
     description: "বাংলা, ইংরেজি, গণিত ও অন্যান্য বিষয়ে প্রস্তুতি।",
     lessons: "বাংলা, ইংরেজি, গণিত ও অন্যান্য",
     color: "bg-[#dff0ec] text-[#2f6f63]",
-    mark: "10",
-  },
-  {
-    subject: "নোটিশ",
-    name: "নোটিশ",
-    level: "NOTICES",
-    title: "নোটিশ",
-    description: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক নোটিশ দেখুন।",
-    lessons: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক",
-    color: "bg-[#e8edf7] text-[#4c5f86]",
-    mark: "12",
+    mark: "11",
   },
   {
     subject: "আমার পরীক্ষাসমূহ",
@@ -215,6 +215,12 @@ export default function Home() {
           >
             পরীক্ষাসমূহ
           </Link>
+          <Link
+            className="rounded-full bg-[#e8edf7] px-4 py-2 font-bold text-[#4c5f86] transition hover:bg-[#dce4f2]"
+            href={`/lessons/${encodeURIComponent("নোটিশ")}`}
+          >
+            নোটিশ
+          </Link>
           <a className="transition hover:text-[#163d35]" href="#courses">
             বিষয়
           </a>
@@ -227,6 +233,12 @@ export default function Home() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            className="rounded-full bg-[#e8edf7] px-4 py-3 text-sm font-black text-[#4c5f86] transition hover:bg-[#dce4f2]"
+            href={`/lessons/${encodeURIComponent("নোটিশ")}`}
+          >
+            নোটিশ
+          </Link>
           <Link
             className="rounded-full border border-red-200 bg-white px-3 py-3 text-xs font-bold text-[#a33d3d]"
             href="/exams"
@@ -286,7 +298,7 @@ export default function Home() {
                 className="group rounded-2xl border border-[#e4e9e1] bg-white p-4 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
               >
                 <div className="flex items-center justify-between">
-                  <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${course.color}`}>
+                  <span className={`max-w-full rounded-full px-3.5 py-2 text-base font-black leading-tight sm:text-lg ${course.color}`}>
                     {course.name}
                   </span>
                   <span className="text-xs font-medium text-[#a1aaa3]">
