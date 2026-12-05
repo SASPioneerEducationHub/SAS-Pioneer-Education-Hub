@@ -12,7 +12,7 @@ const courses = [
     title: "নোটিশ",
     description: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক নোটিশ দেখুন।",
     lessons: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক",
-    color: "bg-[#e8edf7] text-[#4c5f86]",
+    color: "bg-[#86aaf4] text-[#1d3d82]",
     mark: "01",
   },
   {
@@ -22,7 +22,7 @@ const courses = [
     title: "সহজ গণিত",
     description: "সংখ্যা, ধারা ও সমস্যা সমাধানে শক্ত ভিত্তি গড়ে তুলুন।",
     lessons: "১২টি পাঠ",
-    color: "bg-[#dff2e9] text-[#22634f]",
+    color: "bg-[#62d9a7] text-[#083f2e]",
     mark: "02",
   },
   {
@@ -32,7 +32,7 @@ const courses = [
     title: "আত্মবিশ্বাসে ইংরেজি",
     description: "নিজের গতিতে পড়া, লেখা ও যোগাযোগের দক্ষতা বাড়ান।",
     lessons: "১৬টি পাঠ",
-    color: "bg-[#fce9d8] text-[#a8532d]",
+    color: "bg-[#ffb36b] text-[#71320b]",
     mark: "03",
   },
   {
@@ -42,7 +42,7 @@ const courses = [
     title: "কৌতুহলী বিজ্ঞান",
     description: "সহজ ধারণা ও চিন্তার মাধ্যমে চারপাশের বিশ্বকে জানুন।",
     lessons: "১০টি পাঠ",
-    color: "bg-[#e6e9fb] text-[#4856a1]",
+    color: "bg-[#9daeff] text-[#26358a]",
     mark: "04",
   },
   {
@@ -52,7 +52,7 @@ const courses = [
     title: "বাংলা ভাষা ও সাহিত্য",
     description: "বাংলা পাঠ, লেখা, ব্যাকরণ ও সাহিত্যচর্চায় দক্ষতা বাড়ান।",
     lessons: "১২টি পাঠ",
-    color: "bg-[#f8e4e8] text-[#a34c5b]",
+    color: "bg-[#ff8fa3] text-[#74192a]",
     mark: "05",
   },
   {
@@ -62,7 +62,7 @@ const courses = [
     title: "বাংলাদেশ ও বিশ্ব পরিচয়",
     description: "বাংলাদেশের ইতিহাস, সংস্কৃতি, ভূগোল, সমাজ ও বিশ্বসম্পর্ক জানুন।",
     lessons: "১২টি পাঠ",
-    color: "bg-[#e4edf5] text-[#456680]",
+    color: "bg-[#70bff2] text-[#174d70]",
     mark: "06",
   },
   {
@@ -72,7 +72,7 @@ const courses = [
     title: "ইসলাম শিক্ষা",
     description: "ইসলামের বিশ্বাস, মূল্যবোধ, ইতিহাস ও অনুশীলন বুঝুন।",
     lessons: "১২টি পাঠ",
-    color: "bg-[#e8f0df] text-[#55713d]",
+    color: "bg-[#a8df70] text-[#365f16]",
     mark: "07",
   },
   {
@@ -82,7 +82,7 @@ const courses = [
     title: "তথ্য ও যোগাযোগ প্রযুক্তি",
     description: "প্রযুক্তির মূল ধারণা, কোডিং ও অনলাইন নিরাপত্তা শিখুন।",
     lessons: "১২টি পাঠ",
-    color: "bg-[#e1eef2] text-[#3e6878]",
+    color: "bg-[#57cddd] text-[#155862]",
     mark: "08",
   },
   {
@@ -92,7 +92,7 @@ const courses = [
     description:
       "সিলেবাস, অতিরিক্ত নোট, প্রয়োজনীয় তথ্য ও অন্যান্য শিক্ষাসামগ্রী।",
     lessons: "সিলেবাস, নোট ও অন্যান্য",
-    color: "bg-[#f0e9fb] text-[#71519b]",
+    color: "bg-[#c79bf5] text-[#53256f]",
     mark: "09",
   },
   {
@@ -102,7 +102,7 @@ const courses = [
     title: "বৃত্তি",
     description: "প্রাথমিক ও জুনিয়ন বৃত্তি প্রস্তুতির পাঠ ও অধ্যয়ন উপকরণ।",
     lessons: "প্রাথমিক ও জুনিয়ন বৃত্তি",
-    color: "bg-[#fff0d8] text-[#946d29]",
+    color: "bg-[#ffd45c] text-[#795400]",
     mark: "10",
   },
   {
@@ -112,7 +112,7 @@ const courses = [
     title: "প্রাথমিক শিক্ষা পদক",
     description: "বাংলা, ইংরেজি, গণিত ও অন্যান্য বিষয়ে প্রস্তুতি।",
     lessons: "বাংলা, ইংরেজি, গণিত ও অন্যান্য",
-    color: "bg-[#dff0ec] text-[#2f6f63]",
+    color: "bg-[#5fd6c4] text-[#145c50]",
     mark: "11",
   },
   {
@@ -122,7 +122,7 @@ const courses = [
     title: "আমার পরীক্ষাসমূহ",
     description: "প্রথম থেকে দ্বাদশ শ্রেণির বিষয়ভিত্তিক পরীক্ষা ও লাইভ পরীক্ষা।",
     lessons: "১ম–১২শ শ্রেণি",
-    color: "bg-[#fde7e7] text-[#a33d3d]",
+    color: "bg-[#ff7f7f] text-[#7e1e1e]",
     mark: "11",
   },
 ];
@@ -298,7 +298,7 @@ export default function Home() {
                 className="group rounded-2xl border border-[#e4e9e1] bg-white p-4 text-left transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#163d35]/[0.06]"
               >
                 <div className="flex items-center justify-between">
-                  <span className={`max-w-full rounded-full px-3.5 py-2 text-base font-black leading-tight sm:text-lg ${course.color}`}>
+                  <span className={`max-w-full rounded-full px-3.5 py-2 text-base font-[900] leading-tight shadow-sm sm:text-lg ${course.color}`}>
                     {course.name}
                   </span>
                   <span className="text-xs font-medium text-[#a1aaa3]">
