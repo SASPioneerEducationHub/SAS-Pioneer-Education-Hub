@@ -190,43 +190,43 @@ const subjectVisuals: Record<
   { card: string; badge: string; glow: string }
 > = {
   নোটিশ: {
-    card: "border-[#315ee8]/45 bg-[linear-gradient(145deg,#ffffff,#f4f7ff)] shadow-[0_12px_32px_rgba(49,94,232,0.12)]",
-    badge: "bg-[linear-gradient(135deg,#5d8cff,#315ee8)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.75),0_6px_14px_rgba(49,94,232,.28)]",
+    card: "border-[#315ee8]/70 bg-[linear-gradient(145deg,#ffffff,#edf2ff)] shadow-[0_14px_38px_rgba(49,94,232,0.24),0_0_20px_rgba(93,140,255,0.12)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.65),transparent)] bg-[linear-gradient(135deg,#78a1ff_0%,#315ee8_70%,#2446b8_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(49,94,232,.38)]",
     glow: "bg-[radial-gradient(circle,#86aaf4_0%,transparent_68%)]",
   },
   Mathematics: {
-    card: "border-[#20ad78]/45 bg-[linear-gradient(145deg,#ffffff,#effbf5)] shadow-[0_12px_32px_rgba(32,173,120,0.12)]",
-    badge: "bg-[linear-gradient(135deg,#82e9bc,#22b883)] text-[#073e2b] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_6px_14px_rgba(34,184,131,.28)]",
+    card: "border-[#20ad78]/70 bg-[linear-gradient(145deg,#ffffff,#eafff4)] shadow-[0_14px_38px_rgba(32,173,120,0.22),0_0_20px_rgba(98,217,167,0.14)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.72),transparent)] bg-[linear-gradient(135deg,#91efc6_0%,#22b883_70%,#13855a_100%)] text-[#073e2b] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(34,184,131,.38)]",
     glow: "bg-[radial-gradient(circle,#62d9a7_0%,transparent_68%)]",
   },
   English: {
-    card: "border-[#e88b2d]/45 bg-[linear-gradient(145deg,#ffffff,#fff8ef)] shadow-[0_12px_32px_rgba(232,139,45,0.12)]",
-    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#ef8a22] bg-[linear-gradient(135deg,#ffc36f,#ef8a22)] text-[#71320b] shadow-[inset_0_1px_0_rgba(255,255,255,.78),0_6px_14px_rgba(239,138,34,.26)]",
+    card: "border-[#e88b2d]/70 bg-[linear-gradient(145deg,#ffffff,#fff4e3)] shadow-[0_14px_38px_rgba(232,139,45,0.22),0_0_20px_rgba(255,179,107,0.15)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#ef8a22] after:absolute after:left-3 after:top-1 after:h-[40%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.75),transparent)] bg-[linear-gradient(135deg,#ffd98a_0%,#ef8a22_72%,#c56b12_100%)] text-[#71320b] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(239,138,34,.36)]",
     glow: "bg-[radial-gradient(circle,#ffb36b_0%,transparent_68%)]",
   },
   Science: {
-    card: "border-[#3157c9]/45 bg-[linear-gradient(145deg,#ffffff,#f2f5ff)] shadow-[0_12px_32px_rgba(49,87,201,0.13)]",
-    badge: "bg-[linear-gradient(135deg,#6f96ff,#3157c9)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.75),0_6px_14px_rgba(49,87,201,.28)]",
+    card: "border-[#3157c9]/70 bg-[linear-gradient(145deg,#ffffff,#edf1ff)] shadow-[0_14px_38px_rgba(49,87,201,0.24),0_0_20px_rgba(111,150,255,0.14)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.65),transparent)] bg-[linear-gradient(135deg,#779fff_0%,#3157c9_72%,#203d9a_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(49,87,201,.38)]",
     glow: "bg-[radial-gradient(circle,#9daeff_0%,transparent_68%)]",
   },
   Bangla: {
-    card: "border-[#df5a72]/45 bg-[linear-gradient(145deg,#ffffff,#fff5f7)] shadow-[0_12px_32px_rgba(223,90,114,0.12)]",
-    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#dd5068] bg-[linear-gradient(135deg,#ffafbc,#dd5068)] text-[#74192a] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_6px_14px_rgba(221,80,104,.25)]",
+    card: "border-[#df5a72]/70 bg-[linear-gradient(145deg,#ffffff,#fff0f3)] shadow-[0_14px_38px_rgba(223,90,114,0.22),0_0_20px_rgba(255,143,163,0.14)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#dd5068] after:absolute after:left-3 after:top-1 after:h-[40%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.78),transparent)] bg-[linear-gradient(135deg,#ffc0ca_0%,#df5a72_72%,#bd3650_100%)] text-[#74192a] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(221,80,104,.36)]",
     glow: "bg-[radial-gradient(circle,#ff8fa3_0%,transparent_68%)]",
   },
   BGS: {
-    card: "border-[#20a0bd]/45 bg-[linear-gradient(145deg,#ffffff,#effcff)] shadow-[0_12px_32px_rgba(32,160,189,0.12)]",
-    badge: "bg-[linear-gradient(135deg,#79dbe9,#20a0bd)] text-[#123f50] shadow-[inset_0_1px_0_rgba(255,255,255,.82),0_6px_14px_rgba(32,160,189,.25)]",
+    card: "border-[#20a0bd]/70 bg-[linear-gradient(145deg,#ffffff,#eafaFF)] shadow-[0_14px_38px_rgba(32,160,189,0.23),0_0_20px_rgba(112,191,242,0.16)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.78),transparent)] bg-[linear-gradient(135deg,#91e7f2_0%,#20a0bd_72%,#14758e_100%)] text-[#123f50] shadow-[inset_0_1px_0_rgba(255,255,255,.92),0_7px_16px_rgba(32,160,189,.36)]",
     glow: "bg-[radial-gradient(circle,#70bff2_0%,transparent_68%)]",
   },
   Islam: {
-    card: "border-[#8f9a32]/45 bg-[linear-gradient(145deg,#ffffff,#f8fbed)] shadow-[0_12px_32px_rgba(84,124,44,0.12)]",
-    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#568b2b] bg-[linear-gradient(135deg,#c4df72,#568b2b)] text-[#173d16] shadow-[inset_0_1px_0_rgba(255,255,255,.78),0_6px_14px_rgba(86,139,43,.24)]",
+    card: "border-[#71882e]/70 bg-[linear-gradient(145deg,#ffffff,#f5fadf)] shadow-[0_14px_38px_rgba(113,136,46,0.22),0_0_20px_rgba(168,223,112,0.14)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#568b2b] after:absolute after:left-3 after:top-1 after:h-[40%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.72),transparent)] bg-[linear-gradient(135deg,#d2e87f_0%,#568b2b_72%,#355f1c_100%)] text-[#173d16] shadow-[inset_0_1px_0_rgba(255,255,255,.88),0_7px_16px_rgba(86,139,43,.34)]",
     glow: "bg-[radial-gradient(circle,#a8df70_0%,transparent_68%)]",
   },
   ICT: {
-    card: "border-[#1baab6]/45 bg-[linear-gradient(145deg,#ffffff,#effdff)] shadow-[0_12px_32px_rgba(27,170,182,0.13)]",
-    badge: "bg-[linear-gradient(135deg,#73e1eb,#1baab6)] text-[#104e56] shadow-[inset_0_1px_0_rgba(255,255,255,.82),0_6px_14px_rgba(27,170,182,.25)]",
+    card: "border-[#1baab6]/70 bg-[linear-gradient(145deg,#ffffff,#eafbff)] shadow-[0_14px_38px_rgba(27,170,182,0.24),0_0_20px_rgba(87,205,221,0.16)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.82),transparent)] bg-[linear-gradient(135deg,#93f0f5_0%,#1baab6_72%,#117d86_100%)] text-[#104e56] shadow-[inset_0_1px_0_rgba(255,255,255,.92),0_7px_16px_rgba(27,170,182,.36)]",
     glow: "bg-[radial-gradient(circle,#57cddd_0%,transparent_68%)]",
   },
   "বাংলাদেশের সংস্কৃতি": {
@@ -297,7 +297,8 @@ export default function Home() {
           className="flex items-center gap-3"
           href="#home"
         >
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-[#163d35] text-sm font-bold tracking-wide text-white">
+          <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-2xl border border-[#b6dcca] bg-[linear-gradient(145deg,#245f50,#163d35)] text-sm font-black tracking-wide text-white shadow-[0_8px_20px_rgba(22,61,53,.24),inset_0_1px_0_rgba(255,255,255,.38)]">
+            <span aria-hidden="true" className="absolute left-1 right-1 top-0 h-1/2 rounded-t-xl bg-[linear-gradient(180deg,rgba(255,255,255,.24),transparent)]" />
             SAS
           </span>
           <span className="leading-tight">
@@ -412,7 +413,7 @@ export default function Home() {
                 href={courseHref}
                 key={course.title}
                 aria-label={`বিষয়ের Free ও Premium পাঠ দেখুন: ${course.name}`}
-                className={`group relative isolate overflow-hidden rounded-2xl border-2 p-4 text-left transition duration-300 hover:-translate-y-1.5 hover:scale-[1.015] ${visual.card}`}
+                className={`group relative isolate overflow-hidden rounded-2xl border-2 p-4 text-left transition duration-300 hover:-translate-y-2 hover:scale-[1.018] ${visual.card}`}
               >
                 <span
                   aria-hidden="true"
@@ -422,8 +423,16 @@ export default function Home() {
                   aria-hidden="true"
                   className="pointer-events-none absolute left-0 top-0 h-8 w-full bg-[linear-gradient(125deg,rgba(255,255,255,.95),rgba(255,255,255,.12)_38%,transparent_60%)]"
                 />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 top-12 size-2 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,.95)] opacity-80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-8 top-8 h-1 w-5 rotate-45 rounded-full bg-white/75 blur-[1px]"
+                />
                 <div className="relative flex items-start justify-between gap-2">
-                  <span className={`relative max-w-[82%] rounded-full px-3.5 py-2 text-base font-[900] leading-tight sm:text-lg ${visual.badge}`}>
+                  <span className={`relative isolate max-w-[82%] overflow-visible rounded-full px-3.5 py-2 text-base font-[900] leading-tight sm:text-lg ${visual.badge}`}>
                     {course.name}
                   </span>
                   <span className="text-xs font-medium text-[#a1aaa3]">
