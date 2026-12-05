@@ -190,43 +190,43 @@ const subjectVisuals: Record<
   { card: string; badge: string; glow: string }
 > = {
   নোটিশ: {
-    card: "border-[#315ee8]/70 bg-[linear-gradient(145deg,#ffffff,#edf2ff)] shadow-[0_14px_38px_rgba(49,94,232,0.24),0_0_20px_rgba(93,140,255,0.12)]",
-    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.65),transparent)] bg-[linear-gradient(135deg,#78a1ff_0%,#315ee8_70%,#2446b8_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(49,94,232,.38)]",
+    card: "border-[#2457e6]/85 bg-[linear-gradient(145deg,#fffef8,#eff4ff)] shadow-[0_16px_42px_rgba(36,87,230,0.28),0_0_24px_rgba(59,130,246,0.18),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[48%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.82),transparent)] bg-[linear-gradient(135deg,#75a6ff_0%,#2457e6_58%,#12309e_100%)] text-white ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.75),0_8px_18px_rgba(36,87,230,.48)]",
     glow: "bg-[radial-gradient(circle,#86aaf4_0%,transparent_68%)]",
   },
   Mathematics: {
-    card: "border-[#20ad78]/70 bg-[linear-gradient(145deg,#ffffff,#eafff4)] shadow-[0_14px_38px_rgba(32,173,120,0.22),0_0_20px_rgba(98,217,167,0.14)]",
-    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.72),transparent)] bg-[linear-gradient(135deg,#91efc6_0%,#22b883_70%,#13855a_100%)] text-[#073e2b] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(34,184,131,.38)]",
+    card: "border-[#10a85f]/85 bg-[linear-gradient(145deg,#fffef8,#edfff2)] shadow-[0_16px_42px_rgba(16,168,95,0.26),0_0_24px_rgba(52,211,153,0.18),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[48%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.82),transparent)] bg-[linear-gradient(135deg,#55eda7_0%,#10a85f_58%,#08723f_100%)] text-[#052e20] ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.8),0_8px_18px_rgba(16,168,95,.48)]",
     glow: "bg-[radial-gradient(circle,#62d9a7_0%,transparent_68%)]",
   },
   English: {
-    card: "border-[#e88b2d]/70 bg-[linear-gradient(145deg,#ffffff,#fff4e3)] shadow-[0_14px_38px_rgba(232,139,45,0.22),0_0_20px_rgba(255,179,107,0.15)]",
-    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#ef8a22] after:absolute after:left-3 after:top-1 after:h-[40%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.75),transparent)] bg-[linear-gradient(135deg,#ffd98a_0%,#ef8a22_72%,#c56b12_100%)] text-[#71320b] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(239,138,34,.36)]",
+    card: "border-[#f59e0b]/85 bg-[linear-gradient(145deg,#fffef8,#fff7df)] shadow-[0_16px_42px_rgba(245,158,11,0.28),0_0_24px_rgba(251,191,36,0.22),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#e87912] after:absolute after:left-3 after:top-1 after:h-[42%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.88),transparent)] bg-[linear-gradient(135deg,#ffe98a_0%,#f59e0b_58%,#d97706_100%)] text-[#71320b] ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.82),0_8px_18px_rgba(245,158,11,.48)]",
     glow: "bg-[radial-gradient(circle,#ffb36b_0%,transparent_68%)]",
   },
   Science: {
-    card: "border-[#3157c9]/70 bg-[linear-gradient(145deg,#ffffff,#edf1ff)] shadow-[0_14px_38px_rgba(49,87,201,0.24),0_0_20px_rgba(111,150,255,0.14)]",
-    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.65),transparent)] bg-[linear-gradient(135deg,#779fff_0%,#3157c9_72%,#203d9a_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(49,87,201,.38)]",
+    card: "border-[#4338ca]/85 bg-[linear-gradient(145deg,#fffef8,#f1efff)] shadow-[0_16px_42px_rgba(67,56,202,0.28),0_0_24px_rgba(99,102,241,0.18),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[48%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.82),transparent)] bg-[linear-gradient(135deg,#818cf8_0%,#4338ca_58%,#312e81_100%)] text-white ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.78),0_8px_18px_rgba(67,56,202,.48)]",
     glow: "bg-[radial-gradient(circle,#9daeff_0%,transparent_68%)]",
   },
   Bangla: {
-    card: "border-[#df5a72]/70 bg-[linear-gradient(145deg,#ffffff,#fff0f3)] shadow-[0_14px_38px_rgba(223,90,114,0.22),0_0_20px_rgba(255,143,163,0.14)]",
-    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#dd5068] after:absolute after:left-3 after:top-1 after:h-[40%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.78),transparent)] bg-[linear-gradient(135deg,#ffc0ca_0%,#df5a72_72%,#bd3650_100%)] text-[#74192a] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_16px_rgba(221,80,104,.36)]",
+    card: "border-[#dc2249]/85 bg-[linear-gradient(145deg,#fffef8,#ffedf2)] shadow-[0_16px_42px_rgba(220,34,73,0.26),0_0_24px_rgba(244,63,94,0.18),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#bd1e3a] after:absolute after:left-3 after:top-1 after:h-[42%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.88),transparent)] bg-[linear-gradient(135deg,#ff8799_0%,#dc2249_58%,#9f1234_100%)] text-white ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.78),0_8px_18px_rgba(220,34,73,.48)]",
     glow: "bg-[radial-gradient(circle,#ff8fa3_0%,transparent_68%)]",
   },
   BGS: {
-    card: "border-[#20a0bd]/70 bg-[linear-gradient(145deg,#ffffff,#eafaFF)] shadow-[0_14px_38px_rgba(32,160,189,0.23),0_0_20px_rgba(112,191,242,0.16)]",
-    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.78),transparent)] bg-[linear-gradient(135deg,#91e7f2_0%,#20a0bd_72%,#14758e_100%)] text-[#123f50] shadow-[inset_0_1px_0_rgba(255,255,255,.92),0_7px_16px_rgba(32,160,189,.36)]",
+    card: "border-[#0891b2]/85 bg-[linear-gradient(145deg,#fffef8,#eafdff)] shadow-[0_16px_42px_rgba(8,145,178,0.28),0_0_24px_rgba(34,211,238,0.18),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[48%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.86),transparent)] bg-[linear-gradient(135deg,#67e8f9_0%,#0891b2_58%,#155e75_100%)] text-[#092f3a] ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.84),0_8px_18px_rgba(8,145,178,.48)]",
     glow: "bg-[radial-gradient(circle,#70bff2_0%,transparent_68%)]",
   },
   Islam: {
-    card: "border-[#71882e]/70 bg-[linear-gradient(145deg,#ffffff,#f5fadf)] shadow-[0_14px_38px_rgba(113,136,46,0.22),0_0_20px_rgba(168,223,112,0.14)]",
-    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#568b2b] after:absolute after:left-3 after:top-1 after:h-[40%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.72),transparent)] bg-[linear-gradient(135deg,#d2e87f_0%,#568b2b_72%,#355f1c_100%)] text-[#173d16] shadow-[inset_0_1px_0_rgba(255,255,255,.88),0_7px_16px_rgba(86,139,43,.34)]",
+    card: "border-[#84cc16]/85 bg-[linear-gradient(145deg,#fffef8,#f7ffe2)] shadow-[0_16px_42px_rgba(132,204,22,0.26),0_0_24px_rgba(163,230,53,0.18),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:-right-2 before:top-1/2 before:-translate-y-1/2 before:border-y-[14px] before:border-l-[10px] before:border-y-transparent before:border-l-[#4d7c0f] after:absolute after:left-3 after:top-1 after:h-[42%] after:w-[65%] after:rounded-full after:bg-[linear-gradient(90deg,rgba(255,255,255,.86),transparent)] bg-[linear-gradient(135deg,#d9f99d_0%,#84cc16_58%,#4d7c0f_100%)] text-[#1f3c09] ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.84),0_8px_18px_rgba(132,204,22,.46)]",
     glow: "bg-[radial-gradient(circle,#a8df70_0%,transparent_68%)]",
   },
   ICT: {
-    card: "border-[#1baab6]/70 bg-[linear-gradient(145deg,#ffffff,#eafbff)] shadow-[0_14px_38px_rgba(27,170,182,0.24),0_0_20px_rgba(87,205,221,0.16)]",
-    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[45%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.82),transparent)] bg-[linear-gradient(135deg,#93f0f5_0%,#1baab6_72%,#117d86_100%)] text-[#104e56] shadow-[inset_0_1px_0_rgba(255,255,255,.92),0_7px_16px_rgba(27,170,182,.36)]",
+    card: "border-[#0891a8]/85 bg-[linear-gradient(145deg,#fffef8,#eaffff)] shadow-[0_16px_42px_rgba(8,145,168,0.28),0_0_24px_rgba(34,211,238,0.2),inset_0_1px_0_rgba(255,255,255,.95)]",
+    badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[48%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.86),transparent)] bg-[linear-gradient(135deg,#67e8f9_0%,#0891a8_58%,#155e75_100%)] text-[#07343d] ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.84),0_8px_18px_rgba(8,145,168,.48)]",
     glow: "bg-[radial-gradient(circle,#57cddd_0%,transparent_68%)]",
   },
   "বাংলাদেশের সংস্কৃতি": {
@@ -254,9 +254,9 @@ const subjectVisuals: Record<
 function getSubjectVisual(subject: string) {
   return (
     subjectVisuals[subject] || {
-      card: "border-[#b9cbc1]/70 bg-[linear-gradient(145deg,#ffffff,#f8fbf9)] shadow-[0_12px_32px_rgba(22,61,53,0.09)]",
-      badge: "bg-[linear-gradient(135deg,#d6e4da,#91b0a0)] text-[#163d35] shadow-[inset_0_1px_0_rgba(255,255,255,.85),0_6px_14px_rgba(22,61,53,.14)]",
-      glow: "bg-[radial-gradient(circle,#cbded5_0%,transparent_68%)]",
+      card: "border-[#eab308]/75 bg-[linear-gradient(145deg,#fffef8,#fff8d6)] shadow-[0_16px_42px_rgba(234,179,8,0.22),0_0_24px_rgba(250,204,21,0.16),inset_0_1px_0_rgba(255,255,255,.95)]",
+      badge: "before:absolute before:left-2 before:right-2 before:top-0 before:h-[48%] before:rounded-t-full before:bg-[linear-gradient(180deg,rgba(255,255,255,.82),transparent)] bg-[linear-gradient(135deg,#fde68a_0%,#eab308_58%,#a16207_100%)] text-[#5f4305] ring-1 ring-white/70 shadow-[inset_0_2px_2px_rgba(255,255,255,.84),0_8px_18px_rgba(234,179,8,.42)]",
+      glow: "bg-[radial-gradient(circle,#fde047_0%,transparent_68%)]",
     }
   );
 }
@@ -290,14 +290,14 @@ export default function Home() {
   }, [student]);
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(135deg,#edf9f2_0%,#fffdf3_48%,#eaf6ff_100%)]">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+    <main className="min-h-screen bg-[radial-gradient(circle_at_15%_8%,rgba(255,255,255,.95)_0_3%,transparent_15%),radial-gradient(circle_at_82%_18%,rgba(254,240,138,.82)_0_4%,transparent_19%),linear-gradient(135deg,#FFFBEB_0%,#FEF08A_48%,#FDE047_100%)] text-[#163d35]">
+      <header className="mx-auto flex max-w-7xl items-center justify-between border-b border-[#eab308]/20 bg-[linear-gradient(180deg,rgba(255,251,235,.82),rgba(255,248,200,.36))] px-6 py-5 backdrop-blur-sm lg:px-10">
         <a
           aria-label="SAS Pioneer Education Hub home"
           className="flex items-center gap-3"
           href="#home"
         >
-          <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-2xl border border-[#b6dcca] bg-[linear-gradient(145deg,#245f50,#163d35)] text-sm font-black tracking-wide text-white shadow-[0_8px_20px_rgba(22,61,53,.24),inset_0_1px_0_rgba(255,255,255,.38)]">
+          <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#facc15] bg-[linear-gradient(145deg,#fff176,#eab308_58%,#a16207)] text-sm font-black tracking-wide text-[#5f4305] shadow-[0_8px_22px_rgba(234,179,8,.38),inset_0_2px_2px_rgba(255,255,255,.8)]">
             <span aria-hidden="true" className="absolute left-1 right-1 top-0 h-1/2 rounded-t-xl bg-[linear-gradient(180deg,rgba(255,255,255,.24),transparent)]" />
             SAS
           </span>
@@ -316,7 +316,7 @@ export default function Home() {
           className="hidden items-center gap-8 text-sm font-medium text-[#52655d] md:flex"
         >
           <Link
-            className="relative flex items-center gap-2 rounded-full border border-[#ff9d9d] bg-[linear-gradient(135deg,#fff8f8,#ffe1e1)] px-4 py-2 text-sm font-bold text-[#a83e3e] shadow-[0_5px_16px_rgba(220,70,70,.14),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:text-[#842828]"
+            className="relative flex items-center gap-2 overflow-hidden rounded-full border-2 border-[#ef4444] bg-[linear-gradient(135deg,#ff8a8a_0%,#ef4444_58%,#b91c1c_100%)] px-4 py-2 text-sm font-black text-white shadow-[0_8px_22px_rgba(239,68,68,.38),inset_0_2px_2px_rgba(255,255,255,.72)] transition hover:-translate-y-1"
             href="/live"
           >
             লাইভ
@@ -327,13 +327,13 @@ export default function Home() {
             )}
           </Link>
           <Link
-            className="rounded-full border border-[#d64f50]/30 bg-[linear-gradient(135deg,#fff,#ffeceb)] px-4 py-2 font-bold text-[#a33d3d] shadow-[0_5px_16px_rgba(163,61,61,.12),inset_0_1px_0_rgba(255,255,255,.95)] transition hover:-translate-y-0.5"
+            className="relative overflow-hidden rounded-full border-2 border-[#f59e0b] bg-[linear-gradient(135deg,#fde68a_0%,#f59e0b_58%,#d97706_100%)] px-4 py-2 font-black text-[#5f4305] shadow-[0_8px_22px_rgba(245,158,11,.38),inset_0_2px_2px_rgba(255,255,255,.78)] transition hover:-translate-y-1"
             href="/exams"
           >
             পরীক্ষাসমূহ
           </Link>
           <Link
-            className="rounded-full border border-[#315ee8]/35 bg-[linear-gradient(135deg,#789cff,#315ee8)] px-4 py-2 font-bold text-white shadow-[0_7px_18px_rgba(49,94,232,.24),inset_0_1px_0_rgba(255,255,255,.65)] transition hover:-translate-y-0.5"
+            className="relative overflow-hidden rounded-full border-2 border-[#2457e6] bg-[linear-gradient(135deg,#75a6ff_0%,#2457e6_58%,#173fae_100%)] px-4 py-2 font-black text-white shadow-[0_8px_22px_rgba(36,87,230,.42),inset_0_2px_2px_rgba(255,255,255,.72)] transition hover:-translate-y-1"
             href={`/lessons/${encodeURIComponent("নোটিশ")}`}
           >
             নোটিশ
@@ -351,19 +351,19 @@ export default function Home() {
 
         <div className="flex items-center gap-2">
           <Link
-            className="rounded-full border border-[#315ee8]/35 bg-[linear-gradient(135deg,#789cff,#315ee8)] px-4 py-3 text-sm font-black text-white shadow-[0_7px_18px_rgba(49,94,232,.24),inset_0_1px_0_rgba(255,255,255,.65)] transition hover:-translate-y-0.5"
+            className="relative overflow-hidden rounded-full border-2 border-[#2457e6] bg-[linear-gradient(135deg,#75a6ff_0%,#2457e6_58%,#173fae_100%)] px-4 py-3 text-sm font-black text-white shadow-[0_9px_24px_rgba(36,87,230,.44),inset_0_2px_2px_rgba(255,255,255,.72)] transition hover:-translate-y-1"
             href={`/lessons/${encodeURIComponent("নোটিশ")}`}
           >
             নোটিশ
           </Link>
           <Link
-            className="rounded-full border border-[#d64f50]/35 bg-[linear-gradient(135deg,#fff,#ffeceb)] px-3 py-3 text-xs font-bold text-[#a33d3d] shadow-[0_6px_16px_rgba(163,61,61,.12),inset_0_1px_0_rgba(255,255,255,.95)] transition hover:-translate-y-0.5"
+            className="relative overflow-hidden rounded-full border-2 border-[#f59e0b] bg-[linear-gradient(135deg,#fde68a_0%,#f59e0b_58%,#d97706_100%)] px-3 py-3 text-xs font-black text-[#5f4305] shadow-[0_9px_24px_rgba(245,158,11,.42),inset_0_2px_2px_rgba(255,255,255,.78)] transition hover:-translate-y-1"
             href="/exams"
           >
             পরীক্ষাসমূহ
           </Link>
           <Link
-            className="relative rounded-full border border-[#ff9d9d] bg-[linear-gradient(135deg,#fff8f8,#ffdede)] px-4 py-3 text-sm font-bold text-red-700 shadow-[0_6px_17px_rgba(220,70,70,.16),inset_0_1px_0_rgba(255,255,255,.95)] transition hover:-translate-y-0.5"
+            className="relative overflow-hidden rounded-full border-2 border-[#ef4444] bg-[linear-gradient(135deg,#ff8a8a_0%,#ef4444_58%,#b91c1c_100%)] px-4 py-3 text-sm font-black text-white shadow-[0_9px_24px_rgba(239,68,68,.42),inset_0_2px_2px_rgba(255,255,255,.72)] transition hover:-translate-y-1"
             href="/live"
           >
             লাইভ
