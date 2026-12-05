@@ -106,6 +106,16 @@ const courses = [
     mark: "10",
   },
   {
+    subject: "নোটিশ",
+    name: "নোটিশ",
+    level: "NOTICES",
+    title: "নোটিশ",
+    description: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক নোটিশ দেখুন।",
+    lessons: "প্রাইমারি, মাধ্যমিক ও উচ্চ মাধ্যমিক",
+    color: "bg-[#e8edf7] text-[#4c5f86]",
+    mark: "12",
+  },
+  {
     subject: "আমার পরীক্ষাসমূহ",
     name: "আমার পরীক্ষাসমূহ",
     level: "EXAMS",

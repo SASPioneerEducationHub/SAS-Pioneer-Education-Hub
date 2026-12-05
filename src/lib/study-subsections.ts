@@ -71,6 +71,7 @@ export function getSubjectLabel(subject: string): string {
     ICT: "আইসিটি",
     "বৃত্তি": "বৃত্তি",
     "প্রাথমিক শিক্ষা পদক": "প্রাথমিক শিক্ষা পদক",
+    "নোটিশ": "নোটিশ",
     "আমার পরীক্ষাসমূহ": "আমার পরীক্ষাসমূহ",
     "সিলেবাস ও বিবিধ": "সিলেবাস ও বিবিধ",
   };
@@ -362,6 +363,30 @@ const primaryEducationMedalSubsections: StudySubsectionDefinition[] = [
   },
 ];
 
+const noticeSubsections: StudySubsectionDefinition[] = [
+  {
+    id: "primary-notice",
+    label: "প্রাইমারি",
+    fields: [
+      field("content", "নোটিশের বিবরণ", "প্রাইমারি নোটিশের বিবরণ লিখুন"),
+    ],
+  },
+  {
+    id: "secondary-notice",
+    label: "মাধ্যমিক",
+    fields: [
+      field("content", "নোটিশের বিবরণ", "মাধ্যমিক নোটিশের বিবরণ লিখুন"),
+    ],
+  },
+  {
+    id: "higher-secondary-notice",
+    label: "উচ্চ মাধ্যমিক",
+    fields: [
+      field("content", "নোটিশের বিবরণ", "উচ্চ মাধ্যমিক নোটিশের বিবরণ লিখুন"),
+    ],
+  },
+];
+
 const syllabusSubsections: StudySubsectionDefinition[] = [
   {
     id: "syllabus",
@@ -388,6 +413,9 @@ export function getStudySubsections(
   }
   if (normalized === "প্রাথমিক শিক্ষা পদক") {
     return primaryEducationMedalSubsections;
+  }
+  if (normalized === "নোটিশ") {
+    return noticeSubsections;
   }
   if (isSyllabusSubject(normalized)) {
     return syllabusSubsections;
