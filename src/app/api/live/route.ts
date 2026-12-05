@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { getStudentGrade } from "@/lib/study-subsections";
 
 export type LiveClass = {
   grade: number;
@@ -87,10 +88,16 @@ export async function GET(req: Request) {
       });
     });
 
-    const liveClasses = Array.from({ length: 12 }, (_, index) => {
-      const grade = index + 1;
-      return (
-        stored.get(grade) || {
+    const grade = getStudentGrade(studentClass);
+    if (!grade) {
+      return NextResponse.json(
+        { error: "শিক্ষার্থীর শ্রেণি সঠিক নয়।" },
+        { status: 400 },
+      );
+    }
+
+    const liveClasses = [
+      stored.get(grade) || {
           grade,
           isLive: false,
           isFree: true,
@@ -99,9 +106,8 @@ export async function GET(req: Request) {
           subject: "",
           topic: "",
           scheduleText: "",
-        }
-      );
-    });
+        },
+    ];
 
     const response = NextResponse.json({
       liveClasses,

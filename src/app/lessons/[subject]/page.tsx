@@ -8,8 +8,8 @@ import { useStudent } from "@/app/components/StudentGate";
 import {
   DEFAULT_STUDY_CHAPTER,
   STUDY_CHAPTERS,
-  SYLLABUS_CLASSES,
   getBanglaOrdinal,
+  getStudentGrade,
   getSubjectLabel,
   getStudySubsection,
   getStudySubsections,
@@ -385,11 +385,14 @@ export default function SubjectLessonsPage() {
                       : "সব অধ্যায়"}
                   </option>
                   {isSyllabusSubject(subject)
-                    ? SYLLABUS_CLASSES.map((classNumber) => (
-                        <option key={classNumber} value={classNumber}>
-                          {getBanglaOrdinal(classNumber)} শ্রেণি
-                        </option>
-                      ))
+                    ? (() => {
+                        const grade = getStudentGrade(studentClass || "");
+                        return grade && grade >= 1 && grade <= 12 ? (
+                          <option key={grade} value={grade}>
+                            {getBanglaOrdinal(grade)} শ্রেণি
+                          </option>
+                        ) : null;
+                      })()
                     : STUDY_CHAPTERS.map((chapter) => (
                         <option key={chapter} value={chapter}>
                           অধ্যায় {chapter}

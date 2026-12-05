@@ -57,6 +57,11 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 						const data = await res.json();
 						localStorage.setItem(SESSION_KEY, JSON.stringify(data.student));
 						setStudent(data.student);
+					} else {
+						localStorage.removeItem(SESSION_KEY);
+						setStudent(null);
+						setHasLiveClass(false);
+						setHasLiveExam(false);
 					}
 				}
 			} catch {
@@ -71,8 +76,6 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 
 	useEffect(() => {
 		if (!student) {
-			setHasLiveClass(false);
-			setHasLiveExam(false);
 			return;
 		}
 
@@ -157,6 +160,8 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 	const handleSignOut = () => {
 		localStorage.removeItem(SESSION_KEY);
 		setStudent(null);
+		setHasLiveClass(false);
+		setHasLiveExam(false);
 		setName("");
 		setRoll("");
 	};

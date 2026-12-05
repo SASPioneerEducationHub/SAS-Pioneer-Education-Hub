@@ -16,6 +16,13 @@ export const STUDY_CHAPTERS = Array.from({ length: 17 }, (_, index) => index + 1
 export const SYLLABUS_CLASSES = Array.from({ length: 12 }, (_, index) => index + 1);
 export const DEFAULT_STUDY_CHAPTER = 1;
 
+export function getStudentGrade(studentClass: string): number | null {
+  const match = /^Class\s*(\d+)$/i.exec(studentClass.trim());
+  if (!match) return null;
+  const grade = Number(match[1]);
+  return Number.isInteger(grade) && grade >= 1 && grade <= 12 ? grade : null;
+}
+
 export function isSyllabusSubject(subject: string): boolean {
   const normalized = subject.trim().toLowerCase();
   return normalized === "সিলেবাস ও বিবিধ";

@@ -35,6 +35,49 @@ export async function POST(req: NextRequest) {
     }
 
     const db = getDb();
+    if (!/^Class (?:[1-9]|1[0-2])$/i.test(studentClass)) {
+      return NextResponse.json(
+        { error: "প্রথম থেকে দ্বাদশ শ্রেণির মধ্যে একটি শ্রেণি নির্বাচন করুন।" },
+        { status: 400 },
+      );
+    }
+
+    const matchingSnapshot = await db
+      .collection("students")
+      .where("roll", "==", roll)
+      .get();
+
+    const registeredMatches = matchingSnapshot.docs
+      .map((doc) => doc.data())
+      .filter(
+        (data) =>
+          typeof data.name === "string" &&
+          data.name.trim().toLowerCase() === name.toLowerCase(),
+      );
+
+    if (registeredMatches.length > 0) {
+      const registered = registeredMatches.find(
+        (data) => typeof data.studentClass === "string",
+      );
+      const registeredClass =
+        typeof registered?.studentClass === "string"
+          ? registered.studentClass
+          : "";
+
+      if (
+        registeredClass &&
+        registeredClass.trim().toLowerCase() !==
+          studentClass.trim().toLowerCase()
+      ) {
+        return NextResponse.json(
+          {
+            error: `এই শিক্ষার্থী ${registeredClass} শ্রেণিতে নিবন্ধিত। অন্য শ্রেণিতে প্রবেশ করা যাবে না।`,
+          },
+          { status: 403 },
+        );
+      }
+    }
+
     const docId = `${studentClass.toLowerCase().replace(/\s+/g, "_")}_${roll}`;
     const studentRef = db.collection("students").doc(docId);
     const snap = await studentRef.get();

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { EXAM_SUBJECTS, SYLLABUS_CLASSES } from "@/lib/study-subsections";
+import {
+  EXAM_SUBJECTS,
+  getStudentGrade,
+} from "@/lib/study-subsections";
 
 export async function GET(req: Request) {
   const searchParams = new URL(req.url).searchParams;
@@ -38,10 +41,18 @@ export async function GET(req: Request) {
       stored.set(doc.id, doc.data());
     });
 
+    const grade = getStudentGrade(studentClass);
+    if (!grade) {
+      return NextResponse.json(
+        { error: "শিক্ষার্থীর শ্রেণি সঠিক নয়।" },
+        { status: 400 },
+      );
+    }
+
     const now = Date.now();
-    const grades = SYLLABUS_CLASSES.map((grade) => {
+    const grades = [grade].map((gradeNumber) => {
       const subjects = EXAM_SUBJECTS.map((subject) => {
-        const key = `grade-${grade}-${subject}`;
+        const key = `grade-${gradeNumber}-${subject}`;
         const data = stored.get(key);
         const expiresAt =
           typeof data?.expiresAt === "string"
@@ -89,7 +100,7 @@ export async function GET(req: Request) {
         };
       });
 
-      return { grade, subjects };
+      return { grade: gradeNumber, subjects };
     });
 
     const response = NextResponse.json({
