@@ -408,6 +408,14 @@ export default function Home() {
                 ? "/exams"
                 : `/lessons/${encodeURIComponent(course.subject)}`;
             const visual = getSubjectVisual(course.subject);
+            const isPublicSubject =
+              course.subject === "নোটিশ" ||
+              course.subject === "সিলেবাস ও অন্যান্য" ||
+              course.subject === "সিলেবাস ও বিবিধ" ||
+              course.subject === "বিবিধ";
+            const isLocked =
+              !isPublicSubject &&
+              student?.approvedSubjects?.includes(course.subject) !== true;
             return (
               <Link
                 href={courseHref}
@@ -439,6 +447,11 @@ export default function Home() {
                     {course.mark}
                   </span>
                 </div>
+                {isLocked && (
+                  <span className="absolute bottom-3 right-3 rounded-full bg-[#4b5563] px-2 py-1 text-[10px] font-black text-white shadow">
+                    🔒 লক
+                  </span>
+                )}
                 <p className="mt-4 text-xs leading-5 text-[#718078]">
                   {course.lessons}
                 </p>

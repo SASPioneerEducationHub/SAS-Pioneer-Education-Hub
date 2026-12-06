@@ -16,6 +16,70 @@ export const STUDY_CHAPTERS = Array.from({ length: 17 }, (_, index) => index + 1
 export const SYLLABUS_CLASSES = Array.from({ length: 12 }, (_, index) => index + 1);
 export const DEFAULT_STUDY_CHAPTER = 1;
 
+export const SUBJECT_ACCESS_OPTIONS = [
+  "Bangla",
+  "English",
+  "Mathematics",
+  "BGS",
+  "Science",
+  "Islam",
+  "ICT",
+  "বাংলাদেশের সংস্কৃতি",
+  "খোলাধুলা",
+  "আমার কারিগরি শিক্ষা",
+  "আনন্দময় শিক্ষা",
+  "বৃত্তি",
+  "প্রাথমিক শিক্ষা পদক",
+  "আমার পরীক্ষাসমূহ",
+] as const;
+
+export function getSubjectAccessKey(subject: string): string {
+  const normalized = subject.trim();
+  const aliases: Record<string, string> = {
+    বাংলা: "Bangla",
+    ইংরেজি: "English",
+    গণিত: "Mathematics",
+    বাওবি: "BGS",
+    বিজ্ঞান: "Science",
+    আইসিটি: "ICT",
+    ধর্ম: "Islam",
+  };
+  return aliases[normalized] || normalized;
+}
+
+export function isPublicSubject(subject: string): boolean {
+  const key = getSubjectAccessKey(subject).toLowerCase();
+  return (
+    key === "নোটিশ" ||
+    key === "বিবিধ" ||
+    key === "সিলেবাস ও অন্যান্য" ||
+    key === "সিলেবাস ও বিবিধ" ||
+    key === "সিবলেবাস ও অন্যান্য"
+  );
+}
+
+export function isSubjectApproved(
+  student: Record<string, unknown> | null | undefined,
+  subject: string,
+): boolean {
+  if (isPublicSubject(subject)) return true;
+  if (!student || student.approved !== true) return false;
+
+  const expiresAt =
+    typeof student.accessExpiresAt === "string"
+      ? Date.parse(student.accessExpiresAt)
+      : Number.NaN;
+  if (Number.isFinite(expiresAt) && expiresAt <= Date.now()) return false;
+
+  if (!Array.isArray(student.subjectApprovals)) return false;
+  const key = getSubjectAccessKey(subject);
+  return student.subjectApprovals.some(
+    (approvedSubject) =>
+      typeof approvedSubject === "string" &&
+      getSubjectAccessKey(approvedSubject) === key,
+  );
+}
+
 export function getStudentGrade(studentClass: string): number | null {
   const match = /^Class\s*(\d+)$/i.exec(studentClass.trim());
   if (!match) return null;

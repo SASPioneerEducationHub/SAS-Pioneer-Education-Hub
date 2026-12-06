@@ -28,6 +28,7 @@ import {
   isSyllabusSubject,
   isStudyChapter,
   isStudySubsection,
+  SUBJECT_ACCESS_OPTIONS,
   type StudyFieldDefinition,
 } from "@/lib/study-subsections";
 
@@ -107,6 +108,7 @@ type Student = {
   approved: boolean;
   packageId?: string;
   accessExpiresAt?: string;
+  approvedSubjects?: string[];
 };
 
 type ManagedLesson = {
@@ -700,6 +702,7 @@ export default function AdminPage() {
     student: Student,
     approved: boolean,
     packageId?: string,
+    approvedSubjects?: string[],
   ) => {
     setUpdatingId(student.id);
     setAuthError("");
@@ -712,6 +715,7 @@ export default function AdminPage() {
           id: student.id,
           approved,
           packageId,
+          approvedSubjects,
         }),
       });
       const data = await response.json();
@@ -729,6 +733,9 @@ export default function AdminPage() {
                 ...item,
                 approved,
                 packageId: approved ? packageId || item.packageId : undefined,
+                approvedSubjects: approved
+                  ? approvedSubjects || item.approvedSubjects || []
+                  : [],
                 accessExpiresAt:
                   typeof data.accessExpiresAt === "string"
                     ? data.accessExpiresAt
@@ -1149,6 +1156,7 @@ export default function AdminPage() {
                     <th className="px-4 py-3">শ্রেণি</th>
                     <th className="px-4 py-3">বর্তমান স্ট্যাটাস</th>
                     <th className="px-4 py-3">প্যাকেজ সময়</th>
+                    <th className="px-4 py-3">অনুমোদিত সাবজেক্ট</th>
                     <th className="px-4 py-3">পরিবর্তন</th>
                   </tr>
                 </thead>
@@ -1187,7 +1195,12 @@ export default function AdminPage() {
                               key={packageId}
                               type="button"
                               onClick={() =>
-                                updateApproval(student, true, packageId)
+                                updateApproval(
+                                  student,
+                                  true,
+                                  packageId,
+                                  student.approvedSubjects || [],
+                                )
                               }
                               disabled={updatingId === student.id}
                               className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
@@ -1199,6 +1212,38 @@ export default function AdminPage() {
                               {label}
                             </button>
                           ))}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="grid min-w-[280px] grid-cols-2 gap-1.5">
+                          {SUBJECT_ACCESS_OPTIONS.map((subject) => {
+                            const selected =
+                              student.approvedSubjects?.includes(subject) === true;
+                            return (
+                              <label
+                                key={subject}
+                                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-[11px] ${
+                                  selected
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                    : "border-slate-200 bg-white text-slate-700"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selected}
+                                  disabled={updatingId === student.id}
+                                  onChange={() => {
+                                    const current = student.approvedSubjects || [];
+                                    const next = selected
+                                      ? current.filter((item) => item !== subject)
+                                      : [...current, subject];
+                                    updateApproval(student, true, student.packageId, next);
+                                  }}
+                                />
+                                {getSubjectLabel(subject)}
+                              </label>
+                            );
+                          })}
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -1218,7 +1263,12 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() =>
-                                updateApproval(student, true)
+                                updateApproval(
+                                  student,
+                                  true,
+                                  undefined,
+                                  student.approvedSubjects || [],
+                                )
                               }
                               disabled={updatingId === student.id}
                               className="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"

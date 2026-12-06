@@ -11,6 +11,7 @@ export interface StudentSession {
 	studentClass: string;
 	points: number;
 	approved: boolean;
+	approvedSubjects?: string[];
 }
 
 const SESSION_KEY = "sas_pioneer_active_student";

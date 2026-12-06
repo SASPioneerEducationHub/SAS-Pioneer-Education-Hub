@@ -35,6 +35,12 @@ export async function GET(req: Request) {
         id: doc.id,
         ...data,
         approved,
+        approvedSubjects: Array.isArray(data.subjectApprovals)
+          ? data.subjectApprovals.filter(
+              (subject: unknown): subject is string =>
+                typeof subject === "string",
+            )
+          : [],
       };
     });
 
@@ -56,6 +62,12 @@ export async function PATCH(req: Request) {
     const approved = body?.approved;
     const packageId =
       typeof body?.packageId === "string" ? body.packageId : "";
+    const approvedSubjects = Array.isArray(body?.approvedSubjects)
+      ? body.approvedSubjects.filter(
+          (subject: unknown): subject is string =>
+            typeof subject === "string" && subject.trim().length > 0,
+        )
+      : undefined;
 
     if (!id || typeof approved !== "boolean") {
       return NextResponse.json({ error: "Student id and approved status are required." }, { status: 400 });
@@ -75,9 +87,13 @@ export async function PATCH(req: Request) {
     if (approved) {
       update.packageId = packageId || null;
       update.accessExpiresAt = accessExpiresAt;
+      if (approvedSubjects) {
+        update.subjectApprovals = [...new Set(approvedSubjects)];
+      }
     } else {
       update.packageId = null;
       update.accessExpiresAt = null;
+      update.subjectApprovals = [];
     }
 
     await getFirebaseAdminFirestore()

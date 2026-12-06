@@ -85,6 +85,7 @@ export async function POST(req: NextRequest) {
     let points = 0;
     let studentName = name;
     let approved = false;
+    let approvedSubjects: string[] = [];
 
     if (snap.exists) {
       const existing = snap.data() || {};
@@ -102,6 +103,11 @@ export async function POST(req: NextRequest) {
       approved =
         existing.approved === true &&
         (!Number.isFinite(expiresAt) || expiresAt > Date.now());
+      approvedSubjects = Array.isArray(existing.subjectApprovals)
+        ? existing.subjectApprovals.filter(
+            (subject: unknown): subject is string => typeof subject === "string",
+          )
+        : [];
       await studentRef.set(
         {
           name: studentName,
@@ -119,6 +125,7 @@ export async function POST(req: NextRequest) {
         studentClass,
         points: 0,
         approved: false,
+        subjectApprovals: [],
         createdAt: new Date().toISOString(),
         lastLoginAt: new Date().toISOString(),
       });
@@ -132,6 +139,7 @@ export async function POST(req: NextRequest) {
         studentClass,
         points,
         approved,
+        approvedSubjects,
       },
     });
   } catch (err) {

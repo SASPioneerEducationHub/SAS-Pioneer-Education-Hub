@@ -3,6 +3,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
   EXAM_SUBJECTS,
   getStudentGrade,
+  isSubjectApproved,
 } from "@/lib/study-subsections";
 
 export async function GET(req: Request) {
@@ -28,13 +29,7 @@ export async function GET(req: Request) {
       );
     }
 
-    const expiresAt =
-      typeof student?.accessExpiresAt === "string"
-        ? Date.parse(student.accessExpiresAt)
-        : Number.NaN;
-    const isApproved =
-      student?.approved === true &&
-      (!Number.isFinite(expiresAt) || expiresAt > Date.now());
+    const isApproved = isSubjectApproved(student, "আমার পরীক্ষাসমূহ");
     const snapshot = await db.collection("examClasses").get();
     const stored = new Map<string, Record<string, unknown>>();
     snapshot.docs.forEach((doc) => {
@@ -75,7 +70,7 @@ export async function GET(req: Request) {
           subject,
           isLive,
           isFree,
-          locked: isLive && !isFree && !isApproved,
+          locked: isLive && !isApproved,
           meetLink: isLive && (!isFree ? isApproved : true) ? meetLink : "",
           scheduleText:
             typeof data?.scheduleText === "string"

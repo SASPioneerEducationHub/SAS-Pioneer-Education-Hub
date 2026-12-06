@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getStudentGrade } from "@/lib/study-subsections";
+import {
+  getStudentGrade,
+  isSubjectApproved,
+} from "@/lib/study-subsections";
 
 export type LiveClass = {
   grade: number;
@@ -40,13 +43,6 @@ export async function GET(req: Request) {
       );
     }
 
-    const expiresAt =
-      typeof student?.accessExpiresAt === "string"
-        ? Date.parse(student.accessExpiresAt)
-        : Number.NaN;
-    const isApproved =
-      student?.approved === true &&
-      (!Number.isFinite(expiresAt) || expiresAt > Date.now());
     const snapshot = await db.collection("liveClasses").get();
     const stored = new Map<number, LiveClass>();
 
@@ -63,7 +59,10 @@ export async function GET(req: Request) {
 
       const isLive = data.isLive === true;
       const isFree = data.isFree !== false;
-      const locked = isLive && !isFree && !isApproved;
+      const liveSubject =
+        typeof data.subject === "string" ? data.subject.trim() : "";
+      const isApproved = isSubjectApproved(student, liveSubject);
+      const locked = isLive && !isApproved;
       const meetLink =
         typeof data.meetLink === "string" &&
         /^https:\/\/meet\.google\.com\/[a-z0-9-]+$/i.test(

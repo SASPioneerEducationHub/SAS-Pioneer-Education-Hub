@@ -5,6 +5,7 @@ import {
   DEFAULT_STUDY_CHAPTER,
   isStudyChapter,
   isStudySubsection,
+  isSubjectApproved,
 } from "@/lib/study-subsections";
 
 function getStringRecord(value: unknown): Record<string, string> {
@@ -43,13 +44,7 @@ export async function GET(req: Request) {
       );
     }
 
-    const expiresAt =
-      typeof student?.accessExpiresAt === "string"
-        ? Date.parse(student.accessExpiresAt)
-        : Number.NaN;
-    const isApproved =
-      student?.approved === true &&
-      (!Number.isFinite(expiresAt) || expiresAt > Date.now());
+    const isApproved = isSubjectApproved(student, subject);
     const snapshot = await db
       .collection("lessons")
       .where("subject", "==", subject)
@@ -63,7 +58,7 @@ export async function GET(req: Request) {
         const data = doc.data();
         const isFree =
           subject.toLowerCase() !== "english" && data.isFree === true;
-        const locked = !isFree && !isApproved;
+        const locked = !isApproved;
         let contentBn = "";
         let contentEn = "";
         let questionBank = "";
