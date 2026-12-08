@@ -56,9 +56,8 @@ export async function GET(req: Request) {
     const lessonGroups = await Promise.all(
       lessonDocs.map(async (doc) => {
         const data = doc.data();
-        const isFree =
-          subject.toLowerCase() !== "english" && data.isFree === true;
-        const locked = !isApproved;
+        const isFree = data.isFree === true;
+        const locked = !isFree && !isApproved;
         let contentBn = "";
         let contentEn = "";
         let questionBank = "";

@@ -285,7 +285,7 @@ export async function GET(req: Request) {
                 : DEFAULT_STUDY_CHAPTER
               : null,
           title: typeof data.title === "string" ? data.title : "Untitled lesson",
-          isFree: subject.toLowerCase() !== "english" && data.isFree === true,
+          isFree: data.isFree === true,
           createdAt:
             typeof data.createdAt === "string" ? data.createdAt : "",
         };
@@ -539,8 +539,7 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       contentEn: isStudyNote ? contentEn : "",
       questionBank: isStudyNote ? "" : questionBank,
       imageUrls: isStudyNote ? imageUrls : [],
-      isFree:
-        subject.toLowerCase() !== "english" && isFreeValue === "true",
+      isFree: isFreeValue === "true",
       createdAt: now,
       updatedAt: now,
       ...(isStudyNote
@@ -721,11 +720,7 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const subject = lessonSnapshot.data()?.subject;
-    const isFree =
-      typeof subject === "string" && subject.toLowerCase() === "english"
-        ? false
-        : requestedIsFree;
+    const isFree = requestedIsFree;
 
     await lessonRef.update({
       isFree,
