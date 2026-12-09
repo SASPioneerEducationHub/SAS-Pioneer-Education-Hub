@@ -8,6 +8,7 @@ export interface StudentSession {
 	id: string;
 	name: string;
 	roll: string;
+	institutionName: string;
 	studentClass: string;
 	points: number;
 	approved: boolean;
@@ -27,6 +28,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 
 	const [name, setName] = useState("");
 	const [roll, setRoll] = useState("");
+	const [institutionName, setInstitutionName] = useState("");
 	const [studentClass, setStudentClass] = useState("Class 1");
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
@@ -50,6 +52,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 						body: JSON.stringify({
 							name: savedStudent.name,
 							roll: savedStudent.roll,
+							institutionName: savedStudent.institutionName || "",
 							studentClass: savedStudent.studentClass,
 						}),
 					});
@@ -126,8 +129,8 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 		e.preventDefault();
 		setErrorMsg("");
 
-		if (!name.trim() || !roll.trim()) {
-			setErrorMsg("অনুগ্রহ করে শিক্ষার্থীর নাম এবং রোল নম্বর দিন।");
+		if (!name.trim() || !roll.trim() || !institutionName.trim()) {
+			setErrorMsg("অনুগ্রহ করে প্রতিষ্ঠানের নাম, শিক্ষার্থীর নাম এবং রোল নম্বর দিন।");
 			return;
 		}
 
@@ -139,6 +142,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 				body: JSON.stringify({
 					name: name.trim(),
 					roll: roll.trim(),
+					institutionName: institutionName.trim(),
 					studentClass,
 				}),
 			});
@@ -165,6 +169,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 		setHasLiveExam(false);
 		setName("");
 		setRoll("");
+		setInstitutionName("");
 	};
 
 	if (checkingSession) {
@@ -196,6 +201,20 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 					</div>
 
 					<form onSubmit={handleSignIn} className="space-y-3">
+						<div>
+							<label className="block text-xs font-medium text-slate-700 mb-1">
+								প্রতিষ্ঠানের নাম
+							</label>
+							<input
+								type="text"
+								value={institutionName}
+								onChange={(e) => setInstitutionName(e.target.value)}
+								placeholder="যেমন: SAS Pioneer School"
+								className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+								required
+							/>
+						</div>
+
 						<div>
 							<label className="block text-xs font-medium text-slate-700 mb-1">
 								শিক্ষার্থীর নাম
@@ -276,7 +295,7 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 				<div className="text-sm">
 					<span className="font-semibold text-slate-900">{student.name}</span>{" "}
 					<span className="text-slate-500">
-						({student.studentClass} • রোল: {student.roll} • পয়েন্ট: {student.points})
+						({student.institutionName || "প্রতিষ্ঠান উল্লেখ নেই"} • {student.studentClass} • রোল: {student.roll} • পয়েন্ট: {student.points})
 					</span>
 				</div>
 				<div className="flex items-center gap-2">

@@ -103,6 +103,7 @@ type Student = {
   id: string;
   name?: string;
   roll?: string;
+  institutionName?: string;
   studentClass?: string;
   points?: number;
   approved: boolean;
@@ -1153,6 +1154,7 @@ export default function AdminPage() {
                   <tr>
                     <th className="px-4 py-3">নাম</th>
                     <th className="px-4 py-3">রোল</th>
+                    <th className="px-4 py-3">প্রতিষ্ঠান</th>
                     <th className="px-4 py-3">শ্রেণি</th>
                     <th className="px-4 py-3">বর্তমান স্ট্যাটাস</th>
                     <th className="px-4 py-3">প্যাকেজ সময়</th>
@@ -1165,6 +1167,7 @@ export default function AdminPage() {
                     <tr key={student.id} className="border-b last:border-b-0">
                       <td className="px-4 py-3 font-medium">{student.name || "-"}</td>
                       <td className="px-4 py-3">{student.roll || "-"}</td>
+                      <td className="px-4 py-3">{student.institutionName || "-"}</td>
                       <td className="px-4 py-3">{student.studentClass || "-"}</td>
                       <td className="px-4 py-3">
                         <span

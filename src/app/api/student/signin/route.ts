@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const name = String(body?.name ?? "").trim();
     const roll = String(body?.roll ?? "").trim();
+    let institutionName = String(body?.institutionName ?? "").trim();
     const studentClass = String(body?.studentClass ?? "Class 5").trim();
 
     if (!name || !roll) {
@@ -82,6 +83,21 @@ export async function POST(req: NextRequest) {
     const studentRef = db.collection("students").doc(docId);
     const snap = await studentRef.get();
 
+    if (!institutionName && snap.exists) {
+      const existingData = snap.data() || {};
+      institutionName =
+        typeof existingData.institutionName === "string"
+          ? existingData.institutionName.trim()
+          : "";
+    }
+
+    if (!institutionName) {
+      return NextResponse.json(
+        { error: "প্রতিষ্ঠানের নাম আবশ্যক।" },
+        { status: 400 }
+      );
+    }
+
     let points = 0;
     let studentName = name;
     let approved = false;
@@ -112,6 +128,7 @@ export async function POST(req: NextRequest) {
         {
           name: studentName,
           roll,
+          institutionName,
           studentClass,
           approved,
           lastLoginAt: new Date().toISOString(),
@@ -122,6 +139,7 @@ export async function POST(req: NextRequest) {
       await studentRef.set({
         name: studentName,
         roll,
+        institutionName,
         studentClass,
         points: 0,
         approved: false,
@@ -136,6 +154,7 @@ export async function POST(req: NextRequest) {
         id: docId,
         name: studentName,
         roll,
+        institutionName,
         studentClass,
         points,
         approved,
