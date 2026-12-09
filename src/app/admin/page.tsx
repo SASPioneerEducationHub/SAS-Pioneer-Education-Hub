@@ -1345,6 +1345,7 @@ export default function AdminPage() {
                       const subject = event.target.value;
                       setLessonSubject(subject);
                       setLessonSubsection(getStudySubsections(subject)[0].id);
+                      if (subject === "নোটিশ") setLessonSection("study-note");
                       clearStudyEditor();
                       if (subject.toLowerCase() === "english") {
                         setLessonIsFree(false);
@@ -1372,33 +1373,35 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  সেকশন
-                </label>
-                <select
-                  value={lessonSection}
-                  onChange={(event) => {
-                    const section = event.target.value;
-                    if (
-                      section === "study-note" ||
-                      section === "question-bank"
-                    ) {
-                      if (section !== lessonSection) clearStudyEditor();
-                      setLessonSection(section);
-                    }
-                  }}
-                  className="w-full rounded-lg border px-3 py-2.5 text-sm"
-                >
-                  <option value="study-note">স্টাডি নোট (Study Note)</option>
-                  <option value="question-bank">প্রশ্ন ব্যাংক (Question Bank)</option>
-                </select>
-              </div>
-
-              {lessonSection === "study-note" && (
+              {lessonSubject !== "নোটিশ" && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Study সাব-সেকশন
+                    সেকশন
+                  </label>
+                  <select
+                    value={lessonSection}
+                    onChange={(event) => {
+                      const section = event.target.value;
+                      if (
+                        section === "study-note" ||
+                        section === "question-bank"
+                      ) {
+                        if (section !== lessonSection) clearStudyEditor();
+                        setLessonSection(section);
+                      }
+                    }}
+                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    <option value="study-note">স্টাডি নোট (Study Note)</option>
+                    <option value="question-bank">প্রশ্ন ব্যাংক (Question Bank)</option>
+                  </select>
+                </div>
+              )}
+
+              {lessonSection === "study-note" && lessonSubject !== "নোটিশ" && (
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    {lessonSubject === "নোটিশ" ? "নোটিশের শিক্ষা-পর্যায়" : "Study সাব-সেকশন"}
                   </label>
                   <select
                     value={lessonSubsection}
@@ -1800,11 +1803,13 @@ export default function AdminPage() {
                           <p className="mt-1 text-xs text-slate-500">
                             {getSubjectLabel(lesson.subject)} · {lesson.module} ·{" "}
                             {lesson.section === "study-note"
-                              ? `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · ${
-                                  isSyllabusSubject(lesson.subject)
-                                    ? `${getBanglaOrdinal(lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER)} শ্রেণি`
-                                    : `অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
-                                }`
+                              ? lesson.subject === "নোটিশ"
+                                ? `নোটিশ · ${categoryLabel || "পুরোনো নোট"}`
+                                : `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · ${
+                                    isSyllabusSubject(lesson.subject)
+                                      ? `${getBanglaOrdinal(lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER)} শ্রেণি`
+                                      : `অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
+                                  }`
                               : "প্রশ্ন ব্যাংক"}
                           </p>
                         </div>

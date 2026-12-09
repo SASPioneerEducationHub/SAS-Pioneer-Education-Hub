@@ -103,6 +103,7 @@ type LessonResult = {
 export default function SubjectLessonsPage() {
   const { subject: routeSubject } = useParams<{ subject: string }>();
   const subject = decodeRouteSubject(routeSubject);
+  const isNoticeSubject = subject === "নোটিশ";
   const student = useStudent();
   const studentId = student?.id;
   const studentClass = student?.studentClass;
@@ -277,7 +278,8 @@ export default function SubjectLessonsPage() {
       : DEFAULT_STUDY_CHAPTER;
   const studySubsections: StudySubsectionDefinition[] = [
     ...getStudySubsections(subject),
-    ...(result.lessons.some(
+    ...(!isNoticeSubject &&
+    result.lessons.some(
       (lesson) =>
         lesson.section === "study-note" && lesson.studyCategory === "legacy",
     )
@@ -350,55 +352,57 @@ export default function SubjectLessonsPage() {
           </p>
         ) : (
           <>
-            <div
-              role="tablist"
-              aria-label="সাবজেক্টের সেকশন"
-              className="mt-8 grid grid-cols-2 gap-3"
-            >
-              {(
-                [
-                  {
-                    section: "study-note",
-                    icon: "📖",
-                    label: "স্টাডি নোট",
-                    count: result.lessons.filter(
-                      (lesson) => lesson.section === "study-note",
-                    ).length,
-                  },
-                  {
-                    section: "question-bank",
-                    icon: "❓",
-                    label: "প্রশ্ন ব্যাংক",
-                    count: result.lessons.filter(
-                      (lesson) => lesson.section === "question-bank",
-                    ).length,
-                  },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.section}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === tab.section}
-                  onClick={() => setActiveSection(tab.section)}
-                  className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition ${
-                    activeSection === tab.section
-                      ? "border-[#163d35] bg-[#163d35] text-white"
-                      : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
-                  }`}
-                >
-                  <span aria-hidden="true">{tab.icon}</span>
-                  {tab.label}
-                  <span className="text-xs opacity-75">({tab.count})</span>
-                </button>
-              ))}
-            </div>
-
-            {activeSection === "study-note" && (
+            {!isNoticeSubject && (
               <div
                 role="tablist"
-                aria-label="স্টাডি নোটের সাব-সেকশন"
-                className="mt-4 flex gap-2 overflow-x-auto pb-2"
+                aria-label="সাবজেক্টের সেকশন"
+                className="mt-8 grid grid-cols-2 gap-3"
+              >
+                {(
+                  [
+                    {
+                      section: "study-note",
+                      icon: "📖",
+                      label: "স্টাডি নোট",
+                      count: result.lessons.filter(
+                        (lesson) => lesson.section === "study-note",
+                      ).length,
+                    },
+                    {
+                      section: "question-bank",
+                      icon: "❓",
+                      label: "প্রশ্ন ব্যাংক",
+                      count: result.lessons.filter(
+                        (lesson) => lesson.section === "question-bank",
+                      ).length,
+                    },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.section}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSection === tab.section}
+                    onClick={() => setActiveSection(tab.section)}
+                    className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition ${
+                      activeSection === tab.section
+                        ? "border-[#163d35] bg-[#163d35] text-white"
+                        : "border-[#e4e9e1] bg-white text-slate-700 hover:border-[#39705b]"
+                    }`}
+                  >
+                    <span aria-hidden="true">{tab.icon}</span>
+                    {tab.label}
+                    <span className="text-xs opacity-75">({tab.count})</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {(isNoticeSubject || activeSection === "study-note") && (
+              <div
+                role="tablist"
+                aria-label={isNoticeSubject ? "নোটিশের শিক্ষা-পর্যায়" : "স্টাডি নোটের সাব-সেকশন"}
+                className={`${isNoticeSubject ? "mt-8" : "mt-4"} flex gap-2 overflow-x-auto pb-2`}
               >
                 {studySubsections.map((subsection) => (
                   <button
@@ -432,7 +436,7 @@ export default function SubjectLessonsPage() {
               </div>
             )}
 
-            {activeSection === "study-note" && (
+            {!isNoticeSubject && activeSection === "study-note" && (
               <div className="mt-4 max-w-sm">
                 <label
                   htmlFor="study-chapter"
@@ -526,7 +530,7 @@ export default function SubjectLessonsPage() {
 
             {visibleLessons.length === 0 ? (
               <p className="mt-4 rounded-2xl border bg-white p-6 text-sm text-slate-600">
-                {activeSection === "question-bank"
+                {activeSection === "question-bank" && !isNoticeSubject
                   ? "প্রশ্ন ব্যাংকে এখনো কোনো কনটেন্ট যোগ করা হয়নি।"
                   : activeAccessSpace === "free"
                     ? "নির্বাচিত সেকশনে কোনো Free কনটেন্ট নেই।"
