@@ -3,9 +3,12 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { storedNoteImagesToDataUrls } from "@/lib/lesson-images";
 import {
   DEFAULT_STUDY_CHAPTER,
+  PRIMARY_EDUCATION_MEDAL_GRADES,
+  getStudentGrade,
   isStudyChapter,
   isStudySubsection,
   isSubjectApproved,
+  isPrimaryEducationMedalSubject,
 } from "@/lib/study-subsections";
 
 function getStringRecord(value: unknown): Record<string, string> {
@@ -44,15 +47,47 @@ export async function GET(req: Request) {
       );
     }
 
+    if (isPrimaryEducationMedalSubject(subject)) {
+      const grade = getStudentGrade(studentClass);
+      if (
+        grade === null ||
+        !PRIMARY_EDUCATION_MEDAL_GRADES.includes(
+          grade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
+        )
+      ) {
+        return NextResponse.json(
+          { error: "প্রাথমিক শিক্ষা পদক ৩য় থেকে ৫ম শ্রেণির জন্য উন্মুক্ত।" },
+          { status: 403 },
+        );
+      }
+    }
+
     const isApproved = isSubjectApproved(student, subject);
     const snapshot = await db
       .collection("lessons")
       .where("subject", "==", subject)
       .get();
 
-    const lessonDocs = snapshot.docs.filter(
-      (doc) => doc.data().studentClass === studentClass,
-    );
+    const lessonDocs = snapshot.docs.filter((doc) => {
+      const data = doc.data();
+      if (isPrimaryEducationMedalSubject(subject)) {
+        const grade = getStudentGrade(studentClass);
+        const lessonGrade = getStudentGrade(
+          typeof data.studentClass === "string" ? data.studentClass : "",
+        );
+        return (
+          grade !== null &&
+          PRIMARY_EDUCATION_MEDAL_GRADES.includes(
+            grade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
+          ) &&
+          lessonGrade !== null &&
+          PRIMARY_EDUCATION_MEDAL_GRADES.includes(
+            lessonGrade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
+          )
+        );
+      }
+      return data.studentClass === studentClass;
+    });
     const lessonGroups = await Promise.all(
       lessonDocs.map(async (doc) => {
         const data = doc.data();

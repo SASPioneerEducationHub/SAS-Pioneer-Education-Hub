@@ -25,6 +25,7 @@ import {
   getBanglaOrdinal,
   getSubjectLabel,
   getStudySubsections,
+  isPrimaryEducationMedalSubject,
   isSyllabusSubject,
   isStudyChapter,
   isStudySubsection,
@@ -438,7 +439,10 @@ export default function AdminPage() {
       setLessonListError("");
       setLessonListMessage("");
       try {
-        const params = new URLSearchParams({ studentClass: lessonClass });
+        const params = new URLSearchParams({
+          studentClass: lessonClass,
+          subject: lessonSubject,
+        });
         const response = await fetch(`/api/admin/lessons?${params}`, {
           cache: "no-store",
         });
@@ -491,7 +495,13 @@ export default function AdminPage() {
     return () => {
       active = false;
     };
-  }, [activeTab, authenticated, lessonClass, lessonListVersion]);
+  }, [
+    activeTab,
+    authenticated,
+    lessonClass,
+    lessonSubject,
+    lessonListVersion,
+  ]);
 
   useEffect(() => {
     if (!authenticated || activeTab !== "live") return;
@@ -803,7 +813,12 @@ export default function AdminPage() {
       }
 
       const formData = new FormData();
-      formData.set("studentClass", lessonClass);
+      formData.set(
+        "studentClass",
+        isPrimaryEducationMedalSubject(lessonSubject)
+          ? "Class 3"
+          : lessonClass,
+      );
       formData.set("subject", lessonSubject);
       formData.set("section", lessonSection);
       formData.set("module", lessonModule);
@@ -999,6 +1014,8 @@ export default function AdminPage() {
     }
   };
 
+  const isPrimaryEducationMedal =
+    isPrimaryEducationMedalSubject(lessonSubject);
   const visibleManagedLessons = managedLessons.filter((lesson) => {
     if (
       lesson.subject !== lessonSubject ||
@@ -1010,7 +1027,8 @@ export default function AdminPage() {
       lessonSection === "question-bank" ||
       ((lesson.studyCategory === lessonSubsection ||
         lesson.studyCategory === "legacy") &&
-        (lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER) === lessonChapter)
+        (isPrimaryEducationMedal ||
+          (lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER) === lessonChapter))
     );
   });
 
@@ -1311,6 +1329,7 @@ export default function AdminPage() {
 
             <form onSubmit={handleSaveLesson} className="mt-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
+                {!isPrimaryEducationMedalSubject(lessonSubject) && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
                     শ্রেণি
@@ -1334,6 +1353,7 @@ export default function AdminPage() {
                     <option value="Class 12">দ্বাদশ শ্রেণি</option>
                   </select>
                 </div>
+                )}
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
@@ -1346,6 +1366,10 @@ export default function AdminPage() {
                       setLessonSubject(subject);
                       setLessonSubsection(getStudySubsections(subject)[0].id);
                       if (subject === "নোটিশ") setLessonSection("study-note");
+                      if (isPrimaryEducationMedalSubject(subject)) {
+                        setLessonClass("Class 3");
+                        setLessonSection("study-note");
+                      }
                       clearStudyEditor();
                       if (subject.toLowerCase() === "english") {
                         setLessonIsFree(false);
@@ -1398,7 +1422,8 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {lessonSection === "study-note" && lessonSubject !== "নোটিশ" && (
+              {lessonSection === "study-note" &&
+                lessonSubject !== "নোটিশ" && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
                     {lessonSubject === "নোটিশ" ? "নোটিশের শিক্ষা-পর্যায়" : "Study সাব-সেকশন"}
@@ -1805,11 +1830,13 @@ export default function AdminPage() {
                             {lesson.section === "study-note"
                               ? lesson.subject === "নোটিশ"
                                 ? `নোটিশ · ${categoryLabel || "পুরোনো নোট"}`
-                                : `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · ${
-                                    isSyllabusSubject(lesson.subject)
-                                      ? `${getBanglaOrdinal(lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER)} শ্রেণি`
-                                      : `অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
-                                  }`
+                                : lesson.subject === "প্রাথমিক শিক্ষা পদক"
+                                  ? `প্রাথমিক শিক্ষা পদক · ${categoryLabel || "সাধারণ"}`
+                                  : `স্টাডি · ${categoryLabel || "পুরোনো নোট"} · ${
+                                      isSyllabusSubject(lesson.subject)
+                                        ? `${getBanglaOrdinal(lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER)} শ্রেণি`
+                                        : `অধ্যায় ${lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER}`
+                                    }`
                               : "প্রশ্ন ব্যাংক"}
                           </p>
                         </div>

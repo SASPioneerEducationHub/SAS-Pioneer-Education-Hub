@@ -15,6 +15,12 @@ export type StudySubsectionDefinition = {
 export const STUDY_CHAPTERS = Array.from({ length: 17 }, (_, index) => index + 1);
 export const SYLLABUS_CLASSES = Array.from({ length: 12 }, (_, index) => index + 1);
 export const DEFAULT_STUDY_CHAPTER = 1;
+export const PRIMARY_EDUCATION_MEDAL_SUBJECT = "প্রাথমিক শিক্ষা পদক";
+export const PRIMARY_EDUCATION_MEDAL_GRADES = [3, 4, 5] as const;
+
+export function isPrimaryEducationMedalSubject(subject: string): boolean {
+  return subject.trim() === PRIMARY_EDUCATION_MEDAL_SUBJECT;
+}
 
 export const SUBJECT_ACCESS_OPTIONS = [
   "Bangla",

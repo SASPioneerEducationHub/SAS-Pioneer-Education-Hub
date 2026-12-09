@@ -13,6 +13,7 @@ import {
   getSubjectLabel,
   getStudySubsection,
   getStudySubsections,
+  isPrimaryEducationMedalSubject,
   isSyllabusSubject,
   isStudyChapter,
   type StudySubsectionDefinition,
@@ -104,6 +105,7 @@ export default function SubjectLessonsPage() {
   const { subject: routeSubject } = useParams<{ subject: string }>();
   const subject = decodeRouteSubject(routeSubject);
   const isNoticeSubject = subject === "নোটিশ";
+  const isPrimaryEducationMedal = isPrimaryEducationMedalSubject(subject);
   const student = useStudent();
   const studentId = student?.id;
   const studentClass = student?.studentClass;
@@ -288,6 +290,9 @@ export default function SubjectLessonsPage() {
   ];
   const lessonsInCurrentSection = result.lessons.filter((lesson) => {
     if (lesson.section !== activeSection) return false;
+    if (isPrimaryEducationMedal) {
+      return lesson.studyCategory === activeStudySubsection;
+    }
     return (
       activeSection === "question-bank" ||
       (lesson.studyCategory === activeStudySubsection &&
@@ -436,7 +441,9 @@ export default function SubjectLessonsPage() {
               </div>
             )}
 
-            {!isNoticeSubject && activeSection === "study-note" && (
+            {!isNoticeSubject &&
+              !isPrimaryEducationMedal &&
+              activeSection === "study-note" && (
               <div className="mt-4 max-w-sm">
                 <label
                   htmlFor="study-chapter"

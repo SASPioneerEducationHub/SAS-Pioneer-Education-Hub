@@ -19,6 +19,9 @@ import {
   isStudySubsection,
   isStudyChapter,
   isSyllabusSubject,
+  isPrimaryEducationMedalSubject,
+  PRIMARY_EDUCATION_MEDAL_GRADES,
+  getStudentGrade,
   SYLLABUS_CLASSES,
 } from "@/lib/study-subsections";
 
@@ -228,6 +231,7 @@ export async function GET(req: Request) {
   }
 
   const studentClass = searchParams.get("studentClass")?.trim() || "";
+  const subject = searchParams.get("subject")?.trim() || "";
 
   if (!studentClass) {
     return NextResponse.json(
@@ -237,12 +241,28 @@ export async function GET(req: Request) {
   }
 
   try {
-    const snapshot = await getFirebaseAdminFirestore()
-      .collection("lessons")
-      .where("studentClass", "==", studentClass)
-      .get();
+    const db = getFirebaseAdminFirestore();
+    const snapshot = isPrimaryEducationMedalSubject(subject)
+      ? await db.collection("lessons").where("subject", "==", subject).get()
+      : await db.collection("lessons").where("studentClass", "==", studentClass).get();
 
-    const lessons = snapshot.docs
+    const docs = isPrimaryEducationMedalSubject(subject)
+      ? snapshot.docs.filter((doc) => {
+          const grade = getStudentGrade(
+            typeof doc.data().studentClass === "string"
+              ? doc.data().studentClass
+              : "",
+          );
+          return (
+            grade !== null &&
+            PRIMARY_EDUCATION_MEDAL_GRADES.includes(
+              grade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
+            )
+          );
+        })
+      : snapshot.docs;
+
+    const lessons = docs
       .map((doc) => {
         const data = doc.data();
         const subject = typeof data.subject === "string" ? data.subject : "";
