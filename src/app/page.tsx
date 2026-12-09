@@ -264,6 +264,7 @@ function getSubjectVisual(subject: string) {
 export default function Home() {
   const student = useStudent();
   const [hasLiveClass, setHasLiveClass] = useState(false);
+  const [hasRecentNotice, setHasRecentNotice] = useState(false);
 
   useEffect(() => {
     if (!student) return;
@@ -284,6 +285,43 @@ export default function Home() {
       })
       .catch((error) => {
         if (!controller.signal.aborted) console.error(error);
+      });
+
+    return () => controller.abort();
+  }, [student]);
+
+  useEffect(() => {
+    if (!student) return;
+
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      subject: "নোটিশ",
+      studentId: student.id,
+      studentClass: student.studentClass,
+    });
+
+    fetch(`/api/lessons?${params.toString()}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { lessons?: Array<{ createdAt?: string }> } | null) => {
+        if (!data?.lessons) {
+          setHasRecentNotice(false);
+          return;
+        }
+
+        const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        setHasRecentNotice(
+          data.lessons.some((lesson) => {
+            if (!lesson.createdAt) return false;
+            const createdAt = Date.parse(lesson.createdAt);
+            return Number.isFinite(createdAt) && createdAt >= oneWeekAgo;
+          }),
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setHasRecentNotice(false);
       });
 
     return () => controller.abort();
@@ -337,6 +375,11 @@ export default function Home() {
             href={`/lessons/${encodeURIComponent("নোটিশ")}`}
           >
             নোটিশ
+            {hasRecentNotice && (
+              <span className="notice-blink absolute -right-2 -top-2 rounded-full border border-white bg-red-600 px-2 py-1 text-[8px] font-black leading-none text-white shadow-[0_4px_10px_rgba(220,38,38,.5)]">
+                NEW
+              </span>
+            )}
           </Link>
           <a className="transition hover:text-[#163d35]" href="#courses">
             বিষয়
@@ -355,6 +398,11 @@ export default function Home() {
             href={`/lessons/${encodeURIComponent("নোটিশ")}`}
           >
             নোটিশ
+            {hasRecentNotice && (
+              <span className="notice-blink absolute -right-2 -top-2 rounded-full border border-white bg-red-600 px-2 py-1 text-[8px] font-black leading-none text-white shadow-[0_4px_10px_rgba(220,38,38,.5)]">
+                NEW
+              </span>
+            )}
           </Link>
           <Link
             className="relative overflow-hidden rounded-full border-2 border-[#f59e0b] bg-[linear-gradient(135deg,#fde68a_0%,#f59e0b_58%,#d97706_100%)] px-3 py-3 text-xs font-black text-[#5f4305] shadow-[0_9px_24px_rgba(245,158,11,.42),inset_0_2px_2px_rgba(255,255,255,.78)] transition hover:-translate-y-1"
@@ -434,6 +482,11 @@ export default function Home() {
                 <div className="relative flex items-start justify-between gap-2">
                   <span className={`relative isolate max-w-[82%] overflow-visible rounded-full px-3.5 py-2 text-base font-[900] leading-tight sm:text-lg ${visual.badge}`}>
                     {course.name}
+                    {course.subject === "নোটিশ" && hasRecentNotice && (
+                      <span className="notice-blink absolute -right-3 -top-3 rounded-full border-2 border-white bg-red-600 px-2 py-1 text-[8px] font-black leading-none text-white shadow-[0_4px_12px_rgba(220,38,38,.55)]">
+                        NEW
+                      </span>
+                    )}
                   </span>
                   <span className="text-xs font-medium text-[#a1aaa3]">
                     {course.mark}
