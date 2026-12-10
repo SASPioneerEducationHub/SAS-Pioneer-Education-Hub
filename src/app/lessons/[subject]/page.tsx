@@ -132,6 +132,7 @@ export default function SubjectLessonsPage() {
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(
     null,
   );
+  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [readingPaused, setReadingPaused] = useState(false);
 
   useEffect(() => {
@@ -396,7 +397,10 @@ export default function SubjectLessonsPage() {
                     type="button"
                     role="tab"
                     aria-selected={activeSection === tab.section}
-                    onClick={() => setActiveSection(tab.section)}
+                    onClick={() => {
+                      setSelectedLessonId(null);
+                      setActiveSection(tab.section);
+                    }}
                     className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition ${
                       activeSection === tab.section
                         ? "border-[#163d35] bg-[#163d35] text-white"
@@ -423,9 +427,10 @@ export default function SubjectLessonsPage() {
                     type="button"
                     role="tab"
                     aria-selected={activeStudySubsection === subsection.id}
-                    onClick={() =>
-                      setStudyTab({ subject, subsection: subsection.id })
-                    }
+                    onClick={() => {
+                      setSelectedLessonId(null);
+                      setStudyTab({ subject, subsection: subsection.id });
+                    }}
                     className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                       activeStudySubsection === subsection.id
                         ? "border-[#163d35] bg-[#163d35] text-white"
@@ -471,6 +476,7 @@ export default function SubjectLessonsPage() {
                       event.target.value === "all"
                         ? "all"
                         : Number(event.target.value);
+                    setSelectedLessonId(null);
                     setChapterTab({
                       scope: studyScope,
                       chapter:
@@ -525,7 +531,10 @@ export default function SubjectLessonsPage() {
                   type="button"
                   role="tab"
                   aria-selected={activeAccessSpace === space.space}
-                  onClick={() => setActiveAccessSpace(space.space)}
+                  onClick={() => {
+                    setSelectedLessonId(null);
+                    setActiveAccessSpace(space.space);
+                  }}
                   className={`rounded-xl border p-3 text-sm font-semibold transition ${
                     activeAccessSpace === space.space
                       ? "border-[#163d35] bg-[#163d35] text-white"
@@ -549,13 +558,22 @@ export default function SubjectLessonsPage() {
                     : "নির্বাচিত সেকশনে কোনো Locked / Premium কনটেন্ট নেই।"}
               </p>
             ) : (
-              <div role="tabpanel" className="mt-4 space-y-4">
+              <div role="tabpanel" className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200">
                 {sortedVisibleLessons.map((lesson) => (
-              <details
+              <article
                 key={lesson.id}
-                className="pdf-page group rounded-2xl border border-slate-200 bg-white shadow-[0_8px_28px_rgba(22,61,53,0.10)]"
+                className="pdf-page group bg-white"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 transition hover:bg-slate-50 sm:px-6">
+                <button
+                  type="button"
+                  aria-expanded={selectedLessonId === lesson.id}
+                  onClick={() =>
+                    setSelectedLessonId((current) =>
+                      current === lesson.id ? null : lesson.id,
+                    )
+                  }
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition hover:bg-slate-50 sm:px-6"
+                >
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#b66b3c]">
                       {lesson.module}
@@ -578,12 +596,13 @@ export default function SubjectLessonsPage() {
                       aria-hidden="true"
                       className="text-xl text-[#39705b] transition group-open:rotate-180"
                     >
-                      ▾
+                      {selectedLessonId === lesson.id ? "▴" : "▾"}
                     </span>
                   </div>
-                </summary>
+                </button>
 
-                <div className="border-t border-slate-100 px-5 py-5 sm:px-10 sm:py-7">
+                {selectedLessonId === lesson.id && (
+                  <div className="border-t border-slate-100 px-5 py-5 sm:px-10 sm:py-7">
                   {lesson.locked ? (
                     <p className="rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-900">
                       🔒 এই পাঠটি খুলতে অ্যাডমিনের অনুমতি প্রয়োজন।
@@ -673,8 +692,9 @@ export default function SubjectLessonsPage() {
                     ) : null}
                     </div>
                   )}
-                </div>
-              </details>
+                  </div>
+                )}
+              </article>
                 ))}
               </div>
             )}
