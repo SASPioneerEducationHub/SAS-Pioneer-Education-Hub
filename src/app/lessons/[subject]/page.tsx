@@ -305,6 +305,12 @@ export default function SubjectLessonsPage() {
   const visibleLessons = lessonsInCurrentSection.filter((lesson) =>
     activeAccessSpace === "free" ? lesson.isFree : !lesson.isFree,
   );
+  const sortedVisibleLessons = [...visibleLessons].sort((first, second) =>
+    `${first.title} ${first.module}`.localeCompare(
+      `${second.title} ${second.module}`,
+      "bn",
+    ),
+  );
   const freeLessonCount = lessonsInCurrentSection.filter(
     (lesson) => lesson.isFree,
   ).length;
@@ -544,37 +550,46 @@ export default function SubjectLessonsPage() {
               </p>
             ) : (
               <div role="tabpanel" className="mt-4 space-y-4">
-                {visibleLessons.map((lesson) => (
-              <article
+                {sortedVisibleLessons.map((lesson) => (
+              <details
                 key={lesson.id}
-                className="pdf-page rounded-sm border border-slate-200 bg-white p-6 shadow-[0_8px_28px_rgba(22,61,53,0.10)] sm:p-10"
+                className="pdf-page group rounded-2xl border border-slate-200 bg-white shadow-[0_8px_28px_rgba(22,61,53,0.10)]"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 transition hover:bg-slate-50 sm:px-6">
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#b66b3c]">
                       {lesson.module}
                     </p>
-                    <h2 className="mt-1 text-xl font-semibold text-[#21443a]">
+                    <h2 className="mt-1 text-lg font-semibold text-[#21443a] sm:text-xl">
                       {lesson.title}
                     </h2>
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      lesson.isFree
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-amber-100 text-amber-800"
-                    }`}
-                  >
-                    {lesson.isFree ? "FREE" : "PREMIUM"}
-                  </span>
-                </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        lesson.isFree
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {lesson.isFree ? "FREE" : "PREMIUM"}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-xl text-[#39705b] transition group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </div>
+                </summary>
 
-                {lesson.locked ? (
-                  <p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                    🔒 এই পাঠটি খুলতে অ্যাডমিনের অনুমতি প্রয়োজন।
-                  </p>
-                ) : (
-                  <div className="mt-4 space-y-5">
+                <div className="border-t border-slate-100 px-5 py-5 sm:px-10 sm:py-7">
+                  {lesson.locked ? (
+                    <p className="rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+                      🔒 এই পাঠটি খুলতে অ্যাডমিনের অনুমতি প্রয়োজন।
+                    </p>
+                  ) : (
+                    <div className="space-y-5">
                     {lesson.section === "study-note" ? (
                       <section className="rounded-none border-y border-slate-200 bg-white px-1 py-5 sm:px-3">
                         {lesson.contentBn && (
@@ -656,9 +671,10 @@ export default function SubjectLessonsPage() {
                         {lesson.questionBank}
                       </p>
                     ) : null}
-                  </div>
-                )}
-              </article>
+                    </div>
+                  )}
+                </div>
+              </details>
                 ))}
               </div>
             )}
