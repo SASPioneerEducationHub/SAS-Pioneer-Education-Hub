@@ -81,7 +81,6 @@ export async function GET(req: Request) {
           lessonClass,
         );
         return (
-          isForThisStudent &&
           grade !== null &&
           PRIMARY_EDUCATION_MEDAL_GRADES.includes(
             grade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],

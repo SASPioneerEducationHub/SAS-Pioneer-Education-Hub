@@ -258,10 +258,13 @@ export async function GET(req: Request) {
 
     const docs = isPrimaryEducationMedalSubject(subject)
       ? snapshot.docs.filter((doc) => {
-          const grade = getStudentGrade(
+          const lessonClass =
             typeof doc.data().studentClass === "string"
               ? doc.data().studentClass
-              : "",
+              : "";
+          if (lessonClass === ALL_CLASSES) return true;
+          const grade = getStudentGrade(
+            lessonClass,
           );
           return (
             grade !== null &&

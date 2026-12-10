@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useStudent } from "@/app/components/StudentGate";
+import {
+  PRIMARY_EDUCATION_MEDAL_GRADES,
+  getStudentGrade,
+  isPrimaryEducationMedalSubject,
+} from "@/lib/study-subsections";
 
 const courses = [
   {
@@ -451,6 +456,20 @@ export default function Home() {
 
         <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
           {courses.map((course) => {
+            if (
+              isPrimaryEducationMedalSubject(course.subject) &&
+              (() => {
+                const grade = getStudentGrade(student?.studentClass || "");
+                return (
+                  grade === null ||
+                  !PRIMARY_EDUCATION_MEDAL_GRADES.includes(
+                    grade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
+                  )
+                );
+              })()
+            ) {
+              return null;
+            }
             const courseHref =
               course.subject === "আমার পরীক্ষাসমূহ"
                 ? "/exams"
