@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { hasValidAdminSession } from "@/lib/admin-auth";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
-  ALL_CLASSES,
   parseInlineImageDataUrls,
   storedNoteImagesToDataUrls,
 } from "@/lib/lesson-images";
@@ -15,6 +14,8 @@ import {
   type LessonSection,
 } from "@/lib/lesson-content";
 import {
+  ALL_CLASSES,
+  ALL_STUDY_CLASSES,
   DEFAULT_STUDY_CHAPTER,
   getStudySubsection,
   isStudySubsection,
@@ -206,9 +207,15 @@ export async function GET(req: Request) {
           section: "study-note",
           canEditStudy: true,
           studyCategory: categoryId,
-          studyChapter: isStudyChapter(data.studyChapter)
-            ? data.studyChapter
-            : DEFAULT_STUDY_CHAPTER,
+          studyChapter: isSyllabusSubject(subject)
+            ? typeof data.studyChapter === "number" &&
+              (data.studyChapter === ALL_STUDY_CLASSES ||
+                SYLLABUS_CLASSES.includes(data.studyChapter))
+              ? data.studyChapter
+              : DEFAULT_STUDY_CHAPTER
+            : isStudyChapter(data.studyChapter)
+              ? data.studyChapter
+              : DEFAULT_STUDY_CHAPTER,
           studyContent: getStringRecord(data.studyContent),
           title: typeof data.title === "string" ? data.title : "",
           contentBn:
@@ -310,9 +317,15 @@ export async function GET(req: Request) {
               : "legacy",
           studyChapter:
             section === "study-note"
-              ? isStudyChapter(data.studyChapter)
-                ? data.studyChapter
-                : DEFAULT_STUDY_CHAPTER
+              ? isSyllabusSubject(subject)
+                ? typeof data.studyChapter === "number" &&
+                  (data.studyChapter === ALL_STUDY_CLASSES ||
+                    SYLLABUS_CLASSES.includes(data.studyChapter))
+                  ? data.studyChapter
+                  : DEFAULT_STUDY_CHAPTER
+                : isStudyChapter(data.studyChapter)
+                  ? data.studyChapter
+                  : DEFAULT_STUDY_CHAPTER
               : null,
           title: typeof data.title === "string" ? data.title : "Untitled lesson",
           isFree: data.isFree === true,
@@ -457,7 +470,8 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       const validClassOrChapter =
         studyChapter !== null &&
         (isSyllabusSubject(subject)
-          ? SYLLABUS_CLASSES.includes(studyChapter)
+          ? studyChapter === ALL_STUDY_CLASSES ||
+            SYLLABUS_CLASSES.includes(studyChapter)
           : isStudyChapter(studyChapter));
       if (!validClassOrChapter) {
         return NextResponse.json(

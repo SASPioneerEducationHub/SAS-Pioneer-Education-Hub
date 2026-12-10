@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
 import { useStudent } from "@/app/components/StudentGate";
 import {
   DEFAULT_STUDY_CHAPTER,
+  ALL_STUDY_CLASSES,
   STUDY_CHAPTERS,
   SYLLABUS_CLASSES,
   getBanglaOrdinal,
-  getStudentGrade,
   getSubjectLabel,
   getStudySubsection,
   getStudySubsections,
@@ -298,6 +298,7 @@ export default function SubjectLessonsPage() {
       activeSection === "question-bank" ||
       (lesson.studyCategory === activeStudySubsection &&
         (selectedStudyChapter === "all" ||
+          lesson.studyChapter === ALL_STUDY_CLASSES ||
           lesson.studyChapter === selectedStudyChapter))
     );
   });
@@ -480,14 +481,11 @@ export default function SubjectLessonsPage() {
                       : "সব অধ্যায়"}
                   </option>
                   {isSyllabusSubject(subject)
-                    ? (() => {
-                        const grade = getStudentGrade(studentClass || "");
-                        return grade && grade >= 1 && grade <= 12 ? (
-                          <option key={grade} value={grade}>
-                            {getBanglaOrdinal(grade)} শ্রেণি
-                          </option>
-                        ) : null;
-                      })()
+                    ? SYLLABUS_CLASSES.map((grade) => (
+                        <option key={grade} value={grade}>
+                          {getBanglaOrdinal(grade)} শ্রেণি
+                        </option>
+                      ))
                     : STUDY_CHAPTERS.map((chapter) => (
                         <option key={chapter} value={chapter}>
                           অধ্যায় {chapter}

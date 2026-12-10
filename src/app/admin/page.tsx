@@ -20,6 +20,7 @@ import {
 } from "@/lib/lesson-content";
 import {
   DEFAULT_STUDY_CHAPTER,
+  ALL_STUDY_CLASSES,
   STUDY_CHAPTERS,
   SYLLABUS_CLASSES,
   getBanglaOrdinal,
@@ -1460,11 +1461,16 @@ export default function AdminPage() {
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
                     {isSyllabusSubject(lessonSubject)
-                      ? SYLLABUS_CLASSES.map((classNumber) => (
-                          <option key={classNumber} value={classNumber}>
-                            {getBanglaOrdinal(classNumber)} শ্রেণি
-                          </option>
-                        ))
+                      ? (
+                        <>
+                          <option value={ALL_STUDY_CLASSES}>সব শ্রেণি (প্রথম–দ্বাদশ)</option>
+                          {SYLLABUS_CLASSES.map((classNumber) => (
+                            <option key={classNumber} value={classNumber}>
+                              {getBanglaOrdinal(classNumber)} শ্রেণি
+                            </option>
+                          ))}
+                        </>
+                      )
                       : STUDY_CHAPTERS.map((chapter) => (
                           <option key={chapter} value={chapter}>
                             অধ্যায় {chapter} / Chapter {chapter}
