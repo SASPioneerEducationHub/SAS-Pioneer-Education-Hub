@@ -8,6 +8,7 @@ import { useStudent } from "@/app/components/StudentGate";
 import {
   DEFAULT_STUDY_CHAPTER,
   STUDY_CHAPTERS,
+  SYLLABUS_CLASSES,
   getBanglaOrdinal,
   getStudentGrade,
   getSubjectLabel,

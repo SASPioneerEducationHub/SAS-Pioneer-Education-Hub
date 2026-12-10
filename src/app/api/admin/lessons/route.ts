@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { hasValidAdminSession } from "@/lib/admin-auth";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
+  ALL_CLASSES,
   parseInlineImageDataUrls,
   storedNoteImagesToDataUrls,
 } from "@/lib/lesson-images";
@@ -244,7 +245,9 @@ export async function GET(req: Request) {
     const db = getFirebaseAdminFirestore();
     const snapshot = isPrimaryEducationMedalSubject(subject)
       ? await db.collection("lessons").where("subject", "==", subject).get()
-      : await db.collection("lessons").where("studentClass", "==", studentClass).get();
+      : studentClass === ALL_CLASSES
+        ? await db.collection("lessons").where("studentClass", "==", ALL_CLASSES).get()
+        : await db.collection("lessons").get();
 
     const docs = isPrimaryEducationMedalSubject(subject)
       ? snapshot.docs.filter((doc) => {
@@ -260,7 +263,14 @@ export async function GET(req: Request) {
             )
           );
         })
-      : snapshot.docs;
+      : snapshot.docs.filter((doc) => {
+          if (studentClass === ALL_CLASSES) return true;
+          const lessonClass =
+            typeof doc.data().studentClass === "string"
+              ? doc.data().studentClass
+              : "";
+          return lessonClass === studentClass || lessonClass === ALL_CLASSES;
+        });
 
     const lessons = docs
       .map((doc) => {

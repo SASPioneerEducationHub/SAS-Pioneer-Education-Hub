@@ -1339,6 +1339,7 @@ export default function AdminPage() {
                     onChange={(event) => setLessonClass(event.target.value)}
                     className="w-full rounded-lg border px-3 py-2.5 text-sm"
                   >
+                    <option value="All Classes">সব শ্রেণি (প্রথম–দ্বাদশ)</option>
                     <option value="Class 1">প্রথম শ্রেণি</option>
                     <option value="Class 2">দ্বিতীয় শ্রেণি</option>
                     <option value="Class 3">তৃতীয় শ্রেণি</option>

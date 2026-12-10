@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { storedNoteImagesToDataUrls } from "@/lib/lesson-images";
 import {
+  ALL_CLASSES,
   DEFAULT_STUDY_CHAPTER,
   PRIMARY_EDUCATION_MEDAL_GRADES,
   getStudentGrade,
@@ -70,23 +71,29 @@ export async function GET(req: Request) {
 
     const lessonDocs = snapshot.docs.filter((doc) => {
       const data = doc.data();
+      const lessonClass =
+        typeof data.studentClass === "string" ? data.studentClass : "";
+      const isForThisStudent =
+        lessonClass === studentClass || lessonClass === ALL_CLASSES;
       if (isPrimaryEducationMedalSubject(subject)) {
         const grade = getStudentGrade(studentClass);
         const lessonGrade = getStudentGrade(
-          typeof data.studentClass === "string" ? data.studentClass : "",
+          lessonClass,
         );
         return (
+          isForThisStudent &&
           grade !== null &&
           PRIMARY_EDUCATION_MEDAL_GRADES.includes(
             grade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
           ) &&
-          lessonGrade !== null &&
-          PRIMARY_EDUCATION_MEDAL_GRADES.includes(
-            lessonGrade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
-          )
+          (lessonClass === ALL_CLASSES ||
+            (lessonGrade !== null &&
+              PRIMARY_EDUCATION_MEDAL_GRADES.includes(
+                lessonGrade as (typeof PRIMARY_EDUCATION_MEDAL_GRADES)[number],
+              )))
         );
       }
-      return data.studentClass === studentClass;
+      return isForThisStudent;
     });
     const lessonGroups = await Promise.all(
       lessonDocs.map(async (doc) => {
