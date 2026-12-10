@@ -572,13 +572,15 @@ export default function SubjectLessonsPage() {
                       current === lesson.id ? null : lesson.id,
                     )
                   }
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition hover:bg-slate-50 sm:px-6"
+                  className={`flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39705b] sm:px-6 ${
+                    selectedLessonId === lesson.id ? "bg-emerald-50" : "bg-white"
+                  }`}
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#b66b3c]">
                       {lesson.module}
                     </p>
-                    <h2 className="mt-1 text-lg font-semibold text-[#21443a] sm:text-xl">
+                    <h2 className="mt-0.5 text-base font-semibold text-[#21443a] sm:text-lg">
                       {lesson.title}
                     </h2>
                   </div>
@@ -594,25 +596,29 @@ export default function SubjectLessonsPage() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className="text-xl text-[#39705b] transition group-open:rotate-180"
+                      className={`flex size-7 items-center justify-center rounded-full text-sm font-bold transition ${
+                        selectedLessonId === lesson.id
+                          ? "bg-[#163d35] text-white"
+                          : "bg-[#eef5ef] text-[#39705b]"
+                      }`}
                     >
-                      {selectedLessonId === lesson.id ? "▴" : "▾"}
+                      {selectedLessonId === lesson.id ? "⌄" : "›"}
                     </span>
                   </div>
                 </button>
 
                 {selectedLessonId === lesson.id && (
-                  <div className="border-t border-slate-100 px-5 py-5 sm:px-10 sm:py-7">
+                  <div className="border-t border-slate-100 px-5 py-4 sm:px-6">
                   {lesson.locked ? (
                     <p className="rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-900">
                       🔒 এই পাঠটি খুলতে অ্যাডমিনের অনুমতি প্রয়োজন।
                     </p>
                   ) : (
-                    <div className="space-y-5">
+                    <div className="space-y-3">
                     {lesson.section === "study-note" ? (
-                      <section className="rounded-none border-y border-slate-200 bg-white px-1 py-5 sm:px-3">
+                      <section className="bg-white">
                         {lesson.contentBn && (
-                          <section className="mb-5 last:mb-0">
+                          <section className="mb-3 last:mb-0">
                             <h3 className="mb-1 text-sm font-semibold text-slate-800">
                               বাংলা
                             </h3>
@@ -622,7 +628,7 @@ export default function SubjectLessonsPage() {
                           </section>
                         )}
                         {lesson.contentEn && (
-                          <section className="mb-5 last:mb-0">
+                          <section className="mb-3 last:mb-0">
                             <h3 className="mb-1 text-sm font-semibold text-slate-800">
                               ইংরেজি
                             </h3>
@@ -644,7 +650,7 @@ export default function SubjectLessonsPage() {
                               return (
                                 <section
                                   key={`${lesson.id}-${key}`}
-                                  className="mb-5 last:mb-0"
+                                  className="mb-3 last:mb-0"
                                 >
                                   <h3 className="mb-1 text-sm font-semibold text-slate-800">
                                     {label}
@@ -656,7 +662,7 @@ export default function SubjectLessonsPage() {
                               );
                             })}
                         {lesson.content && (
-                          <p className="mb-5 whitespace-pre-wrap text-base leading-8 text-slate-800">
+                          <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
                             {lesson.content}
                           </p>
                         )}
