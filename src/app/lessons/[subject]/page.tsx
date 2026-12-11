@@ -295,6 +295,9 @@ export default function SubjectLessonsPage() {
     if (isPrimaryEducationMedal) {
       return lesson.studyCategory === activeStudySubsection;
     }
+    if (subject === "বৃত্তি") {
+      return lesson.studyCategory === activeStudySubsection;
+    }
     return (
       activeSection === "question-bank" ||
       (lesson.studyCategory === activeStudySubsection &&
@@ -415,7 +418,10 @@ export default function SubjectLessonsPage() {
               </div>
             )}
 
-            {(isNoticeSubject || activeSection === "study-note") && (
+            {(isNoticeSubject ||
+              activeSection === "study-note" ||
+              (subject === "বৃত্তি" &&
+                activeSection === "question-bank")) && (
               <div
                 role="tablist"
                 aria-label={isNoticeSubject ? "নোটিশের শিক্ষা-পর্যায়" : "স্টাডি নোটের সাব-সেকশন"}

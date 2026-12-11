@@ -460,13 +460,16 @@ async function saveLesson(req: Request, isUpdate: boolean) {
 
     const section: LessonSection = sectionValue;
     const isStudyNote = section === "study-note";
-    if (isStudyNote && !isStudySubsection(subject, studyCategory)) {
+    if (
+      (isStudyNote || subject === "বৃত্তি") &&
+      !isStudySubsection(subject, studyCategory)
+    ) {
       return NextResponse.json(
         { error: "বিষয় অনুযায়ী সঠিক স্টাডি সাব-সেকশন নির্বাচন করুন।" },
         { status: 400 },
       );
     }
-    const studyChapter = isStudyNote
+    const studyChapter = isStudyNote || subject === "বৃত্তি"
       ? Number(studyChapterValue || DEFAULT_STUDY_CHAPTER)
       : null;
     if (isStudyNote) {
@@ -589,7 +592,7 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       isFree: isFreeValue === "true",
       createdAt: now,
       updatedAt: now,
-      ...(isStudyNote
+      ...((isStudyNote || subject === "বৃত্তি")
         ? {
             studyCategory,
             studyChapter,

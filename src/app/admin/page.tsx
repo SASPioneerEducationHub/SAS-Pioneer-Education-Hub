@@ -844,6 +844,8 @@ export default function AdminPage() {
           JSON.stringify(lessonNoteImages.map((image) => image.dataUrl)),
         );
       } else {
+        formData.set("studyCategory", lessonSubsection);
+        formData.set("studyChapter", String(lessonChapter));
         formData.set("questionBank", lessonQuestionBank);
       }
       if (editingLessonId) formData.set("id", editingLessonId);
@@ -1445,7 +1447,8 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {lessonSection === "study-note" &&
+              {(lessonSection === "study-note" ||
+                lessonSection === "question-bank") &&
                 lessonSubject !== "নোটিশ" && (
                 <div>
                   {lessonSubject === "বৃত্তি" ? (
