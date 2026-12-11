@@ -148,7 +148,9 @@ export async function GET(req: Request) {
                     : DEFAULT_STUDY_CHAPTER
                   : null,
               studyCategory:
-                section === "study-note" ? studyCategory : null,
+                section === "study-note" || section === "question-bank"
+                  ? studyCategory
+                  : null,
               studyContent:
                 !locked && section === "study-note" ? studyContent : null,
               module: moduleName,

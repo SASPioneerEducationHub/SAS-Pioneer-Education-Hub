@@ -592,7 +592,7 @@ async function saveLesson(req: Request, isUpdate: boolean) {
       isFree: isFreeValue === "true",
       createdAt: now,
       updatedAt: now,
-      ...((isStudyNote || subject === "বৃত্তি")
+      ...(isStudyNote
         ? {
             studyCategory,
             studyChapter,
@@ -600,7 +600,14 @@ async function saveLesson(req: Request, isUpdate: boolean) {
             noteImages: inlineImages.images,
             content: "",
           }
-        : {}),
+        : section === "question-bank"
+          ? {
+              studyCategory,
+              studyChapter: null,
+              studyContent: {},
+              content: "",
+            }
+          : {}),
     };
     const imageMetadata = inlineImages.images.map(({ mimeType }) => ({
       mimeType,

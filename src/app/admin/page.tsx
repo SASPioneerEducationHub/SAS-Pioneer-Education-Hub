@@ -1041,12 +1041,17 @@ export default function AdminPage() {
     ) {
       return false;
     }
+    if (lessonSection === "question-bank") {
+      return (
+        lessonSubject !== "বৃত্তি" ||
+        lesson.studyCategory === lessonSubsection
+      );
+    }
     return (
-      lessonSection === "question-bank" ||
-      ((lesson.studyCategory === lessonSubsection ||
+      (lesson.studyCategory === lessonSubsection ||
         lesson.studyCategory === "legacy") &&
-        (isPrimaryEducationMedal ||
-          (lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER) === lessonChapter))
+      (isPrimaryEducationMedal ||
+        (lesson.studyChapter ?? DEFAULT_STUDY_CHAPTER) === lessonChapter)
     );
   });
 
