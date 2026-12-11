@@ -397,20 +397,6 @@ const englishSubsections: StudySubsectionDefinition[] = [
 
 const scholarshipSubsections: StudySubsectionDefinition[] = [
   {
-    id: "primary-scholarship",
-    label: "প্রাথমিক বৃত্তি",
-    fields: [
-      field("content", "বৃত্তি প্রস্তুতির বিষয়বস্তু", "প্রাথমিক বৃত্তির বিষয়বস্তু লিখুন"),
-    ],
-  },
-  {
-    id: "junior-scholarship",
-    label: "জুনিয়ন বৃত্তি",
-    fields: [
-      field("content", "বৃত্তি প্রস্তুতির বিষয়বস্তু", "জুনিয়ন বৃত্তির বিষয়বস্তু লিখুন"),
-    ],
-  },
-  {
     id: "primary-bangla",
     label: "প্রাথমিক বৃত্তি - বাংলা",
     fields: [

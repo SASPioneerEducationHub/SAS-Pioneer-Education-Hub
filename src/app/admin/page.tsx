@@ -229,6 +229,10 @@ export default function AdminPage() {
   const [lessonSubsection, setLessonSubsection] = useState(
     getStudySubsections("Mathematics")[0].id,
   );
+  const [lessonScholarshipLevel, setLessonScholarshipLevel] =
+    useState<"primary" | "junior">("primary");
+  const [lessonScholarshipSubject, setLessonScholarshipSubject] =
+    useState("bangla");
   const [lessonChapter, setLessonChapter] = useState(DEFAULT_STUDY_CHAPTER);
   const [lessonStudyContent, setLessonStudyContent] = useState<
     Record<string, string>
@@ -905,6 +909,17 @@ export default function AdminPage() {
       setLessonClass(lesson.studentClass);
       setLessonSubject(lesson.subject);
       setLessonSection("study-note");
+      if (lesson.subject === "বৃত্তি") {
+        const scholarshipCategory = lesson.studyCategory.startsWith("junior-")
+          ? "junior"
+          : "primary";
+        const scholarshipSubject = lesson.studyCategory.replace(
+          /^(primary|junior)-/,
+          "",
+        );
+        setLessonScholarshipLevel(scholarshipCategory);
+        setLessonScholarshipSubject(scholarshipSubject);
+      }
       setLessonSubsection(
         isStudySubsection(lesson.subject, lesson.studyCategory)
           ? lesson.studyCategory
@@ -1366,7 +1381,13 @@ export default function AdminPage() {
                     onChange={(event) => {
                       const subject = event.target.value;
                       setLessonSubject(subject);
-                      setLessonSubsection(getStudySubsections(subject)[0].id);
+                      if (subject === "বৃত্তি") {
+                        setLessonScholarshipLevel("primary");
+                        setLessonScholarshipSubject("bangla");
+                        setLessonSubsection("primary-bangla");
+                      } else {
+                        setLessonSubsection(getStudySubsections(subject)[0].id);
+                      }
                       if (subject === "নোটিশ") setLessonSection("study-note");
                       if (isPrimaryEducationMedalSubject(subject)) {
                         setLessonClass("Class 3");
@@ -1427,24 +1448,72 @@ export default function AdminPage() {
               {lessonSection === "study-note" &&
                 lessonSubject !== "নোটিশ" && (
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    {lessonSubject === "নোটিশ" ? "নোটিশের শিক্ষা-পর্যায়" : "Study সাব-সেকশন"}
-                  </label>
-                  <select
-                    value={lessonSubsection}
-                    onChange={(event) => {
-                      setLessonSubsection(event.target.value);
-                      setLessonStudyContent({});
-                      setLessonChapter(DEFAULT_STUDY_CHAPTER);
-                    }}
-                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
-                  >
-                    {studySubsections.map((subsection) => (
-                      <option key={subsection.id} value={subsection.id}>
-                        {subsection.label}
-                      </option>
-                    ))}
-                  </select>
+                  {lessonSubject === "বৃত্তি" ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-700">
+                          বৃত্তির ধরণ
+                        </label>
+                        <select
+                          value={lessonScholarshipLevel}
+                          onChange={(event) => {
+                            const level = event.target.value as "primary" | "junior";
+                            setLessonScholarshipLevel(level);
+                            setLessonSubsection(`${level}-${lessonScholarshipSubject}`);
+                            setLessonStudyContent({});
+                            setLessonChapter(DEFAULT_STUDY_CHAPTER);
+                          }}
+                          className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                        >
+                          <option value="primary">প্রাথমিক বৃত্তি</option>
+                          <option value="junior">জুনিয়ন বৃত্তি</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-700">
+                          বৃত্তির বিষয়
+                        </label>
+                        <select
+                          value={lessonScholarshipSubject}
+                          onChange={(event) => {
+                            const subject = event.target.value;
+                            setLessonScholarshipSubject(subject);
+                            setLessonSubsection(`${lessonScholarshipLevel}-${subject}`);
+                            setLessonStudyContent({});
+                            setLessonChapter(DEFAULT_STUDY_CHAPTER);
+                          }}
+                          className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                        >
+                          <option value="bangla">বাংলা</option>
+                          <option value="english">ইংরেজি</option>
+                          <option value="mathematics">গণিত</option>
+                          <option value="bgs">বাওবি</option>
+                          <option value="science">বিজ্ঞান</option>
+                        </select>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">
+                        Study সাব-সেকশন
+                      </label>
+                      <select
+                        value={lessonSubsection}
+                        onChange={(event) => {
+                          setLessonSubsection(event.target.value);
+                          setLessonStudyContent({});
+                          setLessonChapter(DEFAULT_STUDY_CHAPTER);
+                        }}
+                        className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                      >
+                        {studySubsections.map((subsection) => (
+                          <option key={subsection.id} value={subsection.id}>
+                            {subsection.label}
+                          </option>
+                        ))}
+                      </select>
+                    </>
+                  )}
                 </div>
               )}
 
