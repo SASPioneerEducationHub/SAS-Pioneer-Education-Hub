@@ -416,6 +416,18 @@ export default function Home() {
             পরীক্ষাসমূহ
           </Link>
           <Link
+            className="relative overflow-hidden rounded-full border-2 border-[#f59e0b] bg-[linear-gradient(135deg,#fff3a6_0%,#eab308_58%,#b77908_100%)] px-4 py-2 font-black text-[#5f4305] shadow-[0_8px_22px_rgba(245,158,11,.38),inset_0_2px_2px_rgba(255,255,255,.78)] transition hover:-translate-y-1"
+            href="/textbooks"
+          >
+            পাঠ্যবই
+          </Link>
+          <Link
+            className="relative overflow-hidden rounded-full border-2 border-[#f59e0b] bg-white/70 px-4 py-2 font-black text-[#725009] shadow-sm transition hover:-translate-y-1"
+            href="/study-agent"
+          >
+            AI সহকারী
+          </Link>
+          <Link
             className="relative overflow-hidden rounded-full border-2 border-[#ef4444] bg-[linear-gradient(135deg,#ff8a8a_0%,#ef4444_58%,#b91c1c_100%)] px-4 py-3 text-sm font-black text-white shadow-[0_9px_24px_rgba(239,68,68,.42),inset_0_2px_2px_rgba(255,255,255,.72)] transition hover:-translate-y-1"
             href="/live"
           >

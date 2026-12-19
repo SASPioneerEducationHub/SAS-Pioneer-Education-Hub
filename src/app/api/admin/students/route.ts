@@ -59,6 +59,20 @@ export async function PATCH(req: Request) {
   try {
     const body = await req.json();
     const id = String(body?.id ?? "").trim();
+    if (body?.role === "free" || body?.role === "premium") {
+      if (!id) {
+        return NextResponse.json({ error: "Student id is required." }, { status: 400 });
+      }
+      await getFirebaseAdminFirestore()
+        .collection("students")
+        .doc(id)
+        .set(
+          { role: body.role, roleUpdatedAt: new Date().toISOString() },
+          { merge: true },
+        );
+      return NextResponse.json({ id, role: body.role });
+    }
+
     const approved = body?.approved;
     const packageId =
       typeof body?.packageId === "string" ? body.packageId : "";

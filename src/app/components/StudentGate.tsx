@@ -12,6 +12,7 @@ export interface StudentSession {
 	studentClass: string;
 	points: number;
 	approved: boolean;
+	role: "free" | "premium";
 	approvedSubjects?: string[];
 }
 
@@ -299,6 +300,18 @@ export default function StudentGate({ children }: { children: React.ReactNode })
 					</span>
 				</div>
 				<div className="flex items-center gap-2">
+					<Link
+						href="/textbooks"
+						className="rounded-lg border border-[#eab308]/60 bg-[linear-gradient(135deg,#fff3a6,#eab308)] px-3 py-1.5 text-xs font-bold text-[#5f4305] shadow-sm"
+					>
+						পাঠ্যবই
+					</Link>
+					<Link
+						href="/study-agent"
+						className="rounded-lg border border-[#eab308]/40 bg-white px-3 py-1.5 text-xs font-bold text-[#725009]"
+					>
+						AI সহকারী
+					</Link>
 					<Link
 						href="/live"
 						className="relative rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700"

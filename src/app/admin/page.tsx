@@ -109,6 +109,7 @@ type Student = {
   studentClass?: string;
   points?: number;
   approved: boolean;
+  role?: "free" | "premium";
   packageId?: string;
   accessExpiresAt?: string;
   approvedSubjects?: string[];
@@ -767,6 +768,31 @@ export default function AdminPage() {
     }
   };
 
+  const updateStudentRole = async (student: Student, role: "free" | "premium") => {
+    setUpdatingId(student.id);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/admin/students", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: student.id, role }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) setAuthenticated(false);
+        setAuthError(data.error || "শিক্ষার্থী role পরিবর্তন করা যায়নি।");
+        return;
+      }
+      setStudents((current) =>
+        current.map((item) => item.id === student.id ? { ...item, role } : item),
+      );
+    } catch {
+      setAuthError("শিক্ষার্থী role পরিবর্তন করা যায়নি।");
+    } finally {
+      setUpdatingId("");
+    }
+  };
+
   const rejectStudent = async (student: Student) => {
     setUpdatingId(student.id);
     setAuthError("");
@@ -1197,6 +1223,7 @@ export default function AdminPage() {
                     <th className="px-4 py-3">রোল</th>
                     <th className="px-4 py-3">প্রতিষ্ঠান</th>
                     <th className="px-4 py-3">শ্রেণি</th>
+                    <th className="px-4 py-3">AI ভূমিকা</th>
                     <th className="px-4 py-3">বর্তমান স্ট্যাটাস</th>
                     <th className="px-4 py-3">প্যাকেজ সময়</th>
                     <th className="px-4 py-3">অনুমোদিত সাবজেক্ট</th>
@@ -1210,6 +1237,23 @@ export default function AdminPage() {
                       <td className="px-4 py-3">{student.roll || "-"}</td>
                       <td className="px-4 py-3">{student.institutionName || "-"}</td>
                       <td className="px-4 py-3">{student.studentClass || "-"}</td>
+                      <td className="px-4 py-3">
+                        <select
+                          aria-label={`${student.name || "শিক্ষার্থী"} role`}
+                          value={student.role === "premium" ? "premium" : "free"}
+                          disabled={updatingId === student.id}
+                          onChange={(event) =>
+                            updateStudentRole(
+                              student,
+                              event.target.value === "premium" ? "premium" : "free",
+                            )
+                          }
+                          className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold"
+                        >
+                          <option value="free">Free</option>
+                          <option value="premium">Premium (ম্যানুয়াল)</option>
+                        </select>
+                      </td>
                       <td className="px-4 py-3">
                         <span
                           className={`rounded-full px-2.5 py-1 text-xs font-semibold ${

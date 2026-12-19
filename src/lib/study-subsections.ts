@@ -71,6 +71,7 @@ export function isSubjectApproved(
   subject: string,
 ): boolean {
   if (isPublicSubject(subject)) return true;
+  if (student?.role === "premium") return true;
   if (!student || student.approved !== true) return false;
 
   const expiresAt =

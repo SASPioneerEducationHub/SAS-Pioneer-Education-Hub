@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
     let points = 0;
     let studentName = name;
     let approved = false;
+    let role: "free" | "premium" = "free";
     let approvedSubjects: string[] = [];
 
     if (snap.exists) {
@@ -119,6 +120,7 @@ export async function POST(req: NextRequest) {
       approved =
         existing.approved === true &&
         (!Number.isFinite(expiresAt) || expiresAt > Date.now());
+      role = existing.role === "premium" ? "premium" : "free";
       approvedSubjects = Array.isArray(existing.subjectApprovals)
         ? existing.subjectApprovals.filter(
             (subject: unknown): subject is string => typeof subject === "string",
@@ -131,6 +133,7 @@ export async function POST(req: NextRequest) {
           institutionName,
           studentClass,
           approved,
+          role,
           lastLoginAt: new Date().toISOString(),
         },
         { merge: true }
@@ -143,6 +146,7 @@ export async function POST(req: NextRequest) {
         studentClass,
         points: 0,
         approved: false,
+        role: "free",
         subjectApprovals: [],
         createdAt: new Date().toISOString(),
         lastLoginAt: new Date().toISOString(),
@@ -158,6 +162,7 @@ export async function POST(req: NextRequest) {
         studentClass,
         points,
         approved,
+        role,
         approvedSubjects,
       },
     });

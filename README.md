@@ -53,6 +53,24 @@ export async function listLessons() {
 }
 ```
 
+## Textbooks and study assistant
+
+- `/textbooks` shows only the signed-in student's registered class. Textbook
+  metadata is static and small; chapter bodies are fetched only on demand.
+  Configure a chapter's optional `remoteUrl` in `src/lib/textbooks.ts` to enable
+  in-app reading. Until then, students can follow the official NCTB link.
+  Opened chapters are cached in IndexedDB with Cache Storage fallback and
+  oldest-first cleanup.
+- `/study-agent` sends questions to `/api/study-agent`. Configure the server
+  environment variables `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` for an
+  OpenAI-compatible chat-completions endpoint. Keep these values server-only;
+  never use `NEXT_PUBLIC_` prefixes.
+- The AI route reads `config/aiLimits` in Firestore (`freeDailyLimit` defaults
+  to 5 and is clamped to 2–5; `premiumDailyLimit` defaults to 100), tracks daily
+  usage in `studentAiUsage` using the `Asia/Dhaka` date, and caches repeated
+  answers in `aiAnswerCache`. The `/admin` student table can manually set a
+  student's `role` to `free` or `premium`; new students default to `free`.
+
 ## Password-protected Admin setup
 
 1. `.env.local`-এ একটি strong unique password দিয়ে `ADMIN_PASSWORD` সেট করুন।
