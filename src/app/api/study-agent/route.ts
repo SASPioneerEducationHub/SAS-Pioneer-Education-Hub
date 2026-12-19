@@ -52,9 +52,8 @@ export async function POST(request: Request) {
     const db = getFirebaseAdminFirestore();
     const studentSnapshot = await db.collection("students").doc(studentId).get();
     const student = studentSnapshot.data();
-    if (!studentSnapshot.exists || !student || student.studentClass !== studentClass) {
-      return NextResponse.json({ error: "শিক্ষার্থী সেশন যাচাই করা যায়নি।" }, { status: 401 });
-    }
+   if (!studentSnapshot.exists || !student || student.studentClass !== studentClass) { return NextResponse.json({ error: "শিক্ষার্থী সেশন যাচাই করা যায়নি।" }); }
+
 
     const role = student.role === "premium" ? "premium" : "free";
     const configSnapshot = await db.collection("config").doc("aiLimits").get();
@@ -107,9 +106,10 @@ export async function POST(request: Request) {
       reserved = false;
     };
 
-    const apiUrl = process.env.AI_API_URL?.trim();
-    const apiKey = process.env.AI_API_KEY?.trim();
-    const model = process.env.AI_MODEL?.trim();
+    const apiKey = (process.env.AI_API_KEY || process.env.GEMINI_API_KEY)?.trim();
+const model = process.env.AI_MODEL?.trim() || "gemini-2.5-flash";
+const apiUrl = process.env.AI_API_URL?.trim() || `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
     if (!apiUrl || !apiKey || !model) {
       await releaseReservation();
       return NextResponse.json(
