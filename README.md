@@ -62,9 +62,11 @@ export async function listLessons() {
   Opened chapters are cached in IndexedDB with Cache Storage fallback and
   oldest-first cleanup.
 - `/study-agent` sends questions to `/api/study-agent`. Configure the server
-  environment variables `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` for an
-  OpenAI-compatible chat-completions endpoint. Keep these values server-only;
-  never use `NEXT_PUBLIC_` prefixes.
+  environment variable `GEMINI_API_KEY` (or `AI_API_KEY`) to use Gemini; the
+  default model is `gemini-2.5-flash`. `AI_API_URL` is optional for Gemini and
+  may be a GenerateContent endpoint or its API base URL. For an
+  OpenAI-compatible provider, set `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL`.
+  Keep keys server-only; never use `NEXT_PUBLIC_` prefixes.
 - The AI route reads `config/aiLimits` in Firestore (`freeDailyLimit` defaults
   to 5 and is clamped to 2–5; `premiumDailyLimit` defaults to 100), tracks daily
   usage in `studentAiUsage` using the `Asia/Dhaka` date, and caches repeated

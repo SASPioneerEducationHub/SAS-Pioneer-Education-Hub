@@ -107,13 +107,13 @@ export async function POST(request: Request) {
       reserved = false;
     };
 
-    const apiKey = (process.env.AI_API_KEY || process.env.GEMINI_API_KEY)?.trim();
+    const apiKey = process.env.AI_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim();
     const model = process.env.AI_MODEL?.trim() || "gemini-2.5-flash";
-    const apiUrl =
+    const configuredApiUrl =
       process.env.AI_API_URL?.trim() ||
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-    if (!apiUrl || !apiKey || !model) {
+    if (!configuredApiUrl || !apiKey || !model) {
       await releaseReservation();
       return NextResponse.json(
         { error: "AI সেবা এখনো সার্ভারে কনফিগার করা হয়নি। পরে আবার চেষ্টা করুন।" },
@@ -121,13 +121,33 @@ export async function POST(request: Request) {
       );
     }
 
+    const providerUrl = new URL(configuredApiUrl);
     const googleGenerateContent =
-      new URL(apiUrl).hostname === "generativelanguage.googleapis.com" &&
-      new URL(apiUrl).pathname.includes(":generateContent");
+      providerUrl.hostname === "generativelanguage.googleapis.com" &&
+      !providerUrl.pathname.includes("/openai/");
+    if (googleGenerateContent) {
+      let pathname = providerUrl.pathname.replace(/\/+$/, "");
+      if (!pathname.includes(":generateContent")) {
+        if (pathname.endsWith("/models")) {
+          pathname += `/${model}:generateContent`;
+        } else if (/\/models\/[^/]+$/.test(pathname)) {
+          pathname += ":generateContent";
+        } else if (/\/v\d+(?:alpha|beta)?$/.test(pathname)) {
+          pathname += `/models/${model}:generateContent`;
+        } else {
+          pathname = `${pathname || "/v1beta"}/models/${model}:generateContent`;
+        }
+      }
+      providerUrl.pathname = pathname;
+      if (providerUrl.searchParams.has("key")) {
+        providerUrl.searchParams.set("key", apiKey);
+      }
+    }
+
     const systemPrompt =
       "তুমি বাংলাদেশের প্রাথমিক ও স্কুল শিক্ষার্থীদের সহায়ক পড়াশোনার সঙ্গী। সংক্ষিপ্ত, নির্ভুল, বয়স-উপযোগী বাংলায় উত্তর দাও। কঠিন বিষয় সহজ উদাহরণে বোঝাও। প্রশ্নটি পড়াশোনার বাইরে, অনুপযুক্ত বা ক্ষতিকর হলে বিনয়ের সঙ্গে তা এড়িয়ে পড়াশোনার বিষয়ে ফিরিয়ে আনো। শিক্ষার্থীর শ্রেণি, বিষয় ও পাঠের প্রেক্ষাপট মানো।";
     const userPrompt = `শ্রেণি: ${studentClass}\nবিষয়: ${subject || "উল্লেখ নেই"}\nপাঠ: ${lessonTitle || "উল্লেখ নেই"}\nপ্রশ্ন: ${question}`;
-    const response = await fetch(apiUrl, {
+    const response = await fetch(providerUrl.toString(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
