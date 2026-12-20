@@ -52,8 +52,9 @@ export async function POST(request: Request) {
     const db = getFirebaseAdminFirestore();
     const studentSnapshot = await db.collection("students").doc(studentId).get();
     const student = studentSnapshot.data();
-   if (!studentSnapshot.exists || !student || student.studentClass !== studentClass) { return NextResponse.json({ error: "শিক্ষার্থী সেশন যাচাই করা যায়নি।" }); }
-
+    if (!studentSnapshot.exists || !student || student.studentClass !== studentClass) {
+      return NextResponse.json({ error: "শিক্ষার্থী সেশন যাচাই করা যায়নি।" });
+    }
 
     const role = student.role === "premium" ? "premium" : "free";
     const configSnapshot = await db.collection("config").doc("aiLimits").get();
@@ -107,8 +108,10 @@ export async function POST(request: Request) {
     };
 
     const apiKey = (process.env.AI_API_KEY || process.env.GEMINI_API_KEY)?.trim();
-const model = process.env.AI_MODEL?.trim() || "gemini-2.5-flash";
-const apiUrl = process.env.AI_API_URL?.trim() || `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    const model = process.env.AI_MODEL?.trim() || "gemini-2.5-flash";
+    const apiUrl =
+      process.env.AI_API_URL?.trim() ||
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     if (!apiUrl || !apiKey || !model) {
       await releaseReservation();
@@ -118,37 +121,56 @@ const apiUrl = process.env.AI_API_URL?.trim() || `https://generativelanguage.goo
       );
     }
 
+    const googleGenerateContent =
+      new URL(apiUrl).hostname === "generativelanguage.googleapis.com" &&
+      new URL(apiUrl).pathname.includes(":generateContent");
+    const systemPrompt =
+      "তুমি বাংলাদেশের প্রাথমিক ও স্কুল শিক্ষার্থীদের সহায়ক পড়াশোনার সঙ্গী। সংক্ষিপ্ত, নির্ভুল, বয়স-উপযোগী বাংলায় উত্তর দাও। কঠিন বিষয় সহজ উদাহরণে বোঝাও। প্রশ্নটি পড়াশোনার বাইরে, অনুপযুক্ত বা ক্ষতিকর হলে বিনয়ের সঙ্গে তা এড়িয়ে পড়াশোনার বিষয়ে ফিরিয়ে আনো। শিক্ষার্থীর শ্রেণি, বিষয় ও পাঠের প্রেক্ষাপট মানো।";
+    const userPrompt = `শ্রেণি: ${studentClass}\nবিষয়: ${subject || "উল্লেখ নেই"}\nপাঠ: ${lessonTitle || "উল্লেখ নেই"}\nপ্রশ্ন: ${question}`;
     const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        ...(googleGenerateContent
+          ? { "x-goog-api-key": apiKey }
+          : { Authorization: `Bearer ${apiKey}` }),
       },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        messages: [
-          {
-            role: "system",
-            content:
-              "তুমি বাংলাদেশের প্রাথমিক ও স্কুল শিক্ষার্থীদের সহায়ক পড়াশোনার সঙ্গী। সংক্ষিপ্ত, নির্ভুল, বয়স-উপযোগী বাংলায় উত্তর দাও। কঠিন বিষয় সহজ উদাহরণে বোঝাও। প্রশ্নটি পড়াশোনার বাইরে, অনুপযুক্ত বা ক্ষতিকর হলে বিনয়ের সঙ্গে তা এড়িয়ে পড়াশোনার বিষয়ে ফিরিয়ে আনো। শিক্ষার্থীর শ্রেণি, বিষয় ও পাঠের প্রেক্ষাপট মানো।",
-          },
-          {
-            role: "user",
-            content: `শ্রেণি: ${studentClass}\nবিষয়: ${subject || "উল্লেখ নেই"}\nপাঠ: ${lessonTitle || "উল্লেখ নেই"}\nপ্রশ্ন: ${question}`,
-          },
-        ],
-      }),
+      body: JSON.stringify(
+        googleGenerateContent
+          ? {
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig: { temperature: 0.4 },
+            }
+          : {
+              model,
+              temperature: 0.4,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt },
+              ],
+            },
+      ),
       signal: AbortSignal.timeout(20000),
       cache: "no-store",
     });
 
+    const responseBody = await response.text();
     if (response.status === 429) {
+      console.error("Study agent provider returned an error:", {
+        status: response.status,
+        statusText: response.statusText,
+        body: responseBody,
+      });
       await releaseReservation();
       return NextResponse.json({ error: QUOTA_MESSAGE, quotaReached: true }, { status: 429 });
     }
     if (!response.ok) {
-      console.error("Study agent provider returned an error:", response.status);
+      console.error("Study agent provider returned an error:", {
+        status: response.status,
+        statusText: response.statusText,
+        body: responseBody,
+      });
       await releaseReservation();
       return NextResponse.json(
         { error: "উত্তর তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।" },
@@ -156,22 +178,64 @@ const apiUrl = process.env.AI_API_URL?.trim() || `https://generativelanguage.goo
       );
     }
 
-    const result: unknown = await response.json();
-    const choices =
-      typeof result === "object" && result !== null && "choices" in result &&
-      Array.isArray(result.choices)
-        ? result.choices
+    let result: unknown;
+    try {
+      result = JSON.parse(responseBody);
+    } catch (parseError) {
+      console.error("Study agent provider returned invalid JSON:", parseError);
+      await releaseReservation();
+      return NextResponse.json(
+        { error: "উত্তর তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।" },
+        { status: 502 },
+      );
+    }
+
+    const resultObject =
+      typeof result === "object" && result !== null ? result : null;
+    let content = "";
+    if (googleGenerateContent && resultObject && "candidates" in resultObject) {
+      const candidates = Array.isArray(resultObject.candidates)
+        ? resultObject.candidates
         : [];
-    const firstChoice: unknown = choices[0];
-    const message =
-      typeof firstChoice === "object" && firstChoice !== null && "message" in firstChoice
-        ? firstChoice.message
-        : null;
-    const content =
-      typeof message === "object" && message !== null && "content" in message &&
-      typeof message.content === "string"
-        ? message.content
-        : "";
+      const firstCandidate: unknown = candidates[0];
+      const candidateContent =
+        typeof firstCandidate === "object" &&
+        firstCandidate !== null &&
+        "content" in firstCandidate
+          ? firstCandidate.content
+          : null;
+      const parts =
+        typeof candidateContent === "object" &&
+        candidateContent !== null &&
+        "parts" in candidateContent &&
+        Array.isArray(candidateContent.parts)
+          ? candidateContent.parts
+          : [];
+      content = parts
+        .map((part: unknown) =>
+          typeof part === "object" &&
+          part !== null &&
+          "text" in part &&
+          typeof part.text === "string"
+            ? part.text
+            : "",
+        )
+        .join("");
+    } else if (resultObject && "choices" in resultObject) {
+      const choices = Array.isArray(resultObject.choices) ? resultObject.choices : [];
+      const firstChoice: unknown = choices[0];
+      const message =
+        typeof firstChoice === "object" && firstChoice !== null && "message" in firstChoice
+          ? firstChoice.message
+          : null;
+      content =
+        typeof message === "object" &&
+        message !== null &&
+        "content" in message &&
+        typeof message.content === "string"
+          ? message.content
+          : "";
+    }
     const answer = content.trim();
     if (!answer) {
       console.error("Study agent provider returned an empty or unsupported response.");
