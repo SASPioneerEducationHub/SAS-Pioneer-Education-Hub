@@ -108,10 +108,11 @@ export async function POST(request: Request) {
     };
 
     const apiKey = process.env.AI_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim();
-    const model = process.env.AI_MODEL?.trim() || "gemini-2.5-flash";
+    const model = process.env.AI_MODEL?.trim() || "gemini-3.5-flash-lite";
+    const googleModel = model.replace(/^models\//i, "");
     const configuredApiUrl =
       process.env.AI_API_URL?.trim() ||
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      `https://generativelanguage.googleapis.com/v1beta/models/${googleModel}:generateContent`;
 
     if (!configuredApiUrl || !apiKey || !model) {
       await releaseReservation();
@@ -129,13 +130,13 @@ export async function POST(request: Request) {
       let pathname = providerUrl.pathname.replace(/\/+$/, "");
       if (!pathname.includes(":generateContent")) {
         if (pathname.endsWith("/models")) {
-          pathname += `/${model}:generateContent`;
+          pathname += `/${googleModel}:generateContent`;
         } else if (/\/models\/[^/]+$/.test(pathname)) {
           pathname += ":generateContent";
         } else if (/\/v\d+(?:alpha|beta)?$/.test(pathname)) {
-          pathname += `/models/${model}:generateContent`;
+          pathname += `/models/${googleModel}:generateContent`;
         } else {
-          pathname = `${pathname || "/v1beta"}/models/${model}:generateContent`;
+          pathname = `${pathname || "/v1beta"}/models/${googleModel}:generateContent`;
         }
       }
       providerUrl.pathname = pathname;

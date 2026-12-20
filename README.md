@@ -63,8 +63,8 @@ export async function listLessons() {
   oldest-first cleanup.
 - `/study-agent` sends questions to `/api/study-agent`. Configure the server
   environment variable `GEMINI_API_KEY` (or `AI_API_KEY`) to use Gemini; the
-  default model is `gemini-2.5-flash`. `AI_API_URL` is optional for Gemini and
-  may be a GenerateContent endpoint or its API base URL. For an
+  default model is `gemini-3.5-flash-lite`. `AI_API_URL` is optional for Gemini
+  and may be a GenerateContent endpoint or its API base URL. For an
   OpenAI-compatible provider, set `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL`.
   Keep keys server-only; never use `NEXT_PUBLIC_` prefixes.
 - The AI route reads `config/aiLimits` in Firestore (`freeDailyLimit` defaults
